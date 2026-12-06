@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="760" viewBox="0 0 1100 760">
+  <title>S3 order states, v3</title>
+  <rect width="1100" height="760" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S3 states — Cancel and Modify</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Only a resting order can be cancelled or modified. A rejected command leaves that order where it was.</text>
+
+  <rect x="400" y="100" width="300" height="56" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="550" y="134" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Resting</text>
+
+  <line x1="460" y1="156" x2="200" y2="230" stroke="#991b1b" stroke-width="2" marker-end="url(#r)"/>
+  <line x1="550" y1="156" x2="550" y2="230" stroke="#1d4ed8" stroke-width="2" marker-end="url(#b)"/>
+  <line x1="640" y1="156" x2="900" y2="230" stroke="#166534" stroke-width="2" marker-end="url(#g)"/>
+
+  <rect x="40" y="230" width="320" height="170" rx="10" fill="#fee2e2" stroke="#991b1b"/>
+  <text x="200" y="262" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#991b1b">Closed by Cancel</text>
+  <text x="200" y="290" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#991b1b">Not resting. Id stays accepted.</text>
+  <text x="200" y="316" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Remaining is 0.</text>
+  <text x="200" y="338" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Cancelled gains the old remaining.</text>
+  <text x="200" y="360" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Filled is unchanged.</text>
+  <text x="200" y="382" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A later cancel is UnknownOrderId.</text>
+
+  <rect x="400" y="230" width="300" height="170" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="550" y="262" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Still resting</text>
+  <text x="550" y="290" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">Remaining stays above 0.</text>
+  <text x="550" y="316" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Same price, qty not increased: same place.</text>
+  <text x="550" y="338" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Increase or new price: tail of the target.</text>
+  <text x="550" y="360" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A no-op modify stays in place.</text>
+  <text x="550" y="382" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">priority preserved is true only in place.</text>
+
+  <rect x="740" y="230" width="320" height="170" rx="10" fill="#dcfce7" stroke="#166534"/>
+  <text x="900" y="262" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#166534">Closed by a full fill</text>
+  <text x="900" y="290" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#166534">Modify crossed and nothing remained.</text>
+  <text x="900" y="316" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Not resting. No Cancelled event.</text>
+  <text x="900" y="338" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Filled equals the size that traded.</text>
+  <text x="900" y="360" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The id stays accepted.</text>
+  <text x="900" y="382" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A later modify is UnknownOrderId.</text>
+
+  <rect x="40" y="440" width="1020" height="270" rx="10" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="60" y="476" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">What does not change state</text>
+  <text x="60" y="508" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">UnknownOrderId, InvalidQuantity, and InvalidPrice leave every resting order as it was.</text>
+  <text x="60" y="536" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">An id that was never accepted, or that already filled or was cancelled, is not resting. The command rejects.</text>
+  <text x="60" y="564" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">A decrease does not emit Cancelled. The extra cancelled quantity is stored on the order so the sum still matches initial.</text>
+  <text x="60" y="592" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">An increase does not emit Accepted. Initial grows by the difference. Cancelled stays where it was.</text>
+  <text x="60" y="620" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">A PostOnly that is already resting and is then moved to a crossing price leaves Resting by the S1 match, not by a PostOnly reject.</text>
+  <text x="60" y="660" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Add states from v1 and v2 are unchanged. This picture starts from an order that is already resting.</text>
+  <text x="60" y="684" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Filled + remaining + cancelled = initial in every state above.</text>
+
+  <defs>
+    <marker id="r" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#991b1b"/></marker>
+    <marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1d4ed8"/></marker>
+    <marker id="g" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#166534"/></marker>
+  </defs>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640">
+  <title>S3 architecture, v3</title>
+  <rect width="1100" height="640" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S3 architecture — Cancel and Modify</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">One book. One caller thread. Cancel and Modify are commands on the resting index.</text>
+
+  <rect x="40" y="100" width="240" height="140" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="160" y="136" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Caller thread</text>
+  <text x="160" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">cancel(id)</text>
+  <text x="160" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">modify(id, price, qty)</text>
+  <text x="160" y="214" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Waits until the call returns.</text>
+
+  <line x1="280" y1="170" x2="360" y2="170" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="360" y="90" width="380" height="300" rx="12" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="550" y="122" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">OrderBook</text>
+  <text x="550" y="148" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Same sequence counter as add.</text>
+  <rect x="384" y="168" width="332" height="52" rx="8" fill="#fee2e2" stroke="#991b1b"/>
+  <text x="550" y="190" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#991b1b">Cancel — unlink a resting order</text>
+  <text x="550" y="208" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#991b1b">One Cancelled event for its remaining quantity</text>
+  <rect x="384" y="232" width="332" height="72" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="550" y="256" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">Modify — amend, then maybe match</text>
+  <text x="550" y="276" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e3a8a">One Modified event, then S1 trades if it crosses</text>
+  <text x="550" y="294" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e3a8a">No Cancelled event from Modify</text>
+  <text x="550" y="364" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Add is unchanged. No second matcher.</text>
+
+  <line x1="740" y1="220" x2="820" y2="220" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="820" y="110" width="240" height="220" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="940" y="142" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Inside the book</text>
+  <text x="940" y="170" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">Bids and asks</text>
+  <text x="940" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">Resting index, average O(1)</text>
+  <text x="940" y="214" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">Accepted ids, never removed</text>
+  <text x="940" y="246" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e3a8a">Cancel leaves the accepted set.</text>
+  <text x="940" y="268" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e3a8a">It drops the resting index only.</text>
+  <text x="940" y="300" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e3a8a">No new container.</text>
+
+  <rect x="40" y="430" width="1020" height="160" rx="10" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="60" y="462" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">What comes back on the same call</text>
+  <text x="60" y="492" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">One sequence number, then an ordered list. A reject is one Rejected event and the book is unchanged.</text>
+  <text x="60" y="518" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Cancel of a resting order is one Cancelled event. Modify is one Modified event, then one Trade per fill.</text>
+  <text x="60" y="544" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">A remainder rests at the tail of the new price. A full fill does not rest and emits no Cancelled.</text>
+  <text x="60" y="570" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Queries and sanitizers are not in this picture. S4 and S5 still have no prototype.</text>
+
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1c1917"/></marker>
+  </defs>
+</svg>

@@ -56,7 +56,7 @@
 - **Dependencies:** S1, S2, S3, S4
 
 ## Open Risks & Ambiguities (if any)
-- A `Modify` that leaves both price and remaining quantity unchanged is not specified. `/specify` must say whether it emits `Modified` with priority preserved or is rejected.
+- A `Modify` that leaves both price and remaining quantity unchanged emits one `Modified` with priority preserved. The book is otherwise unchanged. The user chose this for prototype v3.
 - D6 names `InvalidTimeInForce` because the requirements omit that reason code. `/specify` should confirm the name.
 - D8 puts the sequence number on the command result, beside the vector. `/specify` should confirm that shape.
 - The FIX order-state matrix page returned HTTP 500, so it was not used. Quantity accounting follows `requirements.md`: `filled_qty + remaining_qty + cancelled_qty == initial_qty`.

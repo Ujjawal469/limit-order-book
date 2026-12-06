@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="980" viewBox="0 0 1280 980">
+  <title>S3 cancel and modify flow, v3</title>
+  <rect width="1280" height="980" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S3 flow — Cancel and Modify</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">The sequence number is taken first. A reject does not change the book. Modify never emits Cancelled.</text>
+
+  <rect x="40" y="96" width="560" height="44" rx="8" fill="#fee2e2" stroke="#991b1b"/>
+  <text x="320" y="124" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#991b1b">cancel(id)</text>
+  <rect x="680" y="96" width="560" height="44" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="960" y="124" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">modify(id, new price, new qty)</text>
+
+  <rect x="70" y="164" width="500" height="40" rx="8" fill="#e7e5e4" stroke="#44403c"/>
+  <text x="320" y="190" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Next sequence number</text>
+  <rect x="710" y="164" width="500" height="40" rx="8" fill="#e7e5e4" stroke="#44403c"/>
+  <text x="960" y="190" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Next sequence number</text>
+
+  <rect x="70" y="224" width="500" height="64" rx="8" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="320" y="250" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#9a3412">Id is not resting</text>
+  <text x="320" y="272" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">Rejected / UnknownOrderId. Book unchanged.</text>
+
+  <rect x="710" y="224" width="500" height="88" rx="8" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="960" y="250" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#9a3412">Checks, in this order</text>
+  <text x="960" y="272" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">new qty == 0 → InvalidQuantity</text>
+  <text x="960" y="292" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">new price &lt;= 0 → InvalidPrice, else not resting → UnknownOrderId</text>
+
+  <line x1="320" y1="288" x2="320" y2="318" stroke="#1c1917" stroke-width="2"/>
+  <text x="328" y="312" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">else</text>
+  <line x1="960" y1="312" x2="960" y2="342" stroke="#1c1917" stroke-width="2"/>
+  <text x="968" y="336" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">else</text>
+
+  <rect x="70" y="328" width="500" height="120" rx="8" fill="#ffffff" stroke="#991b1b"/>
+  <text x="320" y="356" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#991b1b">Unlink from its FIFO place</text>
+  <text x="320" y="380" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Subtract remaining from the level. Drop an empty level.</text>
+  <text x="320" y="402" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Cancelled quantity gains that remaining. Remaining becomes 0.</text>
+  <text x="320" y="424" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">One Cancelled event. The id stays accepted.</text>
+
+  <rect x="710" y="352" width="500" height="88" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="960" y="380" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">Same price and new qty &lt;= old remaining</text>
+  <text x="960" y="404" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Stay in place. priority preserved is true.</text>
+  <text x="960" y="424" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A decrease adds the difference to cancelled.</text>
+
+  <rect x="710" y="460" width="500" height="110" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="960" y="488" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">Larger qty, or any new price</text>
+  <text x="960" y="512" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Leave the old place. priority preserved is false.</text>
+  <text x="960" y="532" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">An increase adds the difference to initial.</text>
+  <text x="960" y="552" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Then match if the new price crosses. Else rest at the tail.</text>
+
+  <rect x="70" y="480" width="500" height="70" rx="8" fill="#fee2e2" stroke="#991b1b"/>
+  <text x="320" y="508" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#991b1b">Result</text>
+  <text x="320" y="530" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Cancelled(id, old remaining). No Modified event.</text>
+
+  <rect x="710" y="596" width="500" height="88" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="960" y="624" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">Result</text>
+  <text x="960" y="646" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Modified first, with old and new remaining.</text>
+  <text x="960" y="666" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Then one Trade per fill. A full fill emits no Cancelled.</text>
+
+  <rect x="40" y="720" width="1200" height="220" rx="10" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="60" y="752" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Rules that both commands share</text>
+  <text x="60" y="782" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Filled quantity does not change except when a crossing modify trades. A same-price no-op still emits Modified.</text>
+  <text x="60" y="808" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">new qty is the new remaining quantity, before any trade. Head, middle, and tail cancels leave the other orders in order.</text>
+  <text x="60" y="834" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">A crossing modify uses the S1 match: maker price, oldest order first inside a price. A resting PostOnly uses that same match.</text>
+  <text x="60" y="860" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">It is not rejected with PostOnlyWouldCross. The caller waits. There is no lock between the check and the book change.</text>
+  <text x="60" y="892" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Filled + remaining + cancelled = initial after every successful command.</text>
+  <text x="60" y="916" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">An accepted id stays accepted after Cancel and after a full fill from Modify. It cannot be added again.</text>
+</svg>
