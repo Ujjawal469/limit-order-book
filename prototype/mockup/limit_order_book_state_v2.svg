@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720">
+  <title>S2 order states, v2</title>
+  <rect width="1100" height="720" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S2 states — after add returns</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">A rejected id is not stored. An accepted id stays accepted after a fill or an IOC cancel.</text>
+
+  <rect x="400" y="100" width="300" height="56" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="550" y="134" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Incoming add</text>
+
+  <line x1="430" y1="156" x2="180" y2="210" stroke="#9a3412" stroke-width="2" marker-end="url(#r)"/>
+  <line x1="550" y1="156" x2="550" y2="210" stroke="#1d4ed8" stroke-width="2" marker-end="url(#b)"/>
+  <line x1="670" y1="156" x2="920" y2="210" stroke="#166534" stroke-width="2" marker-end="url(#g)"/>
+
+  <rect x="40" y="210" width="280" height="150" rx="10" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="180" y="242" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#9a3412">Rejected</text>
+  <text x="180" y="270" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">Terminal. Id not stored.</text>
+  <text x="180" y="296" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Quantity, price, duplicate.</text>
+  <text x="180" y="318" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">FOK without enough size.</text>
+  <text x="180" y="340" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">PostOnly that would trade.</text>
+
+  <rect x="400" y="210" width="300" height="150" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="550" y="242" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Resting</text>
+  <text x="550" y="270" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">In a level. Remaining &gt; 0.</text>
+  <text x="550" y="296" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">PostOnly that does not cross.</text>
+  <text x="550" y="318" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">GTC remainder, from S1.</text>
+  <text x="550" y="340" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">IOC and FOK never enter here.</text>
+
+  <rect x="760" y="210" width="300" height="150" rx="10" fill="#dcfce7" stroke="#166534"/>
+  <text x="910" y="242" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#166534">Closed, not resting</text>
+  <text x="910" y="270" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#166534">Id stays accepted.</text>
+  <text x="910" y="296" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Full fill: cancelled quantity 0.</text>
+  <text x="910" y="318" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">IOC remainder: cancelled &gt; 0.</text>
+  <text x="910" y="340" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Not in the resting index.</text>
+
+  <rect x="40" y="420" width="1020" height="240" rx="10" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="60" y="456" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Quantity after the command</text>
+  <text x="60" y="488" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">filled + remaining + cancelled = original. Remaining is 0 when the order is closed.</text>
+  <text x="60" y="520" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">IOC partial: filled is the traded part, cancelled is the rest, remaining is 0.</text>
+  <text x="60" y="548" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">IOC with no trade: filled is 0, cancelled is the original quantity.</text>
+  <text x="60" y="576" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">FOK success and a full IOC fill: filled is the original quantity, cancelled is 0.</text>
+  <text x="60" y="604" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">PostOnly rest: remaining is the original quantity, filled and cancelled are 0.</text>
+  <text x="60" y="632" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">S3 Cancel of a resting order is a later story. This picture does not remove a resting PostOnly.</text>
+
+  <defs>
+    <marker id="r" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9a3412"/></marker>
+    <marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1d4ed8"/></marker>
+    <marker id="g" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#166534"/></marker>
+  </defs>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="680" viewBox="0 0 1100 680">
+  <title>S2 memory layout, v2</title>
+  <rect width="1100" height="680" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S2 memory — same book, cancelled quantity now used</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">IOC does not add a container. A cancelled IOC id is accepted and is absent from the resting index.</text>
+
+  <rect x="40" y="100" width="500" height="220" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="60" y="132" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Bids</text>
+  <text x="60" y="160" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Price map, highest price first.</text>
+  <text x="60" y="186" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Each level is a FIFO list, oldest at the head.</text>
+  <text x="60" y="212" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">The level stores total quantity and order count.</text>
+  <text x="60" y="246" font-family="Segoe UI, sans-serif" font-size="14" fill="#1e3a8a">A PostOnly buy that does not cross joins the tail.</text>
+  <text x="60" y="272" font-family="Segoe UI, sans-serif" font-size="14" fill="#1e3a8a">An IOC buy never joins.</text>
+
+  <rect x="560" y="100" width="500" height="220" rx="10" fill="#ffe4e6" stroke="#be123c"/>
+  <text x="580" y="132" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#9f1239">Asks</text>
+  <text x="580" y="160" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Price map, lowest price first.</text>
+  <text x="580" y="186" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Same FIFO list and the same level totals.</text>
+  <text x="580" y="220" font-family="Segoe UI, sans-serif" font-size="14" fill="#9f1239">A filled maker is removed before the next fill.</text>
+  <text x="580" y="246" font-family="Segoe UI, sans-serif" font-size="14" fill="#9f1239">An empty level is removed in that same step.</text>
+  <text x="580" y="272" font-family="Segoe UI, sans-serif" font-size="14" fill="#9f1239">A failed FOK does not touch either map.</text>
+
+  <rect x="40" y="350" width="330" height="180" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="382" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Order fields</text>
+  <text x="60" y="412" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">id, side, price</text>
+  <text x="60" y="436" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">original, remaining, filled</text>
+  <text x="60" y="460" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">cancelled — 0 in S1</text>
+  <text x="60" y="488" font-family="Segoe UI, sans-serif" font-size="14" fill="#9a3412">IOC writes cancelled</text>
+  <text x="60" y="510" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Price int64. Quantity uint64.</text>
+
+  <rect x="390" y="350" width="330" height="180" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="410" y="382" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Resting index</text>
+  <text x="410" y="412" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Id to the list node.</text>
+  <text x="410" y="436" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Only orders still in a level.</text>
+  <text x="410" y="468" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">A resting PostOnly is here.</text>
+  <text x="410" y="492" font-family="Segoe UI, sans-serif" font-size="14" fill="#9a3412">A cancelled IOC is not.</text>
+  <text x="410" y="514" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">A filled order is not.</text>
+
+  <rect x="740" y="350" width="320" height="180" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="760" y="382" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Accepted ids</text>
+  <text x="760" y="412" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Every id that appeared</text>
+  <text x="760" y="434" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">on Accepted.</text>
+  <text x="760" y="466" font-family="Segoe UI, sans-serif" font-size="14" fill="#166534">IOC is inserted here</text>
+  <text x="760" y="488" font-family="Segoe UI, sans-serif" font-size="14" fill="#166534">even if it then cancels.</text>
+  <text x="760" y="514" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">A reject does not insert.</text>
+
+  <text x="40" y="580" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Match still walks the price map and the FIFO list. It does not use a clock.</text>
+  <text x="40" y="608" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">One caller thread owns the book. There is no lock around the FOK check or the IOC cancel.</text>
+  <text x="40" y="640" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">S4 query shapes are not drawn here. Tests of this story read the book the same way S1 tests do.</text>
+</svg>
