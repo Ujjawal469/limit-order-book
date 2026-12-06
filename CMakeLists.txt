@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 3.20)
+project(limit_order_book LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(lob src/order_book.cpp)
+target_include_directories(lob PUBLIC include)
+target_compile_options(lob PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
+
+include(FetchContent)
+FetchContent_Declare(
+  googletest
+  URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.tar.gz
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
+
+enable_testing()
+add_executable(st1_rejects tests/st1_rejects.cpp)
+target_link_libraries(st1_rejects PRIVATE lob GTest::gtest_main)
+target_compile_options(st1_rejects PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
+add_test(NAME st1 COMMAND st1_rejects)
+
+add_executable(st2_rest tests/st2_rest.cpp)
+target_link_libraries(st2_rest PRIVATE lob GTest::gtest_main)
+target_compile_options(st2_rest PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
+add_test(NAME st2 COMMAND st2_rest)
+
+add_executable(st3_match tests/st3_match.cpp)
+target_link_libraries(st3_match PRIVATE lob GTest::gtest_main)
+target_compile_options(st3_match PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
+add_test(NAME st3 COMMAND st3_match)

@@ -1,7 +1,7 @@
 # Prototype v1: S1 GTC Price-Time Matching
 
 ## Status
-Drawn for review on branch `approval-for-raw-design`. Not merged. Not accepted. This version covers **S1 only**. S2, S3, S4, and S5 are not in these diagrams.
+Accepted. Merged to `main` by https://github.com/Ujjawal469/limit-order-book/pull/1 at `ef56433`. This version covers **S1 only**. S2, S3, S4, and S5 are not in these diagrams.
 
 ## Epic Reference
 `pre-prototype/limit_order_book_epic.md`
