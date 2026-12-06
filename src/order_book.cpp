@@ -92,12 +92,48 @@ CommandResult OrderBook::add(OrderId id, Side side, Price price, Quantity qty, T
     return RejectedResult(sequence, id, RejectReason::DuplicateOrderId);
   }
 
+  if (tif == TimeInForce::Fok) {
+    Quantity crossing = 0;
+    if (side == Side::Buy) {
+      for (const auto& level : asks_) {
+        if (level.first > price) {
+          break;
+        }
+        crossing += level.second.total;
+      }
+    } else {
+      for (const auto& level : bids_) {
+        if (level.first < price) {
+          break;
+        }
+        crossing += level.second.total;
+      }
+    }
+    if (crossing < qty) {
+      return RejectedResult(sequence, id, RejectReason::FokInsufficientLiquidity);
+    }
+  }
+
+  if (tif == TimeInForce::PostOnly) {
+    const bool would_trade = side == Side::Buy ? !asks_.empty() && price >= asks_.begin()->first
+                                               : !bids_.empty() && price <= bids_.begin()->first;
+    if (would_trade) {
+      return RejectedResult(sequence, id, RejectReason::PostOnlyWouldCross);
+    }
+  }
+
   accepted_ids_.insert(id);
   std::vector<Event> events;
   events.push_back(Accepted{id, side, price, qty, tif});
   Order taker{id, side, price, qty, qty, 0, 0};
   match(taker, events);
-  if (taker.remaining > 0) {
+  if (tif == TimeInForce::Ioc) {
+    if (taker.remaining > 0) {
+      events.push_back(Cancelled{id, taker.remaining});
+      taker.cancelled = taker.remaining;
+      taker.remaining = 0;
+    }
+  } else if (tif != TimeInForce::Fok && taker.remaining > 0) {
     rest(taker);
   }
   return CommandResult{sequence, std::move(events)};

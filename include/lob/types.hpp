@@ -16,6 +16,8 @@ enum class RejectReason : std::uint8_t {
   InvalidQuantity,
   InvalidPrice,
   DuplicateOrderId,
+  FokInsufficientLiquidity,
+  PostOnlyWouldCross,
 };
 
 }  // namespace lob

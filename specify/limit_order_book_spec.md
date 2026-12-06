@@ -3,15 +3,18 @@
 ## Status
 APPROVED
 
-## Intent
-Provide a deterministic way to add one `GTC` order to a single-instrument book. The order rests when it does not cross, and otherwise matches resting orders by price-time priority at the maker's price. This specification covers only the S1 behaviour accepted in prototype v1. It does not specify IOC, FOK, PostOnly, Cancel, Modify, or the read-only query API.
+The user approved this specification, including S2. R1–R9 and AC1–AC12 were already approved and are unchanged.
 
-Accepted design: `prototype/limit_order_book_prototype_v1.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/1.
+## Intent
+Provide a deterministic way to add one order to a single-instrument book. A `GTC` rests when it does not cross, and otherwise matches by price-time priority at the maker's price. An `IOC` matches the same way and cancels any remainder. A `FOK` fills completely or does not change the book. A `PostOnly` rests only when it would not trade.
+
+Accepted designs: `prototype/limit_order_book_prototype_v1.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/1, and `prototype/limit_order_book_prototype_v2.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/3.
 
 ## Story Coverage
 - **S1 (GTC price-time matching):** R1, R2, R3, R4, R5, R6, R7, R8, R9
+- **S2 (IOC, FOK, and PostOnly):** R10, R11, R12, R13, R14
 
-S2, S3, S4, and S5 have no accepted prototype, so they have no requirement ids in this draft.
+S3, S4, and S5 have no accepted prototype, so they have no requirement ids in this draft.
 
 ## Requirements
 
@@ -41,6 +44,21 @@ When matching stops, a taker with remaining quantity greater than `0` is inserte
 
 ### R9 - The book is consistent after every add
 After every add returns, these facts hold. If both sides have at least one order, the best bid price is strictly less than the best ask price. The best bid is the highest resting bid price, and the best ask is the lowest resting ask price. Every resting order has remaining quantity greater than `0`. Every level has at least one order and a total quantity greater than `0`. A level's total quantity equals the sum of its orders' remaining quantities, and its order count equals the number of orders in it. For every accepted order, filled quantity plus remaining quantity plus cancelled quantity equals the original quantity. In this specification the cancelled quantity is `0`. An order is resting if and only if it sits in a level. The set of accepted ids is exactly the set of ids that have appeared on an `Accepted` event.
+
+### R10 - An IOC matches and cancels any remainder
+If the add passes R2, R3, and R4 and the time in force is `IOC`, the event list begins with one `Accepted` event for that id, side, price, original quantity, and `IOC`. The id is then accepted. The order matches by R6 and R7. It is not inserted into a level. If quantity remains after matching, the event list ends with one `Cancelled` event for that id and that remaining quantity, the order's cancelled quantity is that amount, and its remaining quantity is `0`. If nothing remains, no `Cancelled` event is emitted and the cancelled quantity is `0`. Filled quantity is the sum of that order's trades. Filled plus remaining plus cancelled equals the original quantity.
+
+### R11 - A FOK fills completely or not at all
+If the add passes R2, R3, and R4 and the time in force is `FOK`, the crossing quantity is fixed before `Accepted` and before any trade or other book change. For a buy it is the sum of the remaining quantities of resting asks at or below the buy price. For a sell it is the sum of the remaining quantities of resting bids at or above the sell price. An empty opposite side has crossing quantity `0`. If that sum is less than the order quantity, the result is exactly one `Rejected` event with reason `FokInsufficientLiquidity`. There is no `Accepted` event and no `Trade`. The book is unchanged. The id is not accepted. If that sum is greater than or equal to the order quantity, the event list begins with `Accepted` for the original quantity and `FOK`, and R6 and R7 fill the whole order. There is no `Cancelled` event. The order does not rest. Its filled quantity equals its original quantity and its cancelled quantity is `0`.
+
+### R12 - A PostOnly rests only when it would not trade
+If the add passes R2, R3, and R4 and the time in force is `PostOnly`, the cross check happens before `Accepted` and before any trade. A buy would trade when an ask is resting and the buy price is greater than or equal to the best ask. A sell would trade when a bid is resting and the sell price is less than or equal to the best bid. An empty opposite side would not trade. If it would trade, the result is exactly one `Rejected` event with reason `PostOnlyWouldCross`. There is no `Accepted` event and no `Trade`. The book is unchanged. The id is not accepted. If it would not trade, the result is exactly one `Accepted` event for that id, side, price, original quantity, and `PostOnly`, and the order rests at the tail of its price as in R5. There is no `Trade`. Its filled quantity and cancelled quantity are `0`.
+
+### R13 - S2 adds use the same command result
+An `IOC`, `FOK`, or `PostOnly` add returns one sequence number and one ordered list of events, under the same rules as R1. R2, R3, and R4 run first, in that order. A reject from one of them is not `FokInsufficientLiquidity` and not `PostOnlyWouldCross`. One add consumes one sequence, however many events it returns.
+
+### R14 - The book stays consistent after an S2 add
+After an `IOC`, `FOK`, or `PostOnly` add returns, R9 holds, except that an `IOC` cancelled quantity is the quantity on its `Cancelled` event, or `0` when that event is absent. A `FOK` and a `PostOnly` have cancelled quantity `0`. An `IOC` is not resting. A `FOK` is not resting. A rejected `FOK` or `PostOnly` is not in the accepted set. An `IOC` id is in the accepted set even when `Cancelled` follows `Accepted`.
 
 ## Acceptance Criteria
 
@@ -97,21 +115,104 @@ After AC5, `#1` has filled `40` and remaining `10`. `#2` has filled `0` and rema
 Requirements: R1, R6, R9
 Running AC1 through AC5 twice from an empty book produces the same events, the same sequences, and the same resting book both times.
 
+### AC13 - An IOC takes one level and cancels the rest
+Requirements: R6, R7, R10, R13
+Start from an empty book. Add sell `#1` at `100` for `20` as `GTC`, then sell `#2` at `105` for `40` as `GTC`. The best ask is `100`. Then add buy `#3` at `100` for `50` as `IOC`. The sequence is `3`. The events, in order, are:
+- `Accepted(#3, Buy, 100, 50, IOC)`
+- `Trade(maker #1, taker #3, Buy, price 100, qty 20, maker remaining 0, taker remaining 30)`
+- `Cancelled(#3, 30)`
+
+`#3` is not resting. Price `100` has no level. `#2` still rests at `105` for `40`. `#3` has filled `20`, remaining `0`, and cancelled `30`.
+
+### AC14 - A FOK larger than the crossing size does not trade
+Requirements: R11, R13
+After AC13's book, add buy `#4` at `105` for `50` as `FOK`. The sequence is `4`. The only event is `Rejected` with `FokInsufficientLiquidity`. There is no `Trade`. `#2` still rests at `105` for `40`. `#4` is not accepted.
+
+### AC15 - A FOK equal to the crossing size fills and leaves nothing
+Requirements: R6, R7, R11
+After AC14's book, add buy `#5` at `105` for `40` as `FOK`. The sequence is `5`. The events, in order, are:
+- `Accepted(#5, Buy, 105, 40, FOK)`
+- `Trade(maker #2, taker #5, Buy, price 105, qty 40, maker remaining 0, taker remaining 0)`
+
+There is no `Cancelled` event. The book has no resting order. `#5` is not resting. `#5` has filled `40` and cancelled `0`.
+
+### AC16 - A PostOnly on an empty book rests
+Requirements: R5, R12
+After AC15's book, add sell `#6` at `110` for `15` as `PostOnly`. The sequence is `6`. The only event is `Accepted(#6, Sell, 110, 15, PostOnly)`. There is no `Trade`. `#6` rests alone at `110` with remaining `15`, filled `0`, and cancelled `0`.
+
+### AC17 - A PostOnly at the best ask is rejected
+Requirements: R12, R13
+After AC16's book, add buy `#7` at `110` for `10` as `PostOnly`. The sequence is `7`. The only event is `Rejected` with `PostOnlyWouldCross`. There is no `Trade`. `#6` is unchanged. `#7` is not accepted.
+
+### AC18 - An IOC that crosses nothing is accepted and fully cancelled
+Requirements: R10, R14
+After AC17's book, add buy `#8` at `100` for `12` as `IOC`. The sequence is `8`. The events, in order, are `Accepted(#8, Buy, 100, 12, IOC)` and `Cancelled(#8, 12)`. There is no `Trade`. `#8` is not resting. `#6` still rests at `110` for `15`. `#8` has filled `0`, remaining `0`, and cancelled `12`.
+
+### AC19 - A complete IOC fill emits no Cancelled
+Requirements: R10, R14
+Start from an empty book. Add sell `#1` at `100` for `20` as `GTC`, then buy `#2` at `100` for `20` as `IOC`. The events for `#2` are `Accepted(#2, Buy, 100, 20, IOC)` and one `Trade` of `20` at `100` with maker remaining `0` and taker remaining `0`. There is no `Cancelled` event. Neither order is resting. Price `100` has no level.
+
+### AC20 - An IOC sweeps two ask prices and cancels what is left
+Requirements: R6, R7, R10
+Start from an empty book. Add sell `#1` at `100` for `20` as `GTC`, then sell `#2` at `101` for `20` as `GTC`, then buy `#3` at `101` for `50` as `IOC`. The events for `#3`, in order, are:
+- `Accepted(#3, Buy, 101, 50, IOC)`
+- `Trade(maker #1, taker #3, Buy, price 100, qty 20, maker remaining 0, taker remaining 30)`
+- `Trade(maker #2, taker #3, Buy, price 101, qty 20, maker remaining 0, taker remaining 10)`
+- `Cancelled(#3, 10)`
+
+`#3` is not resting. Prices `100` and `101` have no level.
+
+### AC21 - A FOK smaller than the level leaves the maker in place
+Requirements: R6, R7, R11
+Start from an empty book. Add sell `#1` at `100` for `30` as `GTC`, then buy `#2` at `100` for `10` as `FOK`. The events for `#2` are `Accepted(#2, Buy, 100, 10, FOK)` and one `Trade` of `10` at `100` with maker remaining `20` and taker remaining `0`. There is no `Cancelled` event. `#1` still rests at the head of `100` with remaining `20` and filled `10`. `#2` is not resting.
+
+### AC22 - A FOK on an empty book is rejected
+Requirements: R11, R13
+Start from an empty book. Add buy `#1` at `100` for `10` as `FOK`. The sequence is `1`. The only event is `Rejected` with `FokInsufficientLiquidity`. There is no resting order. `#1` is not accepted.
+
+### AC23 - A PostOnly joins the tail of its price
+Requirements: R5, R12
+Start from an empty book. Add buy `#1` at `100` for `10` as `GTC`, then buy `#2` at `100` for `5` as `PostOnly`. The only event for `#2` is `Accepted(#2, Buy, 100, 5, PostOnly)`. There is no `Trade`. At `100` the order is `#1` then `#2`.
+
+### AC24 - A PostOnly sell at the best bid is rejected
+Requirements: R12
+Start from an empty book. Add buy `#1` at `100` for `10` as `GTC`, then sell `#2` at `100` for `10` as `PostOnly`. The only event for `#2` is `Rejected` with `PostOnlyWouldCross`. `#1` still rests at `100` for `10`. `#2` is not accepted.
+
+### AC25 - An IOC sell cancels what the bids do not take
+Requirements: R6, R10
+Start from an empty book. Add buy `#1` at `100` for `20` as `GTC`, then sell `#2` at `100` for `50` as `IOC`. The events for `#2`, in order, are `Accepted(#2, Sell, 100, 50, IOC)`, a `Trade` of `20` at `100` with maker remaining `0` and taker remaining `30`, and `Cancelled(#2, 30)`. `#2` is not resting. Price `100` has no bid.
+
+### AC26 - The three rejects still come before an IOC, FOK, or PostOnly result
+Requirements: R2, R3, R4, R13
+Start from an empty book. Add buy `#1` at `100` for `0` as `IOC`. The only event is `Rejected` with `InvalidQuantity`, and `#1` is not accepted. Add buy `#2` at price `0` for `10` as `IOC`. The only event is `Rejected` with `InvalidPrice`. Separately, after AC18's book, add `#8` again as a valid `IOC`. The only event is `Rejected` with `DuplicateOrderId`, and `#6` is unchanged. Separately, after AC15's book, add `#5` again as a valid `FOK`. The only event is `Rejected` with `DuplicateOrderId`, and the book stays empty.
+
+### AC27 - A cancelled IOC id and a filled FOK id stay accepted
+Requirements: R4, R10, R11, R14
+After AC18, `#8` is not resting and a later add of `#8` is `DuplicateOrderId`. After AC15, `#5` is not resting and a later add of `#5` is `DuplicateOrderId`. `#4` from AC14 and `#7` from AC17 are not accepted, so those ids are not duplicates merely because they were rejected.
+
+### AC28 - The S2 trace has no sequence gaps
+Requirements: R1, R13
+The eight adds in AC13 through AC18, run in that order on one book, return sequences `1` through `8`.
+
+### AC29 - The same S2 adds produce the same result
+Requirements: R13, R14
+Running AC13 through AC18 twice from an empty book produces the same events, the same sequences, and the same resting book both times.
+
 ## Constraints
 - One instrument. One caller thread. The caller waits until the add returns. No network, lock, queue, or second thread.
 - `Price` is an `int64_t` tick and must be greater than `0` to rest or match. `Quantity` is a `uint64_t` and must be greater than `0` to rest or match. No `float` or `double` is used for either.
-- `OrderId` is a caller-supplied `uint64_t`. `Side` is `Buy` or `Sell`. This specification uses time in force `GTC` only.
+- `OrderId` is a caller-supplied `uint64_t`. `Side` is `Buy` or `Sell`. This specification uses time in force `GTC`, `IOC`, `FOK`, and `PostOnly`.
 - The accepted prototype places bids in a price map ordered highest first, asks in a price map ordered lowest first, and orders at one price in a FIFO list, with a resting lookup and a set of accepted ids. Those structures are the reference layout. A test judges the observable book and the events, not the container type names.
 - Matching uses no clock and no random source.
 - The first add's sequence is `1`, as R1 states. The user approved that starting value with this specification.
 
 ## Out of Scope
-- `IOC`, `FOK`, `PostOnly`, and `Market`.
-- `Cancel` and `Modify`, including a modify that changes nothing.
+- `Market` orders.
+- The `Cancel` command and `Modify`, including a modify that changes nothing. An `IOC` remainder uses the `Cancelled` event. That is not the `Cancel` command.
 - The read-only query API: best bid, best ask, spread, depth, and find-by-id. This draft states the book that those queries must later observe. It does not specify their signatures.
-- `InvalidTimeInForce` and any time in force other than `GTC`.
+- `InvalidTimeInForce` and any time in force other than `GTC`, `IOC`, `FOK`, and `PostOnly`.
 - Custom allocators, protocol parsers, networking, threads, iceberg and stop orders, self-trade prevention, auctions, multiple instruments, and benchmarks.
-- S2, S3, S4, and S5. They need their own accepted prototype before they are specified.
+- S3, S4, and S5. They need their own accepted prototype before they are specified.
 
 ## Unresolved Ambiguities (if any)
-- None. The user approved this specification, including sequence `1` in R1.
+- None in S2. R1–R9 and AC1–AC12 remain the previously approved S1 text, including sequence `1`. S2 is ready for review.
