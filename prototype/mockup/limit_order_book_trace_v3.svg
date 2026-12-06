@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820">
+  <title>S3 worked trace, v3</title>
+  <rect width="1200" height="820" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S3 trace — one book, sequences 1 through 15</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Buys at 100, then a cancel of the tail, the middle, and the head, then modify in place, at the tail, and across.</text>
+
+  <rect x="40" y="90" width="1120" height="36" rx="6" fill="#e7e5e4"/>
+  <text x="56" y="114" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#1c1917">1–3  Buy #1 100x50, #2 100x30, #3 100x20, all GTC. Level 100 is #1, #2, #3.</text>
+
+  <rect x="40" y="136" width="1120" height="36" rx="6" fill="#fee2e2"/>
+  <text x="56" y="160" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">4  Cancel #3, the tail. Cancelled(#3, 20). Level 100 is #1, #2. #3 stays accepted.</text>
+
+  <rect x="40" y="182" width="1120" height="36" rx="6" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="56" y="206" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">5  Buy #4 100x10 GTC. Level 100 is #1, #2, #4.</text>
+
+  <rect x="40" y="228" width="1120" height="36" rx="6" fill="#fee2e2"/>
+  <text x="56" y="252" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">6  Cancel #2, the middle. Cancelled(#2, 30). Level 100 is #1, #4.</text>
+
+  <rect x="40" y="274" width="1120" height="36" rx="6" fill="#fee2e2"/>
+  <text x="56" y="298" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">7  Cancel #1, the head. Cancelled(#1, 50). Level 100 is #4 remaining 10. Price 100 still exists.</text>
+
+  <rect x="40" y="320" width="1120" height="36" rx="6" fill="#dbeafe"/>
+  <text x="56" y="344" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">8  Modify #4 to 100 x 10. Modified, priority preserved. Same place. No quantity change.</text>
+
+  <rect x="40" y="366" width="1120" height="36" rx="6" fill="#dbeafe"/>
+  <text x="56" y="390" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">9  Modify #4 to 100 x 6. Modified, priority preserved. Cancelled becomes 4. Remaining 6. Initial 10.</text>
+
+  <rect x="40" y="412" width="1120" height="36" rx="6" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="56" y="436" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">10  Buy #5 100x15 GTC. Level 100 is #4 remaining 6, then #5 remaining 15.</text>
+
+  <rect x="40" y="458" width="1120" height="52" rx="6" fill="#dbeafe"/>
+  <text x="56" y="480" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">11  Modify #4 to 100 x 9. Modified, priority lost. Initial becomes 13. Level 100 is #5, then #4 remaining 9.</text>
+  <text x="56" y="498" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">12  Modify #5 to 99 x 15. No cross. Modified, priority lost. #5 rests alone at 99. Bid 100 is only #4.</text>
+
+  <rect x="40" y="520" width="1120" height="52" rx="6" fill="#dcfce7"/>
+  <text x="56" y="542" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">13  Sell #6 105x40 GTC. Ask 105 is #6 remaining 40. Bids are unchanged.</text>
+  <text x="56" y="560" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">14  Modify #5 to 105 x 15. Modified, then a trade of 15 at 105. #5 does not rest. #6 remaining 25.</text>
+
+  <rect x="40" y="592" width="1120" height="180" rx="10" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="60" y="624" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Step 15, then the rejects</text>
+  <text x="60" y="652" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">15  Modify #4 to 105 x 4. Modified, then a trade of 4 at 105. No Cancelled. #6 remains 21. No bid. #4 filled 4, cancelled 9, initial 13.</text>
+  <text x="60" y="678" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Modify #4 with qty 0 is InvalidQuantity. Price 0 is InvalidPrice. A live qty on #4 is UnknownOrderId.</text>
+  <text x="60" y="704" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Cancel #4 and cancel #99 are UnknownOrderId. #6 is still remaining 21.</text>
+  <text x="60" y="730" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">A later PostOnly sell that is modified down onto a bid matches at the maker price. It is not PostOnlyWouldCross.</text>
+  <text x="60" y="754" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The full table, including that PostOnly case, is in the v3 walkthrough.</text>
+</svg>

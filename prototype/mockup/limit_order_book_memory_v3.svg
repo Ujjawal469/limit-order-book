@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720">
+  <title>S3 memory layout, v3</title>
+  <rect width="1100" height="720" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S3 memory — unlink, amend, reinsert</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">The S1 containers stay. Cancel and Modify find a resting order through the index.</text>
+
+  <rect x="40" y="100" width="320" height="250" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="200" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Level FIFO</text>
+  <text x="200" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Bid 100: #1, then #2, then #3</text>
+  <text x="200" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Cancel #2 unlinks the middle.</text>
+  <text x="200" y="214" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">#1 still precedes #3.</text>
+  <text x="200" y="244" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Level total loses #2's remaining.</text>
+  <text x="200" y="272" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">An empty level is erased.</text>
+  <text x="200" y="312" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">Head, middle, and tail use this path.</text>
+
+  <rect x="390" y="100" width="320" height="250" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="550" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Resting index</text>
+  <text x="550" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">OrderId to the FIFO node.</text>
+  <text x="550" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Lookup is average O(1).</text>
+  <text x="550" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Cancel removes that entry.</text>
+  <text x="550" y="248" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A same-place modify keeps the node.</text>
+  <text x="550" y="276" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A move deletes it and inserts at the tail.</text>
+  <text x="550" y="316" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">A missing entry is UnknownOrderId.</text>
+
+  <rect x="740" y="100" width="320" height="250" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="900" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Accepted ids</text>
+  <text x="900" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Every Accepted id stays here.</text>
+  <text x="900" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Cancel does not remove it.</text>
+  <text x="900" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A filled modify does not remove it.</text>
+  <text x="900" y="248" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A later add of that id is a duplicate.</text>
+  <text x="900" y="284" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A rejected cancel or modify</text>
+  <text x="900" y="306" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">inserts nothing and deletes nothing.</text>
+
+  <rect x="40" y="380" width="1020" height="290" rx="10" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="60" y="416" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Quantity fields on the order</text>
+  <text x="60" y="448" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">old qty and new qty on Modified are remaining quantities. new qty is the remaining before any trade on that command.</text>
+  <text x="60" y="476" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Same price, new remaining smaller: cancelled grows by the difference. Initial stays. The FIFO node stays.</text>
+  <text x="60" y="504" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Same price, new remaining equal: no field changes. The node stays. priority preserved is true.</text>
+  <text x="60" y="532" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Same price, new remaining larger: initial grows by the difference. Cancelled stays. The node moves to the tail.</text>
+  <text x="60" y="560" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">A new price uses the same quantity rule, then either rests at the tail of that price or matches from there.</text>
+  <text x="60" y="588" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Trades then add to filled and subtract from remaining. They do not change initial or cancelled.</text>
+  <text x="60" y="628" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">One caller thread. No lock between the index lookup and the unlink. Bids and asks stay the S1 maps.</text>
+  <text x="60" y="650" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Filled + remaining + cancelled = initial after the command returns.</text>
+</svg>
