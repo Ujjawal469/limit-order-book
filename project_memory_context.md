@@ -16,7 +16,7 @@ Scope is this `limit-order-book` directory only.
 - **Artifacts:** pre-prototype epic and stories, accepted prototype v1, prototype v2 for S2, the S1 spec and sub-tasks, `plan/limit_order_book_plan.md`, sources under `include/lob/`, `src/order_book.cpp`, `tests/st1_rejects.cpp`, `tests/st2_rest.cpp`, `tests/st3_match.cpp`, `CMakeLists.txt`, and `verify/limit_order_book_verification.md`.
 - **Gates:** Prototype v1 merged to `main` in pull request 1, commit `ef56433`. The user approved `specify/limit_order_book_spec.md`, including sequence `1`. ST1, ST2, and ST3 are implemented. `/verify` on 6 Dec 2026 recorded final status `PASS` in `verify/limit_order_book_verification.md`. R1–R9 and AC1–AC12 passed.
 - **Git:** `origin` is `https://github.com/Ujjawal469/limit-order-book.git`, default branch `main`. Do not commit or push during `/plan`, `/implement`, or `/verify` unless the user asks.
-- **Next step:** S2 prototype v2 is `prototype/limit_order_book_prototype_v2.md`. It is not accepted until `approval-for-raw-design` merges to `main`. Do not specify S2 before that merge. S3–S5 still need their own prototype.
+- **Next step:** S2 prototype v2 is in pull request https://github.com/Ujjawal469/limit-order-book/pull/3 on `approval-for-raw-design`. It is not accepted until that pull request merges to `main`. Do not specify S2 before that merge. S3–S5 still need their own prototype.
 
 ---
 
