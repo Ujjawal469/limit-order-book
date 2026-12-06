@@ -97,4 +97,4 @@ The picture is `mockup/limit_order_book_trace_v1.svg`.
 After step 5 the bids are `#1 (10)` then `#2 (30)` at 100. Level 102 is gone. The ask is `#4 (40)` at 105. Best bid is below best ask.
 
 ## Approval
-Review this version on `approval-for-raw-design`. Merge to `main` accepts the S1 raw design. A requested change becomes `_v2` and does not overwrite these `_v1` files.
+Review this version in https://github.com/Ujjawal469/limit-order-book/pull/1 on `approval-for-raw-design`. Merge to `main` accepts the S1 raw design. A requested change becomes `_v2` and does not overwrite these `_v1` files.

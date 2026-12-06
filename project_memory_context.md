@@ -16,7 +16,7 @@ Scope is this `limit-order-book` directory only.
 - **Artifacts:** pre-prototype epic and stories, `prototype/limit_order_book_prototype_v1.md`, and the five S1 diagrams in `prototype/mockup/`. No `include/`, `src/`, or `tests/`.
 - **Gates:** Prototype merge gate (`approval-for-raw-design` -> `main`) has not run. No spec exists. `/plan` and `/implement` must not start without an `APPROVED` spec. Only the user may mark a spec `APPROVED`.
 - **Git:** `origin` is `https://github.com/Ujjawal469/limit-order-book.git`, default branch `main`. Do not commit or push during `/plan`, `/implement`, or `/verify` unless the user asks.
-- **Next step:** S1 prototype v1 is drawn. Open the raw-design PR from `approval-for-raw-design`. Do not start `/specify` until that PR is merged. S2–S5 have no diagrams yet.
+- **Next step:** S1 prototype v1 is in pull request https://github.com/Ujjawal469/limit-order-book/pull/1 on `approval-for-raw-design`. Do not start `/specify` until that PR is merged. S2–S5 have no diagrams yet.
 
 ---
 
