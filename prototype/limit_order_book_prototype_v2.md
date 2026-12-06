@@ -1,7 +1,7 @@
 # Prototype v2: S2 IOC, FOK, and PostOnly
 
 ## Status
-Drawn for review on branch `approval-for-raw-design`. Not merged. Not accepted. This version covers **S2 only**. It does not replace v1. S3, S4, and S5 are not in these diagrams.
+Accepted. Merged to `main` by https://github.com/Ujjawal469/limit-order-book/pull/3 at `6d726f764b1c`. This version covers **S2 only**. It does not replace v1. S3, S4, and S5 are not in these diagrams.
 
 ## Epic Reference
 `pre-prototype/limit_order_book_epic.md`

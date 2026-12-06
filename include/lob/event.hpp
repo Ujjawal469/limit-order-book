@@ -31,7 +31,12 @@ struct Trade {
   Quantity taker_remaining{};
 };
 
-using Event = std::variant<Accepted, Rejected, Trade>;
+struct Cancelled {
+  OrderId order_id{};
+  Quantity cancelled_qty{};
+};
+
+using Event = std::variant<Accepted, Rejected, Trade, Cancelled>;
 
 struct CommandResult {
   std::uint64_t sequence{};

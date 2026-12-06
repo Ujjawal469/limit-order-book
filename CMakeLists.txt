@@ -33,3 +33,23 @@ add_executable(st3_match tests/st3_match.cpp)
 target_link_libraries(st3_match PRIVATE lob GTest::gtest_main)
 target_compile_options(st3_match PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
 add_test(NAME st3 COMMAND st3_match)
+
+add_executable(st4_ioc tests/st4_ioc.cpp)
+target_link_libraries(st4_ioc PRIVATE lob GTest::gtest_main)
+target_compile_options(st4_ioc PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
+add_test(NAME st4 COMMAND st4_ioc)
+
+add_executable(st5_fok tests/st5_fok.cpp)
+target_link_libraries(st5_fok PRIVATE lob GTest::gtest_main)
+target_compile_options(st5_fok PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
+add_test(NAME st5 COMMAND st5_fok)
+
+add_executable(st6_post_only tests/st6_post_only.cpp)
+target_link_libraries(st6_post_only PRIVATE lob GTest::gtest_main)
+target_compile_options(st6_post_only PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
+add_test(NAME st6 COMMAND st6_post_only)
+
+add_executable(st7_trace tests/st7_trace.cpp)
+target_link_libraries(st7_trace PRIVATE lob GTest::gtest_main)
+target_compile_options(st7_trace PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
+add_test(NAME st7 COMMAND st7_trace)
