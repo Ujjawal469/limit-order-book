@@ -12,11 +12,11 @@ Scope is this `limit-order-book` directory only.
 
 - **Pipeline:** Spec-driven SDLC in `claude.md`. Stage commands are `/pre-prototype`, `/prototype`, `/specify`, `/plan`, `/implement`, `/verify`. Each stage reads `claude.md` and this file first, then prior artifacts inside this directory.
 - **Input isolation:** Product behaviour comes from `requirements.md` and from decisions the user locked in this file. The study folder outside this repo was background for `/pre-prototype` and must not add scope.
-- **Topic:** `limit_order_book`. Prototype v1 for S1 is accepted. The S1 specification is `APPROVED`. ST1, ST2, and ST3 are implemented. S2–S5 are not specified.
-- **Artifacts:** pre-prototype epic and stories, accepted prototype v1, the S1 spec and sub-tasks, `plan/limit_order_book_plan.md`, sources under `include/lob/`, `src/order_book.cpp`, `tests/st1_rejects.cpp`, `tests/st2_rest.cpp`, `tests/st3_match.cpp`, `CMakeLists.txt`, and `verify/limit_order_book_verification.md`.
+- **Topic:** `limit_order_book`. Prototype v1 for S1 is accepted. Prototype v2 for S2 is drawn and not accepted. The S1 specification is `APPROVED`. ST1, ST2, and ST3 are implemented. S2–S5 are not specified.
+- **Artifacts:** pre-prototype epic and stories, accepted prototype v1, prototype v2 for S2, the S1 spec and sub-tasks, `plan/limit_order_book_plan.md`, sources under `include/lob/`, `src/order_book.cpp`, `tests/st1_rejects.cpp`, `tests/st2_rest.cpp`, `tests/st3_match.cpp`, `CMakeLists.txt`, and `verify/limit_order_book_verification.md`.
 - **Gates:** Prototype v1 merged to `main` in pull request 1, commit `ef56433`. The user approved `specify/limit_order_book_spec.md`, including sequence `1`. ST1, ST2, and ST3 are implemented. `/verify` on 6 Dec 2026 recorded final status `PASS` in `verify/limit_order_book_verification.md`. R1–R9 and AC1–AC12 passed.
 - **Git:** `origin` is `https://github.com/Ujjawal469/limit-order-book.git`, default branch `main`. Do not commit or push during `/plan`, `/implement`, or `/verify` unless the user asks.
-- **Next step:** S1 verification is `PASS`. S2, S3, S4, and S5 still need their own prototype before they can be specified. Do not commit unless the user asks.
+- **Next step:** S2 prototype v2 is in pull request https://github.com/Ujjawal469/limit-order-book/pull/3 on `approval-for-raw-design`. It is not accepted until that pull request merges to `main`. Do not specify S2 before that merge. S3–S5 still need their own prototype.
 
 ---
 
@@ -24,7 +24,7 @@ Scope is this `limit-order-book` directory only.
 
 | Topic (`<topic_name>`) | Epic File | Prototype Version & Branch Gate | Spec Status | Plan Status | Verification Status |
 |---|---|---|---|---|---|
-| `limit_order_book` | `pre-prototype/limit_order_book_epic.md` | v1 S1 accepted (`ef56433`) | `APPROVED` (`specify/limit_order_book_spec.md`) | ST3 implemented (`plan/limit_order_book_plan.md`) | `PASS` (`verify/limit_order_book_verification.md`) |
+| `limit_order_book` | `pre-prototype/limit_order_book_epic.md` | v1 S1 accepted (`ef56433`); v2 S2 in review | `APPROVED` for S1 only (`specify/limit_order_book_spec.md`) | ST3 implemented (`plan/limit_order_book_plan.md`) | `PASS` for S1 (`verify/limit_order_book_verification.md`) |
 
 ---
 
@@ -59,7 +59,10 @@ S1 has R1–R9, AC1–AC12, and ST1–ST3. S2–S5 have none until they have an 
 - **D11 [G9]:** Five stories, S1–S5, all required. User choice.
 - **D12 [P2]:** A GTC add emits `Accepted` for the original quantity, then one `Trade` per fill. A remainder rests with no extra event. A full fill emits no `Cancelled`. User choice.
 - **D13 [P6]:** The S1 flow shows rejects for zero quantity, non-positive price, and a duplicate id. The book does not change. User choice.
+- **D14 [P2]:** A valid IOC emits `Accepted` for the original quantity, then one `Trade` per fill, then `Cancelled` for any unfilled remainder, including the full quantity when nothing matches. A complete fill emits no `Cancelled`. The id is accepted and cannot be reused. The order never rests. User choice.
 
 S1 diagrams: `prototype/mockup/limit_order_book_arch_v1.svg`, `limit_order_book_flow_v1.svg`, `limit_order_book_state_v1.svg`, `limit_order_book_memory_v1.svg`, `limit_order_book_trace_v1.svg`. Walkthrough: `prototype/limit_order_book_prototype_v1.md`.
+
+S2 diagrams: `prototype/mockup/limit_order_book_arch_v2.svg`, `limit_order_book_flow_v2.svg`, `limit_order_book_state_v2.svg`, `limit_order_book_memory_v2.svg`, `limit_order_book_trace_v2.svg`. Walkthrough: `prototype/limit_order_book_prototype_v2.md`. Not accepted.
 
 Open for `/specify`: a modify that changes nothing, the `InvalidTimeInForce` name, and the sequence-number placement. The FIX order-state page was not readable (HTTP 500) and was not used.

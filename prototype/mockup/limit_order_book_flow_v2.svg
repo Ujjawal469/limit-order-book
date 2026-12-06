@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="980" viewBox="0 0 1280 980">
+  <title>S2 add flow, v2</title>
+  <rect width="1280" height="980" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S2 flow — IOC, FOK, and PostOnly</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Shared rejects happen before Accepted. FOK and PostOnly can still reject after that. IOC cannot.</text>
+
+  <rect x="440" y="88" width="400" height="48" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="640" y="118" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">add(id, side, price, qty, time in force)</text>
+  <line x1="640" y1="136" x2="640" y2="158" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="390" y="158" width="500" height="40" rx="8" fill="#e7e5e4" stroke="#44403c"/>
+  <text x="640" y="184" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Assign the next sequence number</text>
+  <line x1="640" y1="198" x2="640" y2="220" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="300" y="220" width="680" height="64" rx="8" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="640" y="246" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#9a3412">qty == 0, or price &lt;= 0, or the id was already accepted</text>
+  <text x="640" y="268" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">One Rejected event. The book is unchanged. The id is not stored.</text>
+  <line x1="640" y1="284" x2="640" y2="312" stroke="#1c1917" stroke-width="2"/>
+  <text x="648" y="306" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">else</text>
+
+  <rect x="460" y="312" width="360" height="40" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="640" y="338" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">Branch on time in force</text>
+  <line x1="640" y1="352" x2="640" y2="372" stroke="#1c1917" stroke-width="2"/>
+  <line x1="210" y1="372" x2="1070" y2="372" stroke="#1c1917" stroke-width="2"/>
+  <line x1="210" y1="372" x2="210" y2="392" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="640" y1="372" x2="640" y2="392" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="1070" y1="372" x2="1070" y2="392" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="40" y="392" width="340" height="32" rx="8" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="210" y="414" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#9a3412">IOC</text>
+  <rect x="470" y="392" width="340" height="32" rx="8" fill="#fef3c7" stroke="#92400e"/>
+  <text x="640" y="414" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#92400e">FOK</text>
+  <rect x="900" y="392" width="340" height="32" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="1070" y="414" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#166534">PostOnly</text>
+
+  <line x1="210" y1="424" x2="210" y2="444" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="40" y="444" width="340" height="56" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="210" y="466" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#166534">Accepted for the original quantity</text>
+  <text x="210" y="486" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#166534">Store the id. It cannot be reused.</text>
+  <line x1="210" y1="500" x2="210" y2="520" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="40" y="520" width="340" height="70" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="210" y="546" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">Match what crosses</text>
+  <text x="210" y="566" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e3a8a">Maker price. Oldest order first.</text>
+  <text x="210" y="584" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e3a8a">One Trade per fill.</text>
+
+  <line x1="210" y1="590" x2="210" y2="612" stroke="#1c1917" stroke-width="2"/>
+  <line x1="120" y1="612" x2="300" y2="612" stroke="#1c1917" stroke-width="2"/>
+  <line x1="120" y1="612" x2="120" y2="628" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="300" y1="612" x2="300" y2="628" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="40" y="628" width="160" height="96" rx="8" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="120" y="656" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#9a3412">Remainder &gt; 0</text>
+  <text x="120" y="678" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#9a3412">Cancelled</text>
+  <text x="120" y="698" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#9a3412">Do not rest.</text>
+  <rect x="220" y="628" width="160" height="96" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="300" y="656" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#166534">Remainder = 0</text>
+  <text x="300" y="678" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#166534">No Cancelled.</text>
+  <text x="300" y="698" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#166534">Do not rest.</text>
+
+  <polygon points="640,444 790,492 640,540 490,492" fill="#fef3c7" stroke="#92400e"/>
+  <text x="640" y="488" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#92400e">Crossing size</text>
+  <text x="640" y="506" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#92400e">&gt;= order quantity?</text>
+  <line x1="520" y1="520" x2="555" y2="560" stroke="#92400e" stroke-width="2" marker-end="url(#r)"/>
+  <text x="500" y="548" font-family="Segoe UI, sans-serif" font-size="12" fill="#92400e">no</text>
+  <line x1="700" y1="520" x2="735" y2="560" stroke="#166534" stroke-width="2" marker-end="url(#g)"/>
+  <text x="748" y="548" font-family="Segoe UI, sans-serif" font-size="12" fill="#166534">yes</text>
+  <rect x="470" y="560" width="160" height="110" rx="8" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="550" y="590" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#9a3412">Rejected</text>
+  <text x="550" y="610" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#9a3412">FokInsufficientLiquidity</text>
+  <text x="550" y="632" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#9a3412">No trade.</text>
+  <text x="550" y="650" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#9a3412">Id not stored.</text>
+  <rect x="650" y="560" width="160" height="110" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="730" y="588" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#166534">Accepted</text>
+  <text x="730" y="608" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#166534">Fill the whole order.</text>
+  <text x="730" y="628" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#166534">No Cancelled.</text>
+  <text x="730" y="648" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#166534">Do not rest.</text>
+
+  <polygon points="1070,444 1220,492 1070,540 920,492" fill="#dcfce7" stroke="#166534"/>
+  <text x="1070" y="488" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#166534">Would it trade?</text>
+  <text x="1070" y="506" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#166534">buy &gt;= ask, sell &lt;= bid</text>
+  <line x1="950" y1="520" x2="985" y2="560" stroke="#9a3412" stroke-width="2" marker-end="url(#r)"/>
+  <text x="930" y="548" font-family="Segoe UI, sans-serif" font-size="12" fill="#9a3412">yes</text>
+  <line x1="1130" y1="520" x2="1165" y2="560" stroke="#166534" stroke-width="2" marker-end="url(#g)"/>
+  <text x="1178" y="548" font-family="Segoe UI, sans-serif" font-size="12" fill="#166534">no</text>
+  <rect x="900" y="560" width="160" height="110" rx="8" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="980" y="590" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#9a3412">Rejected</text>
+  <text x="980" y="610" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#9a3412">PostOnlyWouldCross</text>
+  <text x="980" y="632" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#9a3412">No trade.</text>
+  <text x="980" y="650" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#9a3412">Id not stored.</text>
+  <rect x="1080" y="560" width="160" height="110" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="1160" y="588" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#166534">Accepted</text>
+  <text x="1160" y="608" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#166534">Rest at the tail.</text>
+  <text x="1160" y="628" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#166534">No trade.</text>
+  <text x="1160" y="648" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#166534">No cross, so it rests.</text>
+
+  <text x="40" y="780" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">A zero-fill IOC is Accepted plus Cancelled for the full quantity. It never rests, and the id cannot be reused.</text>
+  <text x="40" y="804" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The FOK size check and the PostOnly cross check both finish before any Trade and before Accepted.</text>
+  <text x="40" y="836" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">GTC is unchanged from v1: a remainder rests, and a full fill emits no Cancelled.</text>
+
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1c1917"/></marker>
+    <marker id="r" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9a3412"/></marker>
+    <marker id="g" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#166534"/></marker>
+  </defs>
+</svg>
