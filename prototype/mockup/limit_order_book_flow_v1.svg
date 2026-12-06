@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="980" viewBox="0 0 1100 980">
+  <title>S1 GTC add flow, v1</title>
+  <rect width="1100" height="980" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S1 flow — GTC add</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Accepted first, then one Trade per fill. A full fill emits no Cancelled. Three rejects leave the book unchanged.</text>
+
+  <rect x="400" y="90" width="300" height="52" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="550" y="122" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">add(id, side, price, qty, GTC)</text>
+
+  <line x1="550" y1="142" x2="550" y2="168" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="360" y="168" width="380" height="44" rx="8" fill="#e7e5e4" stroke="#44403c"/>
+  <text x="550" y="196" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Assign the next sequence number</text>
+
+  <line x1="550" y1="212" x2="550" y2="238" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+  <polygon points="550,238 700,278 550,318 400,278" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="550" y="282" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#9a3412">qty == 0?</text>
+  <text x="720" y="274" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">yes</text>
+  <line x1="700" y1="278" x2="860" y2="278" stroke="#9a3412" stroke-width="2" marker-end="url(#r)"/>
+  <rect x="860" y="252" width="200" height="52" rx="8" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="960" y="274" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#9a3412">Rejected</text>
+  <text x="960" y="292" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#9a3412">InvalidQuantity</text>
+
+  <line x1="550" y1="318" x2="550" y2="348" stroke="#1c1917" stroke-width="2"/>
+  <text x="558" y="340" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">no</text>
+  <polygon points="550,348 700,388 550,428 400,388" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="550" y="392" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#9a3412">price &lt;= 0?</text>
+  <line x1="700" y1="388" x2="860" y2="388" stroke="#9a3412" stroke-width="2" marker-end="url(#r)"/>
+  <rect x="860" y="362" width="200" height="52" rx="8" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="960" y="384" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#9a3412">Rejected</text>
+  <text x="960" y="402" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#9a3412">InvalidPrice</text>
+
+  <line x1="550" y1="428" x2="550" y2="458" stroke="#1c1917" stroke-width="2"/>
+  <text x="558" y="450" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">no</text>
+  <polygon points="550,458 730,498 550,538 370,498" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="550" y="502" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#9a3412">id already accepted?</text>
+  <line x1="730" y1="498" x2="860" y2="498" stroke="#9a3412" stroke-width="2" marker-end="url(#r)"/>
+  <rect x="860" y="472" width="200" height="52" rx="8" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="960" y="494" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#9a3412">Rejected</text>
+  <text x="960" y="512" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#9a3412">DuplicateOrderId</text>
+
+  <line x1="550" y1="538" x2="550" y2="568" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+  <text x="558" y="560" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">no</text>
+  <rect x="330" y="568" width="440" height="48" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="550" y="598" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#166534">Event 1: Accepted(id, side, price, original qty, GTC)</text>
+
+  <line x1="550" y1="616" x2="550" y2="646" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="250" y="646" width="600" height="78" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="550" y="674" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">While the order still has quantity and the opposite side crosses</text>
+  <text x="550" y="696" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Buy matches ask &lt;= limit, lowest ask first. Sell matches bid &gt;= limit, highest bid first.</text>
+  <text x="550" y="714" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Inside a price, the oldest order is first. Trade price is the maker price.</text>
+
+  <line x1="550" y1="724" x2="550" y2="752" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="300" y="752" width="500" height="64" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="550" y="776" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">Append Trade. Remove a filled maker. Drop an empty level.</text>
+  <text x="550" y="798" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">Repeat until the taker is done or the book no longer crosses.</text>
+
+  <line x1="550" y1="816" x2="550" y2="832" stroke="#1c1917" stroke-width="2"/>
+  <line x1="300" y1="832" x2="815" y2="832" stroke="#1c1917" stroke-width="2"/>
+  <line x1="300" y1="832" x2="300" y2="844" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="815" y1="832" x2="815" y2="844" stroke="#1c1917" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="80" y="844" width="440" height="72" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="300" y="872" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">Remainder &gt; 0</text>
+  <text x="300" y="894" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">Rest at the tail of its price. No extra event.</text>
+
+  <rect x="580" y="844" width="470" height="72" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="815" y="872" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#166534">Remainder = 0</text>
+  <text x="815" y="894" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#166534">Do not rest. Do not emit Cancelled.</text>
+
+  <text x="40" y="952" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Every reject returns the sequence and one Rejected event. The book is unchanged and the id is not stored.</text>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1c1917"/></marker>
+    <marker id="r" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9a3412"/></marker>
+  </defs>
+</svg>

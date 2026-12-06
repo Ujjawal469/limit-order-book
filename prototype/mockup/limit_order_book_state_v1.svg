@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="620" viewBox="0 0 1100 620">
+  <title>S1 order states, v1</title>
+  <rect width="1100" height="620" fill="#f7f6f3"/>
+  <text x="40" y="42" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S1 order states</text>
+  <text x="40" y="68" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">GTC only. Cancel and Modify are not in this version. A partial fill stays resting.</text>
+
+  <rect x="430" y="100" width="240" height="64" rx="32" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="550" y="138" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">Incoming GTC</text>
+
+  <line x1="430" y1="132" x2="250" y2="230" stroke="#9a3412" stroke-width="2" marker-end="url(#rej)"/>
+  <text x="250" y="170" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">qty 0, price &lt;= 0,</text>
+  <text x="250" y="188" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">or id already accepted</text>
+
+  <rect x="40" y="230" width="250" height="90" rx="10" fill="#ffedd5" stroke="#9a3412" stroke-width="2"/>
+  <text x="165" y="264" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#9a3412">Rejected</text>
+  <text x="165" y="286" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">Terminal. Not in the book.</text>
+  <text x="165" y="304" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">Id is not stored.</text>
+
+  <line x1="500" y1="164" x2="420" y2="360" stroke="#1d4ed8" stroke-width="2" marker-end="url(#bid)"/>
+  <text x="400" y="250" font-family="Segoe UI, sans-serif" font-size="13" fill="#1d4ed8">no cross, or a remainder</text>
+
+  <rect x="250" y="360" width="280" height="110" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="390" y="394" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Resting</text>
+  <text x="390" y="416" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">In a FIFO level. Remaining &gt; 0.</text>
+  <text x="390" y="436" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">A partial fill stays here.</text>
+  <text x="390" y="456" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">Id is in both indexes.</text>
+
+  <line x1="670" y1="164" x2="820" y2="360" stroke="#166534" stroke-width="2" marker-end="url(#ok)"/>
+  <text x="760" y="250" font-family="Segoe UI, sans-serif" font-size="13" fill="#166534">incoming order fills fully</text>
+
+  <line x1="530" y1="415" x2="680" y2="415" stroke="#166534" stroke-width="2" marker-end="url(#ok)"/>
+  <text x="560" y="404" font-family="Segoe UI, sans-serif" font-size="12" fill="#166534">maker fills fully</text>
+
+  <rect x="680" y="360" width="300" height="110" rx="10" fill="#dcfce7" stroke="#166534" stroke-width="2"/>
+  <text x="830" y="394" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#166534">Filled</text>
+  <text x="830" y="416" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#166534">Terminal. Removed at once.</text>
+  <text x="830" y="436" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#166534">Not in the resting index.</text>
+  <text x="830" y="456" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#166534">Id stays accepted forever.</text>
+
+  <rect x="40" y="510" width="1020" height="80" rx="10" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="60" y="542" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">An empty price level is removed in the same step as the order that emptied it. The best price is then the next level, or that side is empty.</text>
+  <text x="60" y="566" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">There is no Cancelled state in S1. A GTC that finishes in one add is Filled, not cancelled.</text>
+  <defs>
+    <marker id="rej" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9a3412"/></marker>
+    <marker id="bid" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1d4ed8"/></marker>
+    <marker id="ok" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#166534"/></marker>
+  </defs>
+</svg>
