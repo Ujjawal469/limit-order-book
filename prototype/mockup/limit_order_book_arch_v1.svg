@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720">
+  <title>S1 architecture, v1</title>
+  <rect width="1100" height="720" fill="#f7f6f3"/>
+  <text x="40" y="42" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S1 architecture — one thread, one book</text>
+  <text x="40" y="68" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">P1 module boundaries, P5 no second thread, P7 the Add contract. Version v1.</text>
+
+  <rect x="40" y="96" width="700" height="500" rx="16" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="60" y="128" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1d4ed8">Single caller thread</text>
+  <text x="60" y="150" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">No network. No queue. No lock. The caller waits for the result.</text>
+
+  <rect x="60" y="172" width="250" height="88" rx="10" fill="#e7e5e4" stroke="#44403c"/>
+  <text x="76" y="204" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Caller</text>
+  <text x="76" y="226" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Sends one GTC Add</text>
+  <text x="76" y="244" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Reads the result</text>
+
+  <line x1="310" y1="216" x2="360" y2="216" stroke="#1c1917" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="318" y="206" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">call</text>
+
+  <rect x="360" y="172" width="350" height="390" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="380" y="204" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">OrderBook</text>
+  <text x="380" y="226" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">Owns the orders, the levels, and both indexes.</text>
+
+  <rect x="380" y="246" width="310" height="70" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="396" y="274" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">add(id, side, price, qty, GTC)</text>
+  <text x="396" y="296" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Validates, matches, then rests any remainder.</text>
+
+  <rect x="380" y="330" width="148" height="64" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="396" y="356" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">Bids</text>
+  <text x="396" y="376" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e3a8a">Highest price first</text>
+
+  <rect x="542" y="330" width="148" height="64" rx="8" fill="#ffe4e6" stroke="#be123c"/>
+  <text x="558" y="356" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#9f1239">Asks</text>
+  <text x="558" y="376" font-family="Segoe UI, sans-serif" font-size="12" fill="#9f1239">Lowest price first</text>
+
+  <rect x="380" y="408" width="310" height="64" rx="8" fill="#ffffff" stroke="#44403c"/>
+  <text x="396" y="434" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">Indexes</text>
+  <text x="396" y="454" font-family="Segoe UI, sans-serif" font-size="12" fill="#44403c">Resting lookup, and every accepted id</text>
+
+  <rect x="380" y="486" width="310" height="56" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="396" y="510" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#166534">CommandResult</text>
+  <text x="396" y="528" font-family="Segoe UI, sans-serif" font-size="12" fill="#166534">sequence + ordered event vector</text>
+
+  <path d="M535 560 L535 590 L185 590 L185 260" fill="none" stroke="#166534" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <text x="200" y="582" font-family="Segoe UI, sans-serif" font-size="12" fill="#166534">return</text>
+
+  <rect x="770" y="96" width="290" height="500" rx="16" fill="#ffffff" stroke="#a8a29e"/>
+  <text x="790" y="128" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">Outside this picture</text>
+  <text x="790" y="168" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">No second thread</text>
+  <text x="790" y="196" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">No mutex and no atomics</text>
+  <text x="790" y="224" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">No network and no parser</text>
+  <text x="790" y="252" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">No Market, IOC, FOK, PostOnly</text>
+  <text x="790" y="280" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">No Cancel and no Modify</text>
+  <text x="790" y="308" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Queries belong to S4</text>
+  <line x1="790" y1="336" x2="1020" y2="336" stroke="#e7e5e4"/>
+  <text x="790" y="368" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">S1 responsibility</text>
+  <text x="790" y="396" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">GTC add only.</text>
+  <text x="790" y="418" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Rest at the tail, or match</text>
+  <text x="790" y="438" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">price-time at the maker price.</text>
+  <text x="790" y="470" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Matching is inside add.</text>
+  <text x="790" y="490" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">There is no separate matcher.</text>
+
+  <text x="40" y="640" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The book is uncrossed when add returns: if both sides have orders, best bid is strictly below best ask.</text>
+  <text x="40" y="664" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Containers are std::map, std::list, and std::unordered_map. See the memory diagram.</text>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#1c1917"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#166534"/>
+    </marker>
+  </defs>
+</svg>

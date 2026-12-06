@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="760" viewBox="0 0 1100 760">
+  <title>S1 memory layout, v1</title>
+  <rect width="1100" height="760" fill="#f7f6f3"/>
+  <text x="40" y="42" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S1 memory layout</text>
+  <text x="40" y="68" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Reference containers from the epic. One price map per side, a FIFO list per level, two id indexes.</text>
+
+  <rect x="40" y="96" width="500" height="300" rx="12" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="60" y="128" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">bids — std::map, highest price first</text>
+  <text x="60" y="152" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">std::greater, so begin() is the best bid</text>
+  <rect x="60" y="172" width="200" height="56" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="160" y="196" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">102</text>
+  <text x="160" y="214" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">best bid</text>
+  <rect x="280" y="172" width="230" height="56" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="395" y="196" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">#3 qty 20</text>
+  <text x="395" y="214" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">FIFO head = tail</text>
+  <rect x="60" y="248" width="200" height="56" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="160" y="272" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">100</text>
+  <text x="160" y="290" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">next bid</text>
+  <rect x="280" y="248" width="230" height="110" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="395" y="274" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">#1 qty 50  →  head</text>
+  <text x="395" y="298" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">#2 qty 30  →  tail</text>
+  <text x="395" y="328" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">std::list, oldest at the head</text>
+
+  <rect x="560" y="96" width="500" height="220" rx="12" fill="#ffe4e6" stroke="#be123c" stroke-width="2"/>
+  <text x="580" y="128" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#9f1239">asks — std::map, lowest price first</text>
+  <text x="580" y="152" font-family="Segoe UI, sans-serif" font-size="13" fill="#9f1239">std::less, so begin() is the best ask</text>
+  <rect x="580" y="176" width="200" height="56" rx="8" fill="#ffffff" stroke="#be123c"/>
+  <text x="680" y="200" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">105</text>
+  <text x="680" y="218" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">best ask</text>
+  <rect x="800" y="176" width="230" height="56" rx="8" fill="#ffffff" stroke="#be123c"/>
+  <text x="915" y="200" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">#4 qty 40</text>
+  <text x="915" y="218" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">one resting order</text>
+  <text x="580" y="280" font-family="Segoe UI, sans-serif" font-size="13" fill="#9f1239">102 &lt; 105, so this book is uncrossed.</text>
+
+  <rect x="40" y="420" width="500" height="150" rx="12" fill="#ffffff" stroke="#44403c" stroke-width="2"/>
+  <text x="60" y="452" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">resting_index</text>
+  <text x="60" y="476" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">std::unordered_map from OrderId to the list node</text>
+  <text x="60" y="502" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Only orders that are still in a level.</text>
+  <text x="60" y="528" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A filled order is erased here at once.</text>
+  <text x="60" y="552" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">No stale resting entries.</text>
+
+  <rect x="560" y="420" width="500" height="150" rx="12" fill="#ffffff" stroke="#44403c" stroke-width="2"/>
+  <text x="580" y="452" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">accepted_ids</text>
+  <text x="580" y="476" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Every id that has been Accepted.</text>
+  <text x="580" y="502" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Kept after the order fills.</text>
+  <text x="580" y="528" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A later Add with that id is DuplicateOrderId.</text>
+  <text x="580" y="552" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A rejected Add does not insert here.</text>
+
+  <rect x="40" y="592" width="1020" height="130" rx="12" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="60" y="624" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">One order record</text>
+  <text x="60" y="652" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">id, side, price, initial qty, remaining qty, filled qty. Cancelled qty stays 0 in S1.</text>
+  <text x="60" y="676" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Each level stores total qty and order count. Both match the list, and both are greater than 0.</text>
+  <text x="60" y="700" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Price is int64_t. Quantity is uint64_t. No floating point.</text>
+</svg>
