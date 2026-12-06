@@ -12,11 +12,11 @@ Scope is this `limit-order-book` directory only.
 
 - **Pipeline:** Spec-driven SDLC in `claude.md`. Stage commands are `/pre-prototype`, `/prototype`, `/specify`, `/plan`, `/implement`, `/verify`. Each stage reads `claude.md` and this file first, then prior artifacts inside this directory.
 - **Input isolation:** Product behaviour comes from `requirements.md` and from decisions the user locked in this file. The study folder outside this repo was background for `/pre-prototype` and must not add scope.
-- **Topic:** `limit_order_book`. Pre-prototype is written. Prototype v1 covers S1 only and is not accepted until `approval-for-raw-design` merges to `main`.
-- **Artifacts:** pre-prototype epic and stories, `prototype/limit_order_book_prototype_v1.md`, and the five S1 diagrams in `prototype/mockup/`. No `include/`, `src/`, or `tests/`.
-- **Gates:** Prototype merge gate (`approval-for-raw-design` -> `main`) has not run. No spec exists. `/plan` and `/implement` must not start without an `APPROVED` spec. Only the user may mark a spec `APPROVED`.
+- **Topic:** `limit_order_book`. Prototype v1 for S1 is accepted. The S1 specification is `APPROVED`. ST1, ST2, and ST3 are implemented. S2–S5 are not specified.
+- **Artifacts:** pre-prototype epic and stories, accepted prototype v1, the S1 spec and sub-tasks, `plan/limit_order_book_plan.md`, sources under `include/lob/`, `src/order_book.cpp`, `tests/st1_rejects.cpp`, `tests/st2_rest.cpp`, `tests/st3_match.cpp`, `CMakeLists.txt`, and `verify/limit_order_book_verification.md`.
+- **Gates:** Prototype v1 merged to `main` in pull request 1, commit `ef56433`. The user approved `specify/limit_order_book_spec.md`, including sequence `1`. ST1, ST2, and ST3 are implemented. `/verify` on 6 Dec 2026 recorded final status `PASS` in `verify/limit_order_book_verification.md`. R1–R9 and AC1–AC12 passed.
 - **Git:** `origin` is `https://github.com/Ujjawal469/limit-order-book.git`, default branch `main`. Do not commit or push during `/plan`, `/implement`, or `/verify` unless the user asks.
-- **Next step:** S1 prototype v1 is in pull request https://github.com/Ujjawal469/limit-order-book/pull/1 on `approval-for-raw-design`. Do not start `/specify` until that PR is merged. S2–S5 have no diagrams yet.
+- **Next step:** S1 verification is `PASS`. S2, S3, S4, and S5 still need their own prototype before they can be specified. Do not commit unless the user asks.
 
 ---
 
@@ -24,21 +24,23 @@ Scope is this `limit-order-book` directory only.
 
 | Topic (`<topic_name>`) | Epic File | Prototype Version & Branch Gate | Spec Status | Plan Status | Verification Status |
 |---|---|---|---|---|---|
-| `limit_order_book` | `pre-prototype/limit_order_book_epic.md` | v1 S1 only, pending `approval-for-raw-design` | not started | not started | not started |
+| `limit_order_book` | `pre-prototype/limit_order_book_epic.md` | v1 S1 accepted (`ef56433`) | `APPROVED` (`specify/limit_order_book_spec.md`) | ST3 implemented (`plan/limit_order_book_plan.md`) | `PASS` (`verify/limit_order_book_verification.md`) |
 
 ---
 
 ## 2. Epic -> Story (`S#`) -> Sub-Task (`ST#`) -> Requirement (`R#`) Summary
 
-Topic `limit_order_book`. Sub-tasks and requirement ids are created in `/specify`, not here.
+Topic `limit_order_book`. S1 specification status: `APPROVED`. ST1, ST2, and ST3 are implemented. Verification on 6 Dec 2026 final status: `PASS`.
 
-- **S1 — GTC price-time matching.** P0. No dependencies. Rest or match a `GTC` by price-time priority at the maker price.
+ST3 files: `include/lob/order_book.hpp`, `src/order_book.cpp`, `tests/st3_match.cpp`, `CMakeLists.txt`. A valid `GTC` emits `Accepted`, then one `Trade` per fill at the maker price. A filled maker and an empty level are removed immediately. The id stays accepted. A remainder rests at the taker's price. A full fill does not rest. `./build/st1_rejects` passed 5 tests, `./build/st2_rest` passed 5, and `./build/st3_match` passed 7. AC1 through AC6 on one book returned sequences `1` through `6`. Record: `verify/limit_order_book_verification.md`.
+
+- **S1 — GTC price-time matching.** P0. ST1 R1–R4 (AC6–AC10). ST2 R5, R9 (AC1–AC4). ST3 R6–R9 (AC5, AC11, AC12).
 - **S2 — IOC, FOK, and PostOnly.** P0. Depends on S1. `IOC` cancels the remainder. A failed `FOK` does not touch the book. A crossing `PostOnly` is rejected.
 - **S3 — Cancel and Modify.** P0. Depends on S1. Same-price quantity decrease keeps FIFO place. Quantity increase or any price change loses place and may match. `new_qty == 0` is a reject.
 - **S4 — Queries, events, and rejections.** P0. Depends on S1. Each command returns a sequence number and an ordered `std::vector` of events. Read-only BBO, spread, depth, and order lookup. Closed `OrderId`s are not reusable.
 - **S5 — Build and sanitizer tests.** P0. Depends on S1–S4. C++20, CMake, GoogleTest, the required cases, ASan, and UBSan.
 
-No `R#`, `AC#`, or `ST#` yet.
+S1 has R1–R9, AC1–AC12, and ST1–ST3. S2–S5 have none until they have an accepted prototype.
 
 ---
 
