@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="680" viewBox="0 0 1100 680">
+  <title>S4 architecture, v4</title>
+  <rect width="1100" height="680" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S4 architecture — queries and the invalid time-in-force reject</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">One book. One caller thread. Queries read. They do not take a sequence and they do not emit an event.</text>
+
+  <rect x="40" y="100" width="250" height="200" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="165" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Caller thread</text>
+  <text x="165" y="160" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">best bid, best ask, spread</text>
+  <text x="165" y="182" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">depth, find order, counts</text>
+  <text x="165" y="210" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">add, cancel, modify</text>
+  <text x="165" y="240" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Waits until the call returns.</text>
+  <text x="165" y="262" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">No second thread.</text>
+
+  <line x1="290" y1="190" x2="370" y2="190" stroke="#1c1917" stroke-width="2" marker-end="url(#a4)"/>
+
+  <rect x="370" y="96" width="390" height="360" rx="12" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="565" y="128" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">OrderBook</text>
+  <rect x="394" y="148" width="342" height="88" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="565" y="174" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#14532d">Queries — const reads</text>
+  <text x="565" y="196" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#14532d">No sequence. No event. Book unchanged.</text>
+  <text x="565" y="216" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#14532d">Returned by value. No view into the book.</text>
+  <rect x="394" y="248" width="342" height="88" rx="8" fill="#fee2e2" stroke="#991b1b"/>
+  <text x="565" y="274" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#991b1b">Add rejects, in this order</text>
+  <text x="565" y="296" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#991b1b">Quantity 0, then price, then duplicate id,</text>
+  <text x="565" y="314" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#991b1b">then InvalidTimeInForce, then FOK and PostOnly.</text>
+  <text x="565" y="380" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Cancel, Modify, and match stay as in v1–v3.</text>
+  <text x="565" y="404" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">No new module. No network.</text>
+  <text x="565" y="428" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">check_invariants stays with S5.</text>
+
+  <line x1="760" y1="250" x2="830" y2="250" stroke="#1c1917" stroke-width="2" marker-end="url(#a4)"/>
+
+  <rect x="830" y="120" width="230" height="280" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="945" y="152" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Same containers</text>
+  <text x="945" y="182" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">Bids, highest price first</text>
+  <text x="945" y="204" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">Asks, lowest price first</text>
+  <text x="945" y="226" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">FIFO list at each price</text>
+  <text x="945" y="258" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">Resting index for find</text>
+  <text x="945" y="280" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">Accepted ids, never removed</text>
+  <text x="945" y="312" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e3a8a">A query does not insert,</text>
+  <text x="945" y="332" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e3a8a">erase, or reorder any of these.</text>
+  <text x="945" y="364" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e3a8a">Depth does not list order ids.</text>
+
+  <rect x="40" y="490" width="1020" height="150" rx="10" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="60" y="522" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Two different returns</text>
+  <text x="60" y="552" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">A command still returns one sequence and an ordered event list. A query returns data or empty, and the sequence counter stays where it was.</text>
+  <text x="60" y="578" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Best bid and best ask each return price, total quantity, and order count. Spread is best ask minus best bid, and it is empty when either side is empty.</text>
+  <text x="60" y="608" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">S1, S2, and S3 stay on v1, v2, and v3. This picture is S4 only. Sanitizers stay in S5.</text>
+
+  <defs>
+    <marker id="a4" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1c1917"/></marker>
+  </defs>
+</svg>
