@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640">
+  <title>S4 memory, v4</title>
+  <rect width="1100" height="640" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S4 memory — where each query reads</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">No new container. The read walks the maps and the resting index that v1 already has.</text>
+
+  <rect x="40" y="100" width="500" height="250" rx="12" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="60" y="132" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Bids, highest price first</text>
+  <rect x="64" y="152" width="452" height="44" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="80" y="180" font-family="Segoe UI, sans-serif" font-size="14" fill="#1e3a8a">102 — total 20 — count 1 — first, so this is the best bid</text>
+  <rect x="64" y="206" width="452" height="44" rx="8" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="80" y="234" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">100 — total 70 — count 2 — next depth level</text>
+  <text x="64" y="280" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Asks use the same shape, lowest price first.</text>
+  <text x="64" y="304" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Best ask is the first ask. Spread subtracts the two prices.</text>
+  <text x="64" y="328" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Level count is the number of prices, not the number of orders.</text>
+
+  <rect x="570" y="100" width="490" height="250" rx="12" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="590" y="132" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Resting index</text>
+  <text x="590" y="162" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Id → side, price, and the FIFO node.</text>
+  <text x="590" y="190" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">find order reads that node and copies five fields.</text>
+  <text x="590" y="218" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">A missing index entry is an empty find.</text>
+  <text x="590" y="254" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Accepted set is not the find path.</text>
+  <text x="590" y="282" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">A closed id can be accepted and still be absent here.</text>
+  <text x="590" y="318" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Depth never walks the order ids inside a level.</text>
+
+  <rect x="40" y="380" width="1020" height="210" rx="12" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="60" y="416" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">What a query copies out</text>
+  <text x="60" y="448" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Best bid of the picture above is price 102, total 20, count 1. Depth of two bid levels is that row, then price 100, total 70, count 2.</text>
+  <text x="60" y="476" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">A depth request of zero copies nothing. A request of five copies both rows and stops.</text>
+  <text x="60" y="504" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The copy is the caller's. The maps, the lists, and the index stay the book's.</text>
+  <text x="60" y="540" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Total resting orders is the sum of the level counts. There is no second counter and no new map.</text>
+  <text x="60" y="564" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">One caller. The read finishes before the next call. No lock.</text>
+</svg>

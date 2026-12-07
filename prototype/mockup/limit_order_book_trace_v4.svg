@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="820" viewBox="0 0 1100 820">
+  <title>S4 worked trace, v4</title>
+  <rect width="1100" height="820" fill="#f7f6f3"/>
+  <text x="40" y="36" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S4 trace — queries do not take a sequence</text>
+  <text x="40" y="60" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">One fresh book. Command numbers are sequences. A query between them leaves the next sequence unchanged.</text>
+
+  <text x="40" y="92" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#1c1917">Seq</text>
+  <text x="90" y="92" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#1c1917">Call</text>
+  <text x="430" y="92" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#1c1917">What the caller can read afterward</text>
+
+  <text x="40" y="118" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">1</text>
+  <text x="90" y="118" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">Buy #1, 100 x 50, GTC</text>
+  <text x="430" y="118" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Best bid 100, total 50, count 1. No ask. Spread empty.</text>
+
+  <text x="40" y="146" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">2</text>
+  <text x="90" y="146" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">Buy #2, 100 x 30, GTC</text>
+  <text x="430" y="146" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Best bid 100, total 80, count 2. Depth has no ids.</text>
+
+  <text x="40" y="174" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">3</text>
+  <text x="90" y="174" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">Buy #3, 102 x 20, GTC</text>
+  <text x="430" y="174" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Best bid 102, total 20, count 1. Depth 2: 102 then 100.</text>
+
+  <text x="40" y="202" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">4</text>
+  <text x="90" y="202" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">Sell #4, 105 x 40, GTC</text>
+  <text x="430" y="202" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Best ask 105, total 40, count 1. Spread is 3.</text>
+
+  <text x="40" y="230" font-family="Segoe UI, sans-serif" font-size="13" fill="#166534">—</text>
+  <text x="90" y="230" font-family="Segoe UI, sans-serif" font-size="13" fill="#166534">depth(Buy, 0) and depth(Buy, 5)</text>
+  <text x="430" y="230" font-family="Segoe UI, sans-serif" font-size="13" fill="#166534">Zero levels, then the two real levels. Sequence stays 4.</text>
+
+  <text x="40" y="258" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">5</text>
+  <text x="90" y="258" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">Modify #1 to 100 x 40</text>
+  <text x="430" y="258" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">find #1: Buy, 100, initial 50, remaining 40, filled 0.</text>
+
+  <text x="40" y="286" font-family="Segoe UI, sans-serif" font-size="13" fill="#991b1b">6</text>
+  <text x="90" y="286" font-family="Segoe UI, sans-serif" font-size="13" fill="#991b1b">Buy #5, quantity 0</text>
+  <text x="430" y="286" font-family="Segoe UI, sans-serif" font-size="13" fill="#991b1b">InvalidQuantity. Not InvalidTimeInForce. Book unchanged.</text>
+
+  <text x="40" y="314" font-family="Segoe UI, sans-serif" font-size="13" fill="#991b1b">7</text>
+  <text x="90" y="314" font-family="Segoe UI, sans-serif" font-size="13" fill="#991b1b">Buy #5, price 0, qty 10</text>
+  <text x="430" y="314" font-family="Segoe UI, sans-serif" font-size="13" fill="#991b1b">InvalidPrice. #5 is not stored.</text>
+
+  <text x="40" y="342" font-family="Segoe UI, sans-serif" font-size="13" fill="#991b1b">8</text>
+  <text x="90" y="342" font-family="Segoe UI, sans-serif" font-size="13" fill="#991b1b">Add #1 again, bad time in force</text>
+  <text x="430" y="342" font-family="Segoe UI, sans-serif" font-size="13" fill="#991b1b">DuplicateOrderId. The duplicate check wins.</text>
+
+  <text x="40" y="370" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">9</text>
+  <text x="90" y="370" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">Buy #8, 100 x 10, bad time in force</text>
+  <text x="430" y="370" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">InvalidTimeInForce. #8 is not accepted. find #8 is empty.</text>
+
+  <text x="40" y="398" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">10</text>
+  <text x="90" y="398" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">Buy #8, 100 x 10, GTC</text>
+  <text x="430" y="398" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Accepted. Level 100 total is 80, count 3. Best bid stays 102.</text>
+
+  <text x="40" y="426" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">11</text>
+  <text x="90" y="426" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">Cancel #2</text>
+  <text x="430" y="426" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">find #2 is empty. Level 100 is #1 then #8, total 50, count 2.</text>
+
+  <text x="40" y="454" font-family="Segoe UI, sans-serif" font-size="13" fill="#991b1b">12</text>
+  <text x="90" y="454" font-family="Segoe UI, sans-serif" font-size="13" fill="#991b1b">Buy #2 again, 100 x 10, GTC</text>
+  <text x="430" y="454" font-family="Segoe UI, sans-serif" font-size="13" fill="#991b1b">DuplicateOrderId. find #2 stays empty.</text>
+
+  <rect x="40" y="490" width="1020" height="280" rx="12" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="60" y="524" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Book after sequence 12</text>
+  <text x="60" y="556" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Bid 102: #3 remaining 20. Count 1. Total 20.</text>
+  <text x="60" y="580" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Bid 100: #1 remaining 40, then #8 remaining 10. Count 2. Total 50.</text>
+  <text x="60" y="604" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Ask 105: #4 remaining 40. Count 1. Total 40. Spread is 105 − 102 = 3.</text>
+  <text x="60" y="632" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Resting orders: 4. Bid levels: 2. Ask levels: 1.</text>
+  <text x="60" y="660" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">find #1 does not report cancelled 10. find #2, #5, and a missing id are empty.</text>
+  <text x="60" y="688" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">#2 and #1 stay accepted. #5 and the rejected #8 were not stored, so #8 could be added at sequence 10.</text>
+  <text x="60" y="724" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Reading the book again after sequence 12 does not make the next command sequence 13 become 14.</text>
+  <text x="60" y="748" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The numbers in this picture are the S4 walkthrough. They are not a change to the v3 cancel and modify trace.</text>
+</svg>

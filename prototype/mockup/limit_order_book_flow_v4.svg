@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="760" viewBox="0 0 1100 760">
+  <title>S4 flow, v4</title>
+  <rect width="1100" height="760" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S4 flow — a query, and an add that may reject</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">The query path never calls match. The new reject sits after the three checks S1 already owns.</text>
+
+  <rect x="40" y="96" width="500" height="620" rx="12" fill="#ffffff" stroke="#166534" stroke-width="2"/>
+  <text x="60" y="128" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#14532d">Query</text>
+  <text x="60" y="154" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Do not take a sequence. Do not emit an event.</text>
+
+  <rect x="64" y="176" width="452" height="64" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="80" y="202" font-family="Segoe UI, sans-serif" font-size="14" fill="#14532d">best bid / best ask</text>
+  <text x="80" y="222" font-family="Segoe UI, sans-serif" font-size="12" fill="#14532d">Empty side returns empty. Otherwise price, total, and count.</text>
+
+  <rect x="64" y="252" width="452" height="64" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="80" y="278" font-family="Segoe UI, sans-serif" font-size="14" fill="#14532d">spread</text>
+  <text x="80" y="298" font-family="Segoe UI, sans-serif" font-size="12" fill="#14532d">Empty if either side is empty. Else ask price minus bid price.</text>
+
+  <rect x="64" y="328" width="452" height="80" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="80" y="354" font-family="Segoe UI, sans-serif" font-size="14" fill="#14532d">depth(side, max levels)</text>
+  <text x="80" y="374" font-family="Segoe UI, sans-serif" font-size="12" fill="#14532d">Zero returns no levels. Stop at the last real level.</text>
+  <text x="80" y="392" font-family="Segoe UI, sans-serif" font-size="12" fill="#14532d">Each level is price, total, and count. No order ids.</text>
+
+  <rect x="64" y="420" width="452" height="80" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="80" y="446" font-family="Segoe UI, sans-serif" font-size="14" fill="#14532d">find order</text>
+  <text x="80" y="466" font-family="Segoe UI, sans-serif" font-size="12" fill="#14532d">Not resting returns empty. That includes rejected, cancelled, and filled.</text>
+  <text x="80" y="484" font-family="Segoe UI, sans-serif" font-size="12" fill="#14532d">Resting returns side, price, initial, remaining, and filled.</text>
+
+  <rect x="64" y="512" width="452" height="64" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="80" y="538" font-family="Segoe UI, sans-serif" font-size="14" fill="#14532d">counts</text>
+  <text x="80" y="558" font-family="Segoe UI, sans-serif" font-size="12" fill="#14532d">Resting orders, bid levels, and ask levels are exact.</text>
+
+  <text x="64" y="612" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The book after the call is the book before the call.</text>
+  <text x="64" y="636" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The next command keeps the next sequence number.</text>
+  <text x="64" y="680" font-family="Segoe UI, sans-serif" font-size="13" fill="#14532d">Cancelled quantity is not in the find result.</text>
+
+  <rect x="570" y="96" width="490" height="620" rx="12" fill="#ffffff" stroke="#991b1b" stroke-width="2"/>
+  <text x="590" y="128" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#991b1b">Add, after the sequence is taken</text>
+  <text x="590" y="154" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The first failure returns. Later checks do not run.</text>
+
+  <rect x="594" y="176" width="442" height="48" rx="8" fill="#fee2e2" stroke="#991b1b"/>
+  <text x="610" y="206" font-family="Segoe UI, sans-serif" font-size="14" fill="#991b1b">1. Quantity 0 → InvalidQuantity</text>
+  <rect x="594" y="236" width="442" height="48" rx="8" fill="#fee2e2" stroke="#991b1b"/>
+  <text x="610" y="266" font-family="Segoe UI, sans-serif" font-size="14" fill="#991b1b">2. Price not positive → InvalidPrice</text>
+  <rect x="594" y="296" width="442" height="48" rx="8" fill="#fee2e2" stroke="#991b1b"/>
+  <text x="610" y="326" font-family="Segoe UI, sans-serif" font-size="14" fill="#991b1b">3. Id already accepted → DuplicateOrderId</text>
+  <rect x="594" y="356" width="442" height="64" rx="8" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="610" y="382" font-family="Segoe UI, sans-serif" font-size="14" fill="#9a3412">4. Not GTC, IOC, FOK, or PostOnly</text>
+  <text x="610" y="402" font-family="Segoe UI, sans-serif" font-size="14" fill="#9a3412">→ InvalidTimeInForce. Id is not stored.</text>
+  <rect x="594" y="432" width="442" height="48" rx="8" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="610" y="462" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">5. Then the existing FOK and PostOnly checks</text>
+  <rect x="594" y="492" width="442" height="48" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="610" y="522" font-family="Segoe UI, sans-serif" font-size="14" fill="#1e3a8a">6. Otherwise Accepted, then the S1 match</text>
+
+  <text x="594" y="572" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">A reject still uses one sequence. The book is unchanged.</text>
+  <text x="594" y="598" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Duplicate wins over an invalid time in force.</text>
+  <text x="594" y="624" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Quantity 0 wins over price and over time in force.</text>
+  <text x="594" y="660" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Cancel and Modify do not grow a new reason.</text>
+  <text x="594" y="686" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Their rejects stay the ones drawn in v3.</text>
+
+  <defs>
+    <marker id="a4f" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1c1917"/></marker>
+  </defs>
+</svg>
