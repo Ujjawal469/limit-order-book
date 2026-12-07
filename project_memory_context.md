@@ -16,7 +16,7 @@ Scope is this `limit-order-book` directory only.
 - **Artifacts:** pre-prototype epic and stories, accepted prototype v1, prototype v2 for S2, the approved spec and sub-tasks, `plan/limit_order_book_plan.md`, sources under `include/lob/`, `src/order_book.cpp`, `tests/st1_rejects.cpp`, `tests/st2_rest.cpp`, `tests/st3_match.cpp`, `tests/st4_ioc.cpp`, `tests/st5_fok.cpp`, `tests/st6_post_only.cpp`, `tests/st7_trace.cpp`, `tests/st8_cancel.cpp`, `tests/st9_modify.cpp`, `tests/st10_cross.cpp`, `CMakeLists.txt`, and `verify/limit_order_book_verification.md`.
 - **Gates:** Prototype v1 merged to `main` in pull request 1, commit `ef56433`. Prototype v2 merged to `main` in pull request 3, commit `6d726f764b1c`. S2 implementation merged to `main` in pull request 4, commit `a1fdfda`. Prototype v3 merged to `main` in pull request 5, commit `1538d41`. The user approved the specification, including S3. `/verify` ST7 on 6 Dec 2026 recorded `PASS` in `verify/limit_order_book_verification.md`. R1–R14 and AC1–AC29 passed. `./build/st7_trace` passed 2 tests.
 - **Git:** `origin` is `https://github.com/Ujjawal469/limit-order-book.git`, default branch `main`. Do not commit or push during `/plan`, `/implement`, or `/verify` unless the user asks.
-- **Next step:** Prototype v4 for S4 is written and waiting for review on `approval-for-raw-design`. It is not accepted until it merges to `main`. S5 still needs its own prototype.
+- **Next step:** Prototype v4 for S4 is in review as pull request 6: https://github.com/Ujjawal469/limit-order-book/pull/6. It is not accepted until it merges to `main`. S5 still needs its own prototype.
 
 ---
 
@@ -24,7 +24,7 @@ Scope is this `limit-order-book` directory only.
 
 | Topic (`<topic_name>`) | Epic File | Prototype Version & Branch Gate | Spec Status | Plan Status | Verification Status |
 |---|---|---|---|---|---|
-| `limit_order_book` | `pre-prototype/limit_order_book_epic.md` | v1 S1 accepted (`ef56433`); v2 S2 accepted (`6d726f764b1c`); v3 S3 accepted (`1538d41`); v4 S4 pending review | `APPROVED` for S1–S3 (`specify/limit_order_book_spec.md`). S4 is not specified yet. | ST10 implemented (`plan/limit_order_book_plan.md`) | `PASS` after ST10 (`verify/limit_order_book_verification.md`) |
+| `limit_order_book` | `pre-prototype/limit_order_book_epic.md` | v1 S1 accepted (`ef56433`); v2 S2 accepted (`6d726f764b1c`); v3 S3 accepted (`1538d41`); v4 S4 in review (pull request 6) | `APPROVED` for S1–S3 (`specify/limit_order_book_spec.md`). S4 is not specified yet. | ST10 implemented (`plan/limit_order_book_plan.md`) | `PASS` after ST10 (`verify/limit_order_book_verification.md`) |
 
 ---
 
@@ -43,7 +43,7 @@ ST6 files: `include/lob/types.hpp`, `src/order_book.cpp`, `tests/st6_post_only.c
 - **S1 — GTC price-time matching.** P0. ST1 R1–R4 (AC6–AC10). ST2 R5, R9 (AC1–AC4). ST3 R6–R9 (AC5, AC11, AC12).
 - **S2 — IOC, FOK, and PostOnly.** P0. ST4 R10, R13 (AC13, AC18, AC19, AC20, AC25, AC26). ST5 R11 (AC14, AC15, AC21, AC22). ST6 R12 (AC16, AC17, AC23, AC24). ST7 R4, R13, R14 (AC27, AC29). ST4, ST5, ST6, and ST7 are implemented. ST7 adds `tests/st7_trace.cpp` and does not change the engine. `./build/st7_trace` passed 2 tests. `ctest -R 'st1|st2|st3|st4|st5|st6|st7'` passed 7 of 7. Record: `verify/limit_order_book_verification.md`. Final status `PASS`.
 - **S3 — Cancel and Modify.** P0. Depends on S1. Specification is `APPROVED`. ST8, ST9, and ST10 are implemented. `/verify` ST10 on 7 Dec 2026 is `PASS`. R15–R21 and AC30–AC45 passed. `./build/st10_cross` passed 2 tests. The open-folder ctest st1 through st10 passed 10 of 10.
-- **S4 — Queries, events, and rejections.** P0. Depends on S1. Prototype v4 is written and not accepted. Queries return copies and do not take a sequence. `best_bid` and `best_ask` return price, total, and count. `depth(side, 0)` returns no levels. An out-of-range time in force is `InvalidTimeInForce` after the three existing add rejects. Walkthrough: `prototype/limit_order_book_prototype_v4.md`.
+- **S4 — Queries, events, and rejections.** P0. Depends on S1. Prototype v4 is in review as pull request 6 and is not accepted. Queries return copies and do not take a sequence. `best_bid` and `best_ask` return price, total, and count. `depth(side, 0)` returns no levels. An out-of-range time in force is `InvalidTimeInForce` after the three existing add rejects. Walkthrough: `prototype/limit_order_book_prototype_v4.md`.
 - **S5 — Build and sanitizer tests.** P0. Depends on S1–S4. C++20, CMake, GoogleTest, the required cases, ASan, and UBSan.
 
 S1 has R1–R9, AC1–AC12, and ST1–ST3. S2 has R10–R14, AC13–AC29, and ST4–ST7. S3 has R15–R21, AC30–AC45, and ST8–ST10. The specification is `APPROVED`. Verification after ST10 is `PASS`. S4 and S5 have none until they have an accepted prototype.
@@ -80,6 +80,6 @@ S2 diagrams: `prototype/mockup/limit_order_book_arch_v2.svg`, `limit_order_book_
 
 S3 diagrams: `prototype/mockup/limit_order_book_arch_v3.svg`, `limit_order_book_flow_v3.svg`, `limit_order_book_state_v3.svg`, `limit_order_book_memory_v3.svg`, `limit_order_book_trace_v3.svg`. Walkthrough: `prototype/limit_order_book_prototype_v3.md`. Accepted in pull request 5 at `1538d41`.
 
-S4 diagrams: `prototype/mockup/limit_order_book_arch_v4.svg`, `limit_order_book_flow_v4.svg`, `limit_order_book_state_v4.svg`, `limit_order_book_memory_v4.svg`, `limit_order_book_trace_v4.svg`. Walkthrough: `prototype/limit_order_book_prototype_v4.md`. Pending review. Not accepted.
+S4 diagrams: `prototype/mockup/limit_order_book_arch_v4.svg`, `limit_order_book_flow_v4.svg`, `limit_order_book_state_v4.svg`, `limit_order_book_memory_v4.svg`, `limit_order_book_trace_v4.svg`. Walkthrough: `prototype/limit_order_book_prototype_v4.md`. In review as pull request 6. Not accepted.
 
 Open for later stories: S5 has no prototype. A modify that changes nothing was settled by D15. Sequence placement was settled for S1 and reused by S2 and S3. The FIX order-state page was not readable (HTTP 500) and was not used.
