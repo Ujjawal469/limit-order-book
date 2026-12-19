@@ -1,7 +1,7 @@
 # Prototype v5: S5 Build and Sanitizer Tests
 
 ## Status
-Submitted for raw-design review on `approval-for-raw-design`. This version covers **S5 only**. It does not replace v1, v2, v3, or v4. It is not accepted until it is merged to `main`.
+In review. Pull request 7: https://github.com/Ujjawal469/limit-order-book/pull/7. This version covers **S5 only**. It does not replace v1, v2, v3, or v4. Not accepted until this version is merged to `main`.
 
 ## Epic Reference
 `pre-prototype/limit_order_book_epic.md`
