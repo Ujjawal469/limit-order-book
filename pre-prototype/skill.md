@@ -43,6 +43,7 @@ Before writing final Stories (`S1..Sk`), audit the user's inputs against **all 9
 4. **Create `<topic_name>_epic.md`:** Formalize the Epic from the raw/crude input using the Epic Format below.
 5. **Create `<topic_name>_pre_prototype.md`:** Document the `G1..G9` Decision Log (`D1..Dn`) and break the Epic into refined Jira-style Stories (`S1..Sk`) using the Pre-Prototype Format below.
 6. **Update Memory:** Update `<project_root>/project_memory_context.md` with the Epic link, active `<topic_name>`, Stories (`S1..Sk`), and Decisions (`D1..Dn`).
+7. **Story close-out:** When a story has finished every stage through `/verify` and the verification record is `PASS`, do not leave that story's code only on the local machine. Commit the completed story files if they are still uncommitted, push the branch, and either merge that work to `main` or open a pull request of the code targeting `main`. This close-out is required after the story is done. It does not authorize a commit during `/plan`, `/implement`, or `/verify` before the story is finished. S3 and S4 both finished every stage while their code was still local, so that completed work is pushed and submitted as a code pull request.
 
 ## Required Format 1: `<project_root>/pre-prototype/<topic_name>_epic.md`
 
