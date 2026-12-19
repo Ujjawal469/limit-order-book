@@ -63,7 +63,7 @@
 - **Dependencies:** S1, S2, S3, S4
 
 ## Story Close-Out
-When a story has finished every stage through `/verify` and the verification record is `PASS`, the completed story code must not stay only on the local machine. Commit that story's spec, plan, implementation, tests, and verification if they are still uncommitted, push the branch, and either merge the work to `main` or open a pull request of the code targeting `main`. This close-out happens after the story is done. It does not authorize a commit during `/plan`, `/implement`, or `/verify` before the story is finished. S4 finished every stage. S3 also finished every stage, and the S4 code depends on that S3 work. Both stories were still local, so that completed code is pushed and submitted as a code pull request.
+When a story has finished every stage through `/verify` and the verification record is `PASS`, the completed story code must not stay only on the local machine. Commit that story's spec, plan, implementation, tests, and verification if they are still uncommitted, push the branch, and either merge the work to `main` or open a pull request of the code targeting `main`. This close-out happens after the story is done. It does not authorize a commit during `/plan`, `/implement`, or `/verify` before the story is finished. S4 finished every stage. S3 also finished every stage, and the S4 code depends on that S3 work. Both stories were still local, so that completed code is submitted as pull request 8: https://github.com/Ujjawal469/limit-order-book/pull/8.
 
 ## Open Risks & Ambiguities (if any)
 - A `Modify` that leaves both price and remaining quantity unchanged emits one `Modified` with priority preserved. The book is otherwise unchanged. The user chose this for prototype v3.
