@@ -69,7 +69,8 @@ void AddAc13Book(lob::OrderBook& book) {
 TEST(St5Fok, Ac14AndAc15ThenFilledIdStaysDuplicate) {
   lob::OrderBook book;
   AddAc13Book(book);
-  EXPECT_EQ(book.best_ask(), std::optional<lob::Price>(105));
+  ASSERT_TRUE(book.best_ask().has_value());
+  EXPECT_EQ(book.best_ask()->price, 105);
 
   ExpectOnlyRejected(book.add(4, lob::Side::Buy, 105, 50, lob::TimeInForce::Fok), 4, 4,
                      lob::RejectReason::FokInsufficientLiquidity);
@@ -162,7 +163,8 @@ TEST(St5Fok, SellAboveTheBestBidDoesNotCross) {
   ASSERT_EQ(bid_100.orders.size(), 1u);
   EXPECT_EQ(bid_100.orders[0].id, 1u);
   EXPECT_EQ(bid_100.orders[0].remaining, 20u);
-  EXPECT_EQ(book.best_bid(), std::optional<lob::Price>(100));
+  ASSERT_TRUE(book.best_bid().has_value());
+  EXPECT_EQ(book.best_bid()->price, 100);
 }
 
 TEST(St5Fok, SellEqualToTheBestBidFillsAndDoesNotRest) {

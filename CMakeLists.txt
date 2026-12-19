@@ -53,3 +53,38 @@ add_executable(st7_trace tests/st7_trace.cpp)
 target_link_libraries(st7_trace PRIVATE lob GTest::gtest_main)
 target_compile_options(st7_trace PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
 add_test(NAME st7 COMMAND st7_trace)
+
+add_executable(st8_cancel tests/st8_cancel.cpp)
+target_link_libraries(st8_cancel PRIVATE lob GTest::gtest_main)
+target_compile_options(st8_cancel PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
+add_test(NAME st8 COMMAND st8_cancel)
+
+add_executable(st9_modify tests/st9_modify.cpp)
+target_link_libraries(st9_modify PRIVATE lob GTest::gtest_main)
+target_compile_options(st9_modify PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
+add_test(NAME st9 COMMAND st9_modify)
+
+add_executable(st10_cross tests/st10_cross.cpp)
+target_link_libraries(st10_cross PRIVATE lob GTest::gtest_main)
+target_compile_options(st10_cross PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
+add_test(NAME st10 COMMAND st10_cross)
+
+add_executable(st11_quotes tests/st11_quotes.cpp)
+target_link_libraries(st11_quotes PRIVATE lob GTest::gtest_main)
+target_compile_options(st11_quotes PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
+add_test(NAME st11 COMMAND st11_quotes)
+
+add_executable(st12_depth tests/st12_depth.cpp)
+target_link_libraries(st12_depth PRIVATE lob GTest::gtest_main)
+target_compile_options(st12_depth PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
+add_test(NAME st12 COMMAND st12_depth)
+
+add_executable(st13_find tests/st13_find.cpp)
+target_link_libraries(st13_find PRIVATE lob GTest::gtest_main)
+target_compile_options(st13_find PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
+add_test(NAME st13 COMMAND st13_find)
+
+add_executable(st14_tif tests/st14_tif.cpp)
+target_link_libraries(st14_tif PRIVATE lob GTest::gtest_main)
+target_compile_options(st14_tif PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
+add_test(NAME st14 COMMAND st14_tif)

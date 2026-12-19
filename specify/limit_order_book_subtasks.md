@@ -1,9 +1,9 @@
-# Sub-Tasks: S1 GTC and S2 IOC, FOK, and PostOnly
+# Sub-Tasks: S1 through S4
 
 ## Epic & Spec Reference
 - Epic: `pre-prototype/limit_order_book_epic.md`
 - Spec: `specify/limit_order_book_spec.md`
-- Accepted prototypes: `prototype/limit_order_book_prototype_v1.md`, `prototype/limit_order_book_prototype_v2.md`
+- Accepted prototypes: `prototype/limit_order_book_prototype_v1.md`, `prototype/limit_order_book_prototype_v2.md`, `prototype/limit_order_book_prototype_v3.md`, `prototype/limit_order_book_prototype_v4.md`
 
 ## Sub-Task Breakdown (Grouped Requirements)
 
@@ -55,3 +55,52 @@
 - **Linked Acceptance Criteria:** AC27, AC29
 - **Deliverable Summary:** An IOC id stays accepted after `Cancelled`. A filled FOK id stays accepted. A rejected FOK or PostOnly id does not. Running the eight-add trace twice produces the same events and the same book, and the book stays uncrossed.
 - **Dependencies:** ST4, ST5, ST6
+
+### ST8 - Cancel a resting order
+- **Parent Story:** S3
+- **Grouped Requirements:** R15, R16, R20
+- **Linked Acceptance Criteria:** AC30, AC31, AC32, AC40, AC45
+- **Deliverable Summary:** Cancel of the tail, the middle, or the head emits one `Cancelled` event for the quantity that was resting and leaves the other orders in order. An id that is not resting is `UnknownOrderId` and the book is unchanged. The cancelled id stays accepted.
+- **Dependencies:** ST2
+
+### ST9 - Modify in place, move to the tail, or reject
+- **Parent Story:** S3
+- **Grouped Requirements:** R17, R18, R19, R20
+- **Linked Acceptance Criteria:** AC33, AC34, AC35, AC36, AC39, AC41
+- **Deliverable Summary:** The same price with a remaining quantity that does not grow emits one `Modified` event and keeps FIFO place. A larger quantity, or a new price that does not cross, loses place and rests at the tail. `new_qty == 0` is `InvalidQuantity` before the price check and the resting-id check.
+- **Dependencies:** ST2
+
+### ST10 - A crossing modify and the repeated S3 book
+- **Parent Story:** S3
+- **Grouped Requirements:** R18, R21
+- **Linked Acceptance Criteria:** AC37, AC38, AC42, AC43, AC44
+- **Deliverable Summary:** A crossing modify emits `Modified` and then one `Trade` per fill at the maker price. A remainder rests at the new price. A full fill emits no `Cancelled`. A resting `PostOnly` matches instead of rejecting. The same command list run twice produces the same events and the same book.
+- **Dependencies:** ST3, ST9
+
+### ST11 - Best prices, spread, and counts
+- **Parent Story:** S4
+- **Grouped Requirements:** R22, R23, R24, R27
+- **Linked Acceptance Criteria:** AC46, AC47, AC48
+- **Deliverable Summary:** `best_bid` and `best_ask` return price, total quantity, and order count, or empty. `spread` is the ask price minus the bid price, or empty when either side is empty. The three counts match the resting book. A query takes no sequence and does not change the book.
+- **Dependencies:** ST2
+
+### ST12 - Depth without order ids
+- **Parent Story:** S4
+- **Grouped Requirements:** R25
+- **Linked Acceptance Criteria:** AC48, AC49
+- **Deliverable Summary:** `depth` walks one side from the best price. Zero levels returns an empty result. A request longer than the book returns only the levels that exist. Each level is price, total, and count, with no order ids.
+- **Dependencies:** ST9, ST11
+
+### ST13 - Find a resting order
+- **Parent Story:** S4
+- **Grouped Requirements:** R26
+- **Linked Acceptance Criteria:** AC49, AC54, AC55
+- **Deliverable Summary:** `find_order` returns side, price, initial, remaining, and filled for a resting id. It returns empty for a rejected, cancelled, or filled id. It does not return cancelled quantity.
+- **Dependencies:** ST3, ST8, ST9
+
+### ST14 - Invalid time in force and the repeated S4 book
+- **Parent Story:** S4
+- **Grouped Requirements:** R22, R28
+- **Linked Acceptance Criteria:** AC50, AC51, AC52, AC53, AC56
+- **Deliverable Summary:** After quantity `0`, a non-positive price, and a duplicate id, a time in force outside the four is `InvalidTimeInForce` and the id is not stored. A later valid add of that id is accepted. Running AC48 through AC54 twice produces the same events, sequences, queries, and book.
+- **Dependencies:** ST12, ST13

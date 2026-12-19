@@ -68,19 +68,22 @@ TEST(St2Rest, Ac1ThroughAc4RestWithoutCrossing) {
 
   ExpectOnlyAccepted(book.add(1, lob::Side::Buy, 100, 50, lob::TimeInForce::Gtc), 1, 1, lob::Side::Buy,
                      100, 50);
-  EXPECT_EQ(book.best_bid(), std::optional<lob::Price>(100));
+  ASSERT_TRUE(book.best_bid().has_value());
+  EXPECT_EQ(book.best_bid()->price, 100);
   EXPECT_FALSE(book.best_ask().has_value());
   ExpectLevel(book, lob::Side::Buy, 100, {{1, 50}});
   ExpectLevel(book, lob::Side::Sell, 105, {});
 
   ExpectOnlyAccepted(book.add(2, lob::Side::Buy, 100, 30, lob::TimeInForce::Gtc), 2, 2, lob::Side::Buy,
                      100, 30);
-  EXPECT_EQ(book.best_bid(), std::optional<lob::Price>(100));
+  ASSERT_TRUE(book.best_bid().has_value());
+  EXPECT_EQ(book.best_bid()->price, 100);
   ExpectLevel(book, lob::Side::Buy, 100, {{1, 50}, {2, 30}});
 
   ExpectOnlyAccepted(book.add(3, lob::Side::Buy, 102, 20, lob::TimeInForce::Gtc), 3, 3, lob::Side::Buy,
                      102, 20);
-  EXPECT_EQ(book.best_bid(), std::optional<lob::Price>(102));
+  ASSERT_TRUE(book.best_bid().has_value());
+  EXPECT_EQ(book.best_bid()->price, 102);
   ExpectLevel(book, lob::Side::Buy, 102, {{3, 20}});
   ExpectLevel(book, lob::Side::Buy, 100, {{1, 50}, {2, 30}});
 
@@ -88,11 +91,13 @@ TEST(St2Rest, Ac1ThroughAc4RestWithoutCrossing) {
   ExpectOnlyAccepted(fourth, 4, 4, lob::Side::Sell, 105, 40);
   EXPECT_FALSE(std::holds_alternative<lob::Trade>(fourth.events.front()));
   ExpectLevel(book, lob::Side::Sell, 105, {{4, 40}});
-  EXPECT_EQ(book.best_bid(), std::optional<lob::Price>(102));
-  EXPECT_EQ(book.best_ask(), std::optional<lob::Price>(105));
+  ASSERT_TRUE(book.best_bid().has_value());
+  EXPECT_EQ(book.best_bid()->price, 102);
+  ASSERT_TRUE(book.best_ask().has_value());
+  EXPECT_EQ(book.best_ask()->price, 105);
   ASSERT_TRUE(book.best_bid().has_value());
   ASSERT_TRUE(book.best_ask().has_value());
-  EXPECT_LT(*book.best_bid(), *book.best_ask());
+  EXPECT_LT(book.best_bid()->price, book.best_ask()->price);
 }
 
 TEST(St2Rest, ZeroQuantityAfterARestLeavesTheBookUnchanged) {
@@ -150,6 +155,8 @@ TEST(St2Rest, BuyBelowTheBestAskRestsAtItsPrice) {
   ExpectLevel(book, lob::Side::Buy, 104, {{6, 15}});
   ExpectLevel(book, lob::Side::Buy, 102, {{3, 20}});
   ExpectLevel(book, lob::Side::Sell, 105, {{4, 40}});
-  EXPECT_EQ(book.best_bid(), std::optional<lob::Price>(104));
-  EXPECT_EQ(book.best_ask(), std::optional<lob::Price>(105));
+  ASSERT_TRUE(book.best_bid().has_value());
+  EXPECT_EQ(book.best_bid()->price, 104);
+  ASSERT_TRUE(book.best_ask().has_value());
+  EXPECT_EQ(book.best_ask()->price, 105);
 }

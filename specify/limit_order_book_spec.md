@@ -3,18 +3,20 @@
 ## Status
 APPROVED
 
-The user approved this specification, including S2. R1–R9 and AC1–AC12 were already approved and are unchanged.
+The user approved this specification, including S4. R1–R21 and AC1–AC45 were already approved and are unchanged.
 
 ## Intent
-Provide a deterministic way to add one order to a single-instrument book. A `GTC` rests when it does not cross, and otherwise matches by price-time priority at the maker's price. An `IOC` matches the same way and cancels any remainder. A `FOK` fills completely or does not change the book. A `PostOnly` rests only when it would not trade.
+Provide a deterministic way to add one order to a single-instrument book. A `GTC` rests when it does not cross, and otherwise matches by price-time priority at the maker's price. An `IOC` matches the same way and cancels any remainder. A `FOK` fills completely or does not change the book. A `PostOnly` rests only when it would not trade. `Cancel` removes a resting order. `Modify` changes its price or its remaining quantity, and matches under the same price-time rules when the new price crosses. A caller can read the best prices, the spread, the depth, one resting order, and the counts without changing the book or the sequence. An add whose time in force is not one of the four is rejected after the three existing checks, and that id is not stored.
 
-Accepted designs: `prototype/limit_order_book_prototype_v1.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/1, and `prototype/limit_order_book_prototype_v2.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/3.
+Accepted designs: `prototype/limit_order_book_prototype_v1.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/1, `prototype/limit_order_book_prototype_v2.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/3, `prototype/limit_order_book_prototype_v3.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/5, and `prototype/limit_order_book_prototype_v4.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/6.
 
 ## Story Coverage
 - **S1 (GTC price-time matching):** R1, R2, R3, R4, R5, R6, R7, R8, R9
 - **S2 (IOC, FOK, and PostOnly):** R10, R11, R12, R13, R14
+- **S3 (Cancel and Modify):** R15, R16, R17, R18, R19, R20, R21
+- **S4 (Queries, events, and rejections):** R22, R23, R24, R25, R26, R27, R28
 
-S3, S4, and S5 have no accepted prototype, so they have no requirement ids in this draft.
+S5 has no accepted prototype, so it has no requirement ids in this draft.
 
 ## Requirements
 
@@ -59,6 +61,48 @@ An `IOC`, `FOK`, or `PostOnly` add returns one sequence number and one ordered l
 
 ### R14 - The book stays consistent after an S2 add
 After an `IOC`, `FOK`, or `PostOnly` add returns, R9 holds, except that an `IOC` cancelled quantity is the quantity on its `Cancelled` event, or `0` when that event is absent. A `FOK` and a `PostOnly` have cancelled quantity `0`. An `IOC` is not resting. A `FOK` is not resting. A rejected `FOK` or `PostOnly` is not in the accepted set. An `IOC` id is in the accepted set even when `Cancelled` follows `Accepted`.
+
+### R15 - Cancel a resting order
+If `cancel` is called with an id that is resting, the result is exactly one `Cancelled` event for that id and the remaining quantity it had when the command began. The order leaves its FIFO place. Orders ahead of it and behind it keep their relative order. The level total decreases by that remaining quantity. A level with no orders left is removed. The order's cancelled quantity increases by that remaining quantity, its remaining quantity becomes `0`, and its filled quantity stays. The id stays accepted. There is no `Trade` and no `Modified`.
+
+### R16 - Reject a cancel of an id that is not resting
+If `cancel` is called with an id that is not resting, the result is exactly one `Rejected` event with reason `UnknownOrderId`. The book is unchanged. This includes an id that was never accepted, an id that was already cancelled, and an id that has filled and left the book.
+
+### R17 - Keep place when a modify does not increase the quantity
+If `modify` passes R19, the new price equals the order's resting price, and the new quantity is less than or equal to its current remaining quantity, the order stays in its FIFO place. The only event is `Modified` for that id, the old price, the new price, the old remaining quantity, the new remaining quantity, and priority preserved `true`. There is no `Trade` and no `Cancelled`. Filled quantity stays. If the new quantity is smaller, cancelled quantity increases by the difference and the initial quantity stays. If the new quantity is equal, the quantity fields stay as they are.
+
+### R18 - Lose place when a modify increases the quantity or changes the price
+If `modify` passes R19, and either the new price differs from the resting price or the new quantity is greater than the current remaining quantity, priority preserved is `false` and the order leaves its old FIFO place. An old level with no orders left is removed. Before any trade, a smaller new quantity increases cancelled quantity by the difference and leaves the initial quantity unchanged. An equal new quantity leaves those fields unchanged. A greater new quantity increases the initial quantity by the difference and leaves the cancelled quantity unchanged. The `Modified` event reports the old price, the new price, the old remaining quantity, and this new remaining quantity. If the new price does not cross, there is no `Trade` and the order rests at the tail of the new price. If the new price crosses, the amended order matches by R6 and R7. The event list is that one `Modified` event, then one `Trade` per fill. A remainder rests at the tail of the new price with no further event. A full fill does not rest and emits no `Cancelled`. Trades increase filled quantity and decrease remaining quantity. They do not change the initial quantity or the cancelled quantity. A resting `PostOnly` uses this match. It is not rejected with `PostOnlyWouldCross`.
+
+### R19 - Reject a modify before it changes the book
+A `modify` takes its sequence number, then checks in this order. If the new quantity is `0`, the result is exactly one `Rejected` event with reason `InvalidQuantity`. Otherwise, if the new price is less than or equal to `0`, the result is exactly one `Rejected` event with reason `InvalidPrice`. Otherwise, if the id is not resting, the result is exactly one `Rejected` event with reason `UnknownOrderId`. The book is unchanged. A new quantity of `0` is not a cancel. These checks apply even when the id is not resting.
+
+### R20 - Cancel and Modify use the same command result
+`cancel` and `modify` return one sequence number and one ordered list of events. They share the sequence counter with `add`. The next command returns a sequence exactly one greater than the previous command. A reject still consumes one sequence. One command consumes one sequence, however many events it returns. R1's rule that each add is exactly one greater than the previous add holds when no `cancel` or `modify` runs between those adds.
+
+### R21 - The book stays consistent after Cancel or Modify
+After `cancel` or `modify` returns, R9 holds, except that cancelled quantity is not required to be `0`, and the initial quantity of a modified order may be larger than the quantity on its `Accepted` event. Filled quantity plus remaining quantity plus cancelled quantity equals that initial quantity. The accepted set does not gain or lose an id. An id that was cancelled, or that left the book because a modify filled it, is still accepted, so a later add of that id is `DuplicateOrderId`. The order is resting if and only if it sits in a level. If both sides have at least one order, the best bid is strictly below the best ask.
+
+### R22 - A query does not change the book or the sequence
+`best_bid`, `best_ask`, `spread`, `depth`, `find_order`, `total_resting_orders`, `bid_level_count`, and `ask_level_count` emit no event and take no sequence number. They do not change a level, the accepted set, or the next command's sequence. R1 still holds when only queries run between two adds: the later add is exactly one greater than the previous add.
+
+### R23 - Best bid and best ask
+`best_bid` returns the highest resting bid price, that level's total remaining quantity, and that level's order count. `best_ask` returns the lowest resting ask price, that level's total remaining quantity, and that level's order count. If that side has no resting order, the result is empty. These prices are the best bid and best ask named in R9.
+
+### R24 - Spread
+When both sides have at least one resting order, `spread` returns the best ask price minus the best bid price. The difference is an integer number of ticks. If either side has no resting order, `spread` is empty.
+
+### R25 - Depth
+`depth` for a side and a maximum level count returns that side's levels from the best price toward worse prices. Each level is its price, its total remaining quantity, and its order count. The result does not include order ids. A maximum of `0` returns no levels. If the side has fewer levels than the maximum, the result contains only the levels that exist.
+
+### R26 - Find a resting order
+`find_order` returns empty when the id is not resting. That includes an id that was never accepted, an id that was only rejected, an id that was cancelled, and an id that filled and left the book. When the id is resting, the result is its side, its price, its initial quantity, its remaining quantity, and its filled quantity. The result does not include cancelled quantity.
+
+### R27 - Resting and level counts
+`total_resting_orders` is the number of orders sitting in levels. `bid_level_count` is the number of distinct bid prices. `ask_level_count` is the number of distinct ask prices. An empty side has level count `0`.
+
+### R28 - Reject an invalid time in force
+If an add passes R2, R3, and R4, and its time in force is not `GTC`, `IOC`, `FOK`, or `PostOnly`, the result is exactly one `Rejected` event with reason `InvalidTimeInForce`. There is no `Accepted` event and no `Trade`. The book is unchanged. The id is not accepted, so a later valid add may use it. This check runs before the FOK size check and before the PostOnly cross check. `cancel` and `modify` do not return `InvalidTimeInForce`.
 
 ## Acceptance Criteria
 
@@ -198,21 +242,128 @@ The eight adds in AC13 through AC18, run in that order on one book, return seque
 Requirements: R13, R14
 Running AC13 through AC18 twice from an empty book produces the same events, the same sequences, and the same resting book both times.
 
+### AC30 - Cancel the tail of a level
+Requirements: R15, R20
+Start from an empty book. Add buy `#1` at `100` for `50` as `GTC`, buy `#2` at `100` for `30` as `GTC`, and buy `#3` at `100` for `20` as `GTC`. Their sequences are `1`, `2`, and `3`, and each result is only `Accepted`. Cancel `#3`. The sequence is `4`. The only event is `Cancelled(#3, 20)`. Level `100` is `#1` then `#2`. `#3` is not resting. `#3` has filled `0`, remaining `0`, cancelled `20`, and initial `20`. `#3` is accepted.
+
+### AC31 - Cancel the middle of a level
+Requirements: R15
+After AC30, add buy `#4` at `100` for `10` as `GTC`. The sequence is `5`. Cancel `#2`. The sequence is `6`. The only event is `Cancelled(#2, 30)`. Level `100` is `#1` then `#4`. `#2` is not resting and is accepted.
+
+### AC32 - Cancel the head of a level
+Requirements: R15
+After AC31, cancel `#1`. The sequence is `7`. The only event is `Cancelled(#1, 50)`. Level `100` is `#4` with remaining `10`, filled `0`, and cancelled `0`. Price `100` still has a level.
+
+### AC33 - A modify that changes nothing keeps place
+Requirements: R17, R20
+After AC32, modify `#4` to price `100` and quantity `10`. The sequence is `8`. The only event is `Modified(#4, 100, 100, 10, 10, true)`. `#4` is still the only order at `100`. Filled, remaining, cancelled, and initial stay `0`, `10`, `0`, and `10`.
+
+### AC34 - A smaller quantity at the same price keeps place
+Requirements: R17
+After AC33, modify `#4` to price `100` and quantity `6`. The sequence is `9`. The only event is `Modified(#4, 100, 100, 10, 6, true)`. `#4` is still the only order at `100`. Filled is `0`, remaining is `6`, cancelled is `4`, and initial is `10`.
+
+### AC35 - A larger quantity at the same price loses place
+Requirements: R18
+After AC34, add buy `#5` at `100` for `15` as `GTC`. The sequence is `10`. Level `100` is `#4` then `#5`. Modify `#4` to price `100` and quantity `9`. The sequence is `11`. The only event is `Modified(#4, 100, 100, 6, 9, false)`. Level `100` is `#5` remaining `15`, then `#4` remaining `9`. `#4` has filled `0`, cancelled `4`, and initial `13`.
+
+### AC36 - A new price that does not cross rests at the tail
+Requirements: R18
+After AC35, modify `#5` to price `99` and quantity `15`. The sequence is `12`. The only event is `Modified(#5, 100, 99, 15, 15, false)`. There is no `Trade`. `#5` rests alone at `99` with remaining `15`, filled `0`, and cancelled `0`. Bid `100` is only `#4` remaining `9`.
+
+### AC37 - A crossing modify fills and emits no Cancelled
+Requirements: R18, R6, R7
+After AC36, add sell `#6` at `105` for `40` as `GTC`. The sequence is `13`. There is no `Trade`. Modify `#5` to price `105` and quantity `15`. The sequence is `14`. The events, in order, are `Modified(#5, 99, 105, 15, 15, false)` and one `Trade` of `15` at `105` against `#6`, with maker remaining `25` and taker remaining `0`. There is no `Cancelled`. `#5` is not resting. `#5` has filled `15`, remaining `0`, cancelled `0`, and initial `15`. Bid `100` is still `#4` remaining `9`.
+
+### AC38 - A smaller quantity at a crossing price trades the new size
+Requirements: R17, R18
+After AC37, modify `#4` to price `105` and quantity `4`. The sequence is `15`. The events, in order, are `Modified(#4, 100, 105, 9, 4, false)` and one `Trade` of `4` at `105` against `#6`, with maker remaining `21` and taker remaining `0`. There is no `Cancelled`. There is no bid. `#4` has filled `4`, remaining `0`, cancelled `9`, and initial `13`. `#6` rests at `105` for `21`.
+
+### AC39 - Modify checks run in order
+Requirements: R19, R20
+After AC38, modify `#4` to price `100` and quantity `0`. The sequence is `16`. The only event is `Rejected` with `InvalidQuantity`. Modify `#4` to price `0` and quantity `5`. The sequence is `17`. The only event is `Rejected` with `InvalidPrice`. Modify `#4` to price `100` and quantity `5`. The sequence is `18`. The only event is `Rejected` with `UnknownOrderId`. After each of these, `#6` still rests at `105` for `21`.
+
+### AC40 - Cancel rejects an id that is not resting
+Requirements: R16
+After AC39, cancel `#4`. The sequence is `19`. The only event is `Rejected` with `UnknownOrderId`. Cancel `#99`. The sequence is `20`. The only event is `Rejected` with `UnknownOrderId`. `#6` still rests at `105` for `21`.
+
+### AC41 - A zero modify quantity wins over the price and the id
+Requirements: R19
+Start from an empty book. Modify `#7` to price `100` and quantity `0`. The sequence is `1`. The only event is `Rejected` with `InvalidQuantity`. `#7` is not accepted. Modify `#7` to price `0` and quantity `5`. The sequence is `2`. The only event is `Rejected` with `InvalidPrice`. The book stays empty.
+
+### AC42 - A resting PostOnly that is modified onto the opposite side matches
+Requirements: R18
+After AC40, add sell `#10` at `110` for `10` as `PostOnly`. The sequence is `21`. The only event is `Accepted`. Asks are `#6` at `105` for `21`, then `#10` at `110` for `10`. Add buy `#11` at `100` for `10` as `GTC`. The sequence is `22`. The only event is `Accepted`. `#11` rests at `100`. There is no `Trade`. Modify `#10` to price `100` and quantity `10`. The sequence is `23`. The events, in order, are `Modified(#10, 110, 100, 10, 10, false)` and one `Trade` of `10` at `100` against `#11`, with maker remaining `0` and taker remaining `0`. There is no `Cancelled`. The reason is not `PostOnlyWouldCross`. `#10` is not resting. `#10` has filled `10`, remaining `0`, and cancelled `0`. There is no bid. `#6` still rests at `105` for `21`.
+
+### AC43 - A crossing modify rests what the other side does not take
+Requirements: R18, R21
+Start from an empty book. Add buy `#1` at `100` for `10` as `GTC`, then sell `#2` at `105` for `10` as `GTC`. Modify `#1` to price `105` and quantity `25`. The sequence is `3`. The events, in order, are `Modified(#1, 100, 105, 10, 25, false)` and one `Trade` of `10` at `105` against `#2`, with maker remaining `0` and taker remaining `15`. There is no `Cancelled`. Price `100` has no bid. `#1` rests alone at `105` with remaining `15` and filled `10`. `#1` has cancelled `0` and initial `25`. `#2` is not resting.
+
+### AC44 - The same S3 commands produce the same result
+Requirements: R20, R21
+Running the commands of AC30 through AC42 twice, each time from an empty book, produces the same events, the same sequences, and the same resting book both times.
+
+### AC45 - A cancelled id stays accepted
+Requirements: R4, R15, R21
+Separately, after AC30's book, add `#3` again at `100` for `10` as `GTC`. The sequence is `5`. The only event is `Rejected` with `DuplicateOrderId`. Level `100` is still `#1` then `#2`.
+
+### AC46 - An empty book has nothing to read
+Requirements: R22, R23, R24, R25, R26, R27
+Start from an empty book. `best_bid` is empty. `best_ask` is empty. `spread` is empty. `depth` of one bid level has no levels. `depth` of one ask level has no levels. Resting orders are `0`. Bid levels are `0`. Ask levels are `0`. `find_order` of `#1` is empty. The next add is still sequence `1`.
+
+### AC47 - One resting bid is the whole best bid
+Requirements: R22, R23, R26, R27
+After AC1, `best_bid` is price `100`, total `50`, and count `1`. `best_ask` is empty. `spread` is empty. Resting orders are `1`. Bid levels are `1`. Ask levels are `0`. `find_order` of `#1` is Buy, price `100`, initial `50`, remaining `50`, and filled `0`. The next add is still sequence `2`.
+
+### AC48 - Both sides expose the spread and clipped depth
+Requirements: R22, R23, R24, R25, R27
+Start from an empty book. Add buy `#1` at `100` for `50` as `GTC`, buy `#2` at `100` for `30` as `GTC`, buy `#3` at `102` for `20` as `GTC`, and sell `#4` at `105` for `40` as `GTC`. Their sequences are `1`, `2`, `3`, and `4`, and each result is only `Accepted`. `best_bid` is price `102`, total `20`, and count `1`. `best_ask` is price `105`, total `40`, and count `1`. `spread` is `3`. Resting orders are `4`. Bid levels are `2`. Ask levels are `1`. `depth` of two bid levels is price `102`, total `20`, count `1`, then price `100`, total `80`, count `2`, and neither level carries order ids. `depth` of zero bid levels has no levels. `depth` of five bid levels is those same two levels. `depth` of five ask levels is price `105`, total `40`, count `1`. The book is unchanged by those reads. The next command is still sequence `5`.
+
+### AC49 - Find omits cancelled quantity
+Requirements: R26, R23, R25
+After AC48, modify `#1` to price `100` and quantity `40`. The sequence is `5`. The only event is `Modified(#1, 100, 100, 50, 40, true)`. `find_order` of `#1` is Buy, price `100`, initial `50`, remaining `40`, and filled `0`. That result does not include the cancelled quantity `10`. `best_bid` stays price `102`, total `20`, count `1`. `depth` of two bid levels is price `102`, total `20`, count `1`, then price `100`, total `70`, count `2`.
+
+### AC50 - A zero quantity wins over an invalid time in force
+Requirements: R2, R28
+After AC49, add buy `#5` at `100` for `0` with a time in force other than `GTC`, `IOC`, `FOK`, or `PostOnly`. The sequence is `6`. The only event is `Rejected` with `InvalidQuantity`. The reason is not `InvalidTimeInForce`. `#5` is not accepted. `best_bid` stays price `102`, total `20`, count `1`.
+
+### AC51 - A non-positive price wins over an invalid time in force
+Requirements: R3, R28
+After AC50, add buy `#5` at price `0` for `10` with a time in force other than `GTC`, `IOC`, `FOK`, or `PostOnly`. The sequence is `7`. The only event is `Rejected` with `InvalidPrice`. `#5` is not accepted.
+
+### AC52 - A duplicate id wins over an invalid time in force
+Requirements: R4, R28
+After AC51, add `#1` again at `100` for `10` with a time in force other than `GTC`, `IOC`, `FOK`, or `PostOnly`. The sequence is `8`. The only event is `Rejected` with `DuplicateOrderId`. The reason is not `InvalidTimeInForce`. `find_order` of `#1` is still Buy, price `100`, initial `50`, remaining `40`, and filled `0`.
+
+### AC53 - An invalid time in force does not store the id
+Requirements: R28, R22, R26
+After AC52, add buy `#8` at `100` for `10` with a time in force other than `GTC`, `IOC`, `FOK`, or `PostOnly`. The sequence is `9`. The only event is `Rejected` with `InvalidTimeInForce`. `find_order` of `#8` is empty. `best_bid` stays price `102`, total `20`, count `1`. Add buy `#8` at `100` for `10` as `GTC`. The sequence is `10`. The only event is `Accepted`. Bid `100` is `#1` remaining `40`, then `#2` remaining `30`, then `#8` remaining `10`. That level's total is `80` and its count is `3`.
+
+### AC54 - A cancelled id is not found
+Requirements: R16, R22, R26, R27
+After AC53, cancel `#2`. The sequence is `11`. The only event is `Cancelled(#2, 30)`. `find_order` of `#2` is empty. Bid `100` is `#1` remaining `40`, then `#8` remaining `10`. That level's total is `50` and its count is `2`. Add `#2` again at `100` for `10` as `GTC`. The sequence is `12`. The only event is `Rejected` with `DuplicateOrderId`. `find_order` of `#2` stays empty. Resting orders are `4`. Bid levels are `2`. Ask levels are `1`. `spread` is `3`.
+
+### AC55 - A filled id is not found
+Requirements: R4, R26
+Start from an empty book. Add buy `#1` at `100` for `10` as `GTC`, then sell `#2` at `100` for `10` as `GTC`. After sequence `2` the book is empty. `find_order` of `#1` is empty. `find_order` of `#2` is empty. Add `#1` again at `100` for `10` as `GTC`. The sequence is `3`. The only event is `Rejected` with `DuplicateOrderId`. The book stays empty.
+
+### AC56 - The same S4 commands and queries produce the same result
+Requirements: R22, R28
+Running the commands and queries of AC48 through AC54 twice, each time from an empty book, produces the same events, the same sequences, the same query results, and the same resting book both times.
+
 ## Constraints
-- One instrument. One caller thread. The caller waits until the add returns. No network, lock, queue, or second thread.
+- One instrument. One caller thread. The caller waits until `add`, `cancel`, `modify`, or a query returns. No network, lock, queue, or second thread. A query returns a copy and does not hand back a view into the book.
 - `Price` is an `int64_t` tick and must be greater than `0` to rest or match. `Quantity` is a `uint64_t` and must be greater than `0` to rest or match. No `float` or `double` is used for either.
 - `OrderId` is a caller-supplied `uint64_t`. `Side` is `Buy` or `Sell`. This specification uses time in force `GTC`, `IOC`, `FOK`, and `PostOnly`.
 - The accepted prototype places bids in a price map ordered highest first, asks in a price map ordered lowest first, and orders at one price in a FIFO list, with a resting lookup and a set of accepted ids. Those structures are the reference layout. A test judges the observable book and the events, not the container type names.
 - Matching uses no clock and no random source.
-- The first add's sequence is `1`, as R1 states. The user approved that starting value with this specification.
+- The first command on a new book has sequence `1`, as R1 and R20 state. The user approved that starting value for adds. S3 and S4 use the same counter. A query does not use it.
 
 ## Out of Scope
 - `Market` orders.
-- The `Cancel` command and `Modify`, including a modify that changes nothing. An `IOC` remainder uses the `Cancelled` event. That is not the `Cancel` command.
-- The read-only query API: best bid, best ask, spread, depth, and find-by-id. This draft states the book that those queries must later observe. It does not specify their signatures.
-- `InvalidTimeInForce` and any time in force other than `GTC`, `IOC`, `FOK`, and `PostOnly`.
+- An `IOC` remainder uses the `Cancelled` event. That remainder is not the `Cancel` command.
+- `check_invariants()` and the sanitizer build. Those belong to S5.
 - Custom allocators, protocol parsers, networking, threads, iceberg and stop orders, self-trade prevention, auctions, multiple instruments, and benchmarks.
-- S3, S4, and S5. They need their own accepted prototype before they are specified.
+- S5. It needs its own accepted prototype before it is specified.
 
 ## Unresolved Ambiguities (if any)
-- None in S2. R1–R9 and AC1–AC12 remain the previously approved S1 text, including sequence `1`. S2 is ready for review.
+- None. The user approved S4 with this text.

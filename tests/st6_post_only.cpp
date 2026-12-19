@@ -56,7 +56,8 @@ TEST(St6PostOnly, Ac16AndAc17ThenRejectedIdCanBeAddedLater) {
   EXPECT_EQ(ask_110.orders[0].filled, 0u);
   EXPECT_EQ(ask_110.orders[0].cancelled, 0u);
   EXPECT_EQ(ask_110.total, 15u);
-  EXPECT_EQ(book.best_ask(), std::optional<lob::Price>(110));
+  ASSERT_TRUE(book.best_ask().has_value());
+  EXPECT_EQ(book.best_ask()->price, 110);
 
   ExpectOnlyRejected(book.add(7, lob::Side::Buy, 110, 10, lob::TimeInForce::PostOnly), 7, 7,
                      lob::RejectReason::PostOnlyWouldCross);
@@ -121,8 +122,10 @@ TEST(St6PostOnly, BuyBelowTheBestAskRests) {
   ASSERT_EQ(bid_100.orders.size(), 1u);
   EXPECT_EQ(bid_100.orders[0].remaining, 5u);
   EXPECT_EQ(book.level_at(lob::Side::Sell, 105).orders[0].remaining, 10u);
-  EXPECT_EQ(book.best_bid(), std::optional<lob::Price>(100));
-  EXPECT_EQ(book.best_ask(), std::optional<lob::Price>(105));
+  ASSERT_TRUE(book.best_bid().has_value());
+  EXPECT_EQ(book.best_bid()->price, 100);
+  ASSERT_TRUE(book.best_ask().has_value());
+  EXPECT_EQ(book.best_ask()->price, 105);
 }
 
 TEST(St6PostOnly, SellAboveTheBestBidRests) {
@@ -136,8 +139,10 @@ TEST(St6PostOnly, SellAboveTheBestBidRests) {
   const lob::OrderBook::LevelView ask_105 = book.level_at(lob::Side::Sell, 105);
   ASSERT_EQ(ask_105.orders.size(), 1u);
   EXPECT_EQ(ask_105.orders[0].remaining, 5u);
-  EXPECT_EQ(book.best_bid(), std::optional<lob::Price>(100));
-  EXPECT_EQ(book.best_ask(), std::optional<lob::Price>(105));
+  ASSERT_TRUE(book.best_bid().has_value());
+  EXPECT_EQ(book.best_bid()->price, 100);
+  ASSERT_TRUE(book.best_ask().has_value());
+  EXPECT_EQ(book.best_ask()->price, 105);
 }
 
 TEST(St6PostOnly, QuantityAndPriceRejectsPrecedeTheCrossCheck) {

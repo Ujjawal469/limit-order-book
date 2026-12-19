@@ -139,8 +139,8 @@ void AppendResult(std::ostream& out, const lob::CommandResult& result) {
 }
 
 void AppendBook(std::ostream& out, const lob::OrderBook& book) {
-  out << "#B" << (book.best_bid() ? std::to_string(*book.best_bid()) : "-");
-  out << "#A" << (book.best_ask() ? std::to_string(*book.best_ask()) : "-");
+  out << "#B" << (book.best_bid() ? std::to_string(book.best_bid()->price) : "-");
+  out << "#A" << (book.best_ask() ? std::to_string(book.best_ask()->price) : "-");
   for (const lob::Price price : {lob::Price{100}, lob::Price{105}, lob::Price{110}}) {
     for (const lob::Side side : {lob::Side::Buy, lob::Side::Sell}) {
       const lob::OrderBook::LevelView level = book.level_at(side, price);
@@ -154,7 +154,8 @@ void AppendBook(std::ostream& out, const lob::OrderBook& book) {
 
 void ExpectFinalBook(const lob::OrderBook& book) {
   EXPECT_FALSE(book.best_bid().has_value());
-  EXPECT_EQ(book.best_ask(), std::optional<lob::Price>(110));
+  ASSERT_TRUE(book.best_ask().has_value());
+  EXPECT_EQ(book.best_ask()->price, 110);
   const lob::OrderBook::LevelView ask_110 = book.level_at(lob::Side::Sell, 110);
   ASSERT_EQ(ask_110.orders.size(), 1u);
   EXPECT_EQ(ask_110.count, 1u);

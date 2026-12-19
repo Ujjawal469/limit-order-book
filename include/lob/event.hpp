@@ -36,7 +36,16 @@ struct Cancelled {
   Quantity cancelled_qty{};
 };
 
-using Event = std::variant<Accepted, Rejected, Trade, Cancelled>;
+struct Modified {
+  OrderId order_id{};
+  Price old_price{};
+  Price new_price{};
+  Quantity old_qty{};
+  Quantity new_qty{};
+  bool priority_preserved{};
+};
+
+using Event = std::variant<Accepted, Rejected, Trade, Cancelled, Modified>;
 
 struct CommandResult {
   std::uint64_t sequence{};

@@ -73,7 +73,8 @@ TEST(St4Ioc, Ac13PartialIocCancelsTheRemainder) {
   const lob::CommandResult second = book.add(2, lob::Side::Sell, 105, 40, lob::TimeInForce::Gtc);
   EXPECT_EQ(first.sequence, 1u);
   EXPECT_EQ(second.sequence, 2u);
-  EXPECT_EQ(book.best_ask(), std::optional<lob::Price>(100));
+  ASSERT_TRUE(book.best_ask().has_value());
+  EXPECT_EQ(book.best_ask()->price, 100);
 
   const lob::CommandResult ioc = book.add(3, lob::Side::Buy, 100, 50, lob::TimeInForce::Ioc);
   EXPECT_EQ(ioc.sequence, 3u);
@@ -167,7 +168,8 @@ TEST(St4Ioc, Ac18ZeroFillIocIsAcceptedThenCancelled) {
   EXPECT_EQ(ask_110.orders[0].remaining, 15u);
   EXPECT_EQ(ask_110.orders[0].filled, 0u);
   EXPECT_EQ(ask_110.orders[0].cancelled, 0u);
-  EXPECT_EQ(book.best_ask(), std::optional<lob::Price>(110));
+  ASSERT_TRUE(book.best_ask().has_value());
+  EXPECT_EQ(book.best_ask()->price, 110);
 }
 
 TEST(St4Ioc, Ac26IocRejectsComeFirst) {

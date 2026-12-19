@@ -29,6 +29,20 @@ class OrderBook {
     std::uint64_t count{};
   };
 
+  struct Quote {
+    Price price{};
+    Quantity total{};
+    std::uint64_t count{};
+  };
+
+  struct OrderDetail {
+    Side side{};
+    Price price{};
+    Quantity initial{};
+    Quantity remaining{};
+    Quantity filled{};
+  };
+
   OrderBook() = default;
   OrderBook(const OrderBook&) = delete;
   OrderBook& operator=(const OrderBook&) = delete;
@@ -36,9 +50,17 @@ class OrderBook {
   OrderBook& operator=(OrderBook&&) = default;
 
   CommandResult add(OrderId id, Side side, Price price, Quantity qty, TimeInForce tif);
+  CommandResult cancel(OrderId id);
+  CommandResult modify(OrderId id, Price new_price, Quantity new_qty);
 
-  std::optional<Price> best_bid() const;
-  std::optional<Price> best_ask() const;
+  std::optional<Quote> best_bid() const;
+  std::optional<Quote> best_ask() const;
+  std::optional<Price> spread() const;
+  std::uint64_t total_resting_orders() const;
+  std::uint64_t bid_level_count() const;
+  std::uint64_t ask_level_count() const;
+  std::vector<Quote> depth(Side side, std::uint64_t max_levels) const;
+  std::optional<OrderDetail> find_order(OrderId id) const;
   LevelView level_at(Side side, Price price) const;
 
  private:
