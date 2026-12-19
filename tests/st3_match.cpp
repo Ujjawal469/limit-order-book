@@ -107,8 +107,8 @@ std::string RunTrace(const std::vector<lob::CommandResult>& results, const lob::
       }
     }
   }
-  out << "#B" << (book.best_bid() ? std::to_string(*book.best_bid()) : "-");
-  out << "#A" << (book.best_ask() ? std::to_string(*book.best_ask()) : "-");
+  out << "#B" << (book.best_bid() ? std::to_string(book.best_bid()->price) : "-");
+  out << "#A" << (book.best_ask() ? std::to_string(book.best_ask()->price) : "-");
   return out.str();
 }
 
@@ -161,11 +161,13 @@ TEST(St3Match, Ac5SweepAndAc11Accounting) {
   EXPECT_EQ(ask_105.total, 40u);
   EXPECT_EQ(ask_105.count, 1u);
 
-  EXPECT_EQ(book.best_bid(), std::optional<lob::Price>(100));
-  EXPECT_EQ(book.best_ask(), std::optional<lob::Price>(105));
+  ASSERT_TRUE(book.best_bid().has_value());
+  EXPECT_EQ(book.best_bid()->price, 100);
+  ASSERT_TRUE(book.best_ask().has_value());
+  EXPECT_EQ(book.best_ask()->price, 105);
   ASSERT_TRUE(book.best_bid().has_value());
   ASSERT_TRUE(book.best_ask().has_value());
-  EXPECT_LT(*book.best_bid(), *book.best_ask());
+  EXPECT_LT(book.best_bid()->price, book.best_ask()->price);
 }
 
 TEST(St3Match, Ac6ZeroQuantityLeavesTheSweptBookUnchanged) {
@@ -256,7 +258,8 @@ TEST(St3Match, SellAtTheBestBidTradesAtThatPrice) {
   EXPECT_EQ(bid.total, 6u);
   EXPECT_EQ(bid.count, 1u);
   ExpectAbsent(book, lob::Side::Sell, 100);
-  EXPECT_EQ(book.best_bid(), std::optional<lob::Price>(100));
+  ASSERT_TRUE(book.best_bid().has_value());
+  EXPECT_EQ(book.best_bid()->price, 100);
   EXPECT_FALSE(book.best_ask().has_value());
 
   const std::string before = RunTrace({}, book);
@@ -282,5 +285,6 @@ TEST(St3Match, TakerRemainderRestsAtItsOwnPrice) {
   EXPECT_EQ(ask.total, 15u);
   EXPECT_EQ(ask.count, 1u);
   EXPECT_FALSE(book.best_bid().has_value());
-  EXPECT_EQ(book.best_ask(), std::optional<lob::Price>(99));
+  ASSERT_TRUE(book.best_ask().has_value());
+  EXPECT_EQ(book.best_ask()->price, 99);
 }
