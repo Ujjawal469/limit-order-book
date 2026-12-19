@@ -1,7 +1,7 @@
 # Prototype v4: S4 Queries and Rejections
 
 ## Status
-In review. Pull request 6: https://github.com/Ujjawal469/limit-order-book/pull/6. This version covers **S4 only**. It does not replace v1, v2, or v3. Not accepted until this version is merged to `main`.
+Accepted. Merged to `main` by https://github.com/Ujjawal469/limit-order-book/pull/6 at `fd34bf4`. This version covers **S4 only**. It does not replace v1, v2, or v3.
 
 ## Epic Reference
 `pre-prototype/limit_order_book_epic.md`

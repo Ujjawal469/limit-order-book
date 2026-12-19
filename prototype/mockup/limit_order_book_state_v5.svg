@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="680" viewBox="0 0 1100 680">
+  <title>S5 states, v5</title>
+  <rect width="1100" height="680" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S5 states — resting, closed, and the check result</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">A closed accepted order keeps its quantities. It is no longer resting, and find_order returns empty.</text>
+
+  <rect x="40" y="100" width="320" height="250" rx="12" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="200" y="136" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">Never accepted</text>
+  <text x="64" y="176" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">No ledger entry.</text>
+  <text x="64" y="204" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Not in the resting index.</text>
+  <text x="64" y="232" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">find_order returns empty.</text>
+  <text x="64" y="260" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">A later valid add may use the id.</text>
+  <text x="64" y="300" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">A reject does not create this entry.</text>
+
+  <rect x="390" y="100" width="320" height="250" rx="12" fill="#dcfce7" stroke="#166534" stroke-width="2"/>
+  <text x="550" y="136" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#14532d">Resting</text>
+  <text x="414" y="176" font-family="Segoe UI, sans-serif" font-size="14" fill="#14532d">In a price level, remaining &gt; 0.</text>
+  <text x="414" y="204" font-family="Segoe UI, sans-serif" font-size="14" fill="#14532d">In the resting index.</text>
+  <text x="414" y="232" font-family="Segoe UI, sans-serif" font-size="14" fill="#14532d">Ledger holds the four quantities.</text>
+  <text x="414" y="260" font-family="Segoe UI, sans-serif" font-size="14" fill="#14532d">find_order returns the five fields.</text>
+  <text x="414" y="300" font-family="Segoe UI, sans-serif" font-size="13" fill="#166534">The check reads this order.</text>
+
+  <rect x="740" y="100" width="320" height="250" rx="12" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="900" y="136" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Closed, still accepted</text>
+  <text x="764" y="176" font-family="Segoe UI, sans-serif" font-size="14" fill="#1e3a8a">Filled or cancelled. Remaining 0.</text>
+  <text x="764" y="204" font-family="Segoe UI, sans-serif" font-size="14" fill="#1e3a8a">Left the level and the index.</text>
+  <text x="764" y="232" font-family="Segoe UI, sans-serif" font-size="14" fill="#1e3a8a">Ledger entry stays.</text>
+  <text x="764" y="260" font-family="Segoe UI, sans-serif" font-size="14" fill="#1e3a8a">find_order returns empty.</text>
+  <text x="764" y="300" font-family="Segoe UI, sans-serif" font-size="13" fill="#1d4ed8">A later add is DuplicateOrderId.</text>
+
+  <line x1="360" y1="220" x2="390" y2="220" stroke="#1c1917" stroke-width="2" marker-end="url(#s5)"/>
+  <line x1="710" y1="220" x2="740" y2="220" stroke="#1c1917" stroke-width="2" marker-end="url(#s5)"/>
+
+  <rect x="40" y="390" width="500" height="240" rx="12" fill="#dcfce7" stroke="#166534"/>
+  <text x="64" y="426" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#14532d">check_invariants returns true</text>
+  <text x="64" y="462" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">All five checks hold.</text>
+  <text x="64" y="490" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The book, the ledger, and the sequence stay.</text>
+  <text x="64" y="518" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The test continues.</text>
+  <text x="64" y="558" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">An empty book returns true.</text>
+  <text x="64" y="582" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">A reject that left the book unchanged returns true.</text>
+
+  <rect x="560" y="390" width="500" height="240" rx="12" fill="#fee2e2" stroke="#991b1b"/>
+  <text x="584" y="426" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#991b1b">check_invariants returns false</text>
+  <text x="584" y="462" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">At least one of the five checks failed.</text>
+  <text x="584" y="490" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The call does not repair the book.</text>
+  <text x="584" y="518" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The test fails. The check is not weakened.</text>
+  <text x="584" y="558" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">A sanitizer report also fails the sanitizer run.</text>
+  <text x="584" y="582" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Neither failure is turned into a pass.</text>
+
+  <defs>
+    <marker id="s5" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1c1917"/></marker>
+  </defs>
+</svg>

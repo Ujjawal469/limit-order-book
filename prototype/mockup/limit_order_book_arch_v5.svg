@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720">
+  <title>S5 architecture, v5</title>
+  <rect width="1100" height="720" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S5 architecture — invariant check and two builds</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">One book. One caller thread. The test calls check_invariants after each command. Matching stays as in v1–v4.</text>
+
+  <rect x="40" y="100" width="250" height="230" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="165" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Test caller</text>
+  <text x="165" y="162" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">add, cancel, modify, queries</text>
+  <text x="165" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">then check_invariants()</text>
+  <text x="165" y="214" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Assert the result is true.</text>
+  <text x="165" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Existing story tests and</text>
+  <text x="165" y="254" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">the S5 coverage both do this.</text>
+  <text x="165" y="286" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">No second thread.</text>
+
+  <line x1="290" y1="200" x2="360" y2="200" stroke="#1c1917" stroke-width="2" marker-end="url(#a5)"/>
+
+  <rect x="360" y="96" width="400" height="340" rx="12" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="560" y="128" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">OrderBook</text>
+  <rect x="384" y="148" width="352" height="70" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="560" y="176" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#14532d">Commands and queries stay as accepted.</text>
+  <text x="560" y="198" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#14532d">find_order is still empty when not resting.</text>
+  <rect x="384" y="232" width="352" height="88" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="560" y="260" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">check_invariants() const returns bool</text>
+  <text x="560" y="282" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e3a8a">true when all five checks hold.</text>
+  <text x="560" y="302" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e3a8a">No sequence. No event. Book unchanged.</text>
+  <text x="560" y="360" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Accepted-order ledger keeps quantities</text>
+  <text x="560" y="382" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">after a fill or a cancel.</text>
+  <text x="560" y="410" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">No new module. No network.</text>
+
+  <line x1="760" y1="250" x2="820" y2="250" stroke="#1c1917" stroke-width="2" marker-end="url(#a5)"/>
+
+  <rect x="820" y="110" width="240" height="300" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="940" y="142" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Same book state</text>
+  <text x="940" y="174" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Bids and asks</text>
+  <text x="940" y="196" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">FIFO at each price</text>
+  <text x="940" y="218" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Resting index</text>
+  <text x="940" y="248" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">Accepted ledger</text>
+  <text x="940" y="270" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e3a8a">id to initial, remaining,</text>
+  <text x="940" y="288" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e3a8a">filled, cancelled</text>
+  <text x="940" y="322" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">A closed id stays in the ledger.</text>
+  <text x="940" y="344" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">It leaves the resting index.</text>
+
+  <rect x="40" y="470" width="500" height="200" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="504" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Debug build</text>
+  <text x="60" y="536" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Directory build/ in the open project folder.</text>
+  <text x="60" y="562" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">C++20. Warning flags stay on.</text>
+  <text x="60" y="588" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">No AddressSanitizer. No UndefinedBehaviorSanitizer.</text>
+  <text x="60" y="620" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">This build stays in place.</text>
+
+  <rect x="560" y="470" width="500" height="200" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="580" y="504" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#92400e">Sanitizer build</text>
+  <text x="580" y="536" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Separate directory build-san/ beside build/.</text>
+  <text x="580" y="562" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Same tests. Same warning flags.</text>
+  <text x="580" y="588" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">AddressSanitizer and UndefinedBehaviorSanitizer together.</text>
+  <text x="580" y="620" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The run must be clean. No benchmark.</text>
+
+  <defs>
+    <marker id="a5" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1c1917"/></marker>
+  </defs>
+</svg>
