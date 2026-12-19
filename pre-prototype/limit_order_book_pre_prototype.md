@@ -17,6 +17,13 @@
 - **D11 [G9] - Story split:** Five stories, all required. S1 GTC matching. S2 IOC, FOK, and PostOnly. S3 Cancel and Modify. S4 queries, events, and rejections. S5 build and sanitizer tests. — The user chose this split. Nothing in the written behaviour is a stretch item.
 - **D12 [P2] - GTC event order:** `Accepted` for the original quantity, then one `Trade` per fill, in match order. A resting remainder emits no further event. A full fill does not rest and does not emit `Cancelled`. — The user chose this for the S1 prototype.
 - **D13 [P6] - S1 reject exits:** The S1 add flow shows three rejects before any match: `qty == 0`, `price <= 0`, and an already accepted id. Each leaves the book unchanged. Reason names stay with S4. — The user chose to show these exits on the S1 diagram.
+- **D22 [G6] - Invariant check result:** `check_invariants()` returns `true` when all five checks hold, and `false` when any check fails. Tests assert `true` after each step. — The user chose this for S5.
+- **D23 [G3] - Closed-order accounting:** Quantity accounting is kept for every accepted id, including an order that has filled or been cancelled, so `check_invariants()` can verify `filled + remaining + cancelled == initial` for every accepted order. `find_order` still returns empty when the id is not resting, and it still omits cancelled quantity. — The user chose this for S5.
+- **D24 [G7] - Sanitizer build:** The current Debug build stays without sanitizers. A separate build compiles the same tests with AddressSanitizer and UndefinedBehaviorSanitizer together. — The user chose this for S5.
+- **D25 [P4] - Accepted-order ledger:** A map from each accepted `OrderId` to initial, remaining, filled, and cancelled. The resting index stays the lookup for resting orders only. — The user chose this for prototype v5.
+- **D26 [P7] - Invariant call:** A public const method `bool check_invariants() const` on `OrderBook`. It does not change the book or the sequence. — The user chose this for prototype v5.
+- **D27 [P2] - Where the check runs:** The existing story tests and the S5 coverage call `check_invariants()` after every command. — The user chose this for prototype v5.
+- **D28 [P7] - Sanitizer directory:** The sanitizer build is a separate directory beside the existing Debug `build/` in the open project folder. That Debug build stays in place. — The user chose this for prototype v5.
 
 ## Refined Stories
 
@@ -51,8 +58,8 @@
 ### S5 - Build and sanitizer tests
 - **Priority:** P0
 - **Actor / Context:** The developer builds and runs the suite.
-- **Description / Scope:** C++20 CMake project with `include/`, `src/`, and `tests/`. The build is clean under `-Wall -Wextra -Wpedantic -Wshadow -Werror`. GoogleTest covers an empty book, a no-cross rest, an exact fill, a partial fill, a multi-level sweep, FIFO within a level, the maker-price rule, each order type including a failed `FOK` that does not touch the book and a `PostOnly` that rejects when it would cross, cancel of the head, middle, and tail of a level, modify with priority kept, modify with priority lost, a modify that crosses, every rejection path, and `check_invariants()` after every step. The same commands produce the same events and the same final state. AddressSanitizer and UndefinedBehaviorSanitizer are clean.
-- **Key Constraints:** Tests must not weaken a check to obtain a pass. No benchmark target.
+- **Description / Scope:** C++20 CMake project with `include/`, `src/`, and `tests/`. The build is clean under `-Wall -Wextra -Wpedantic -Wshadow -Werror`. GoogleTest covers an empty book, a no-cross rest, an exact fill, a partial fill, a multi-level sweep, FIFO within a level, the maker-price rule, each order type including a failed `FOK` that does not touch the book and a `PostOnly` that rejects when it would cross, cancel of the head, middle, and tail of a level, modify with priority kept, modify with priority lost, a modify that crosses, every rejection path, and `check_invariants()` after every step. `check_invariants()` returns `true` when the five checks hold, and tests assert `true`. Quantity accounting stays available for every accepted id, including a filled or cancelled order. The same commands produce the same events and the same final state. The existing Debug build stays without sanitizers. A separate build compiles the same tests with AddressSanitizer and UndefinedBehaviorSanitizer together, and that run is clean.
+- **Key Constraints:** Tests must not weaken a check to obtain a pass. No benchmark target. `find_order` stays the S4 lookup: empty when the id is not resting, and no cancelled quantity.
 - **Dependencies:** S1, S2, S3, S4
 
 ## Open Risks & Ambiguities (if any)
@@ -60,3 +67,4 @@
 - D6 names `InvalidTimeInForce`. The user confirmed that name, and the check after the three existing add rejects, for prototype v4. `/specify` should record that choice.
 - D8 puts the sequence number on the command result, beside the vector. `/specify` should confirm that shape.
 - The FIX order-state matrix page returned HTTP 500, so it was not used. Quantity accounting follows `requirements.md`: `filled_qty + remaining_qty + cancelled_qty == initial_qty`.
+- S5 decisions D22 through D28 are recorded. Prototype v5 is the S5 raw design. S5 is not specified until that prototype is accepted.

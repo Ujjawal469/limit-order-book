@@ -16,6 +16,8 @@ Build a deterministic, single-instrument Level-3 limit order book and matching e
 - Trades print at the resting order's price. A buy at 105 against a resting ask at 100 trades at 100.
 - Tests cover the cases named in `requirements.md` and pass clean under AddressSanitizer and UndefinedBehaviorSanitizer.
 - The project compiles as C++20 with `-Wall -Wextra -Wpedantic -Wshadow -Werror`.
+- `check_invariants()` returns `true` when the five invariant checks hold, and tests assert that result after each step.
+- The current Debug build stays free of sanitizers. A separate build compiles the same tests with AddressSanitizer and UndefinedBehaviorSanitizer together.
 
 ## Scope
 ### In Scope
@@ -26,8 +28,10 @@ Build a deterministic, single-instrument Level-3 limit order book and matching e
 - `Add`, `Cancel`, and `Modify`, with FIFO priority kept only when quantity falls at the same price.
 - Each command returns its sequence number and an ordered `std::vector` of events.
 - Read-only queries: best bid, best ask, spread, L2 depth, order lookup, and resting and level counts.
-- `check_invariants()` for tests.
+- `check_invariants()` for tests. It returns `true` only when all five checks in `requirements.md` hold, and `false` otherwise.
+- Quantity accounting is kept for every accepted id, including an order that has filled or been cancelled, so that check can cover every accepted order. `find_order` still returns empty when the id is not resting, and it still omits cancelled quantity.
 - CMake layout `include/`, `src/`, `tests/`, using GoogleTest. `std::map`, `std::list`, and `std::unordered_map` are acceptable.
+- A separate sanitizer build of the same tests, with AddressSanitizer and UndefinedBehaviorSanitizer together. The existing Debug build stays without sanitizers.
 
 ### Out of Scope
 - `Market` orders.

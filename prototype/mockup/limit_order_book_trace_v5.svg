@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="780" viewBox="0 0 1100 780">
+  <title>S5 trace, v5</title>
+  <rect width="1100" height="780" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">S5 trace — ledger and check_invariants after each command</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">One fresh book. Each command takes the next sequence. The check does not take a sequence.</text>
+
+  <rect x="40" y="96" width="1020" height="620" rx="12" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="130" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">Step</text>
+  <text x="120" y="130" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">Command</text>
+  <text x="430" y="130" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">Result and ledger</text>
+  <text x="860" y="130" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">Check</text>
+  <line x1="60" y1="144" x2="1040" y2="144" stroke="#d6d3d1"/>
+
+  <text x="60" y="176" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">0</text>
+  <text x="120" y="176" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Empty book. No command.</text>
+  <text x="430" y="176" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Ledger empty. Next sequence is 1.</text>
+  <text x="860" y="176" font-family="Segoe UI, sans-serif" font-size="13" fill="#14532d">true</text>
+
+  <text x="60" y="230" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">1</text>
+  <text x="120" y="230" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Buy #1, 100 x 50, GTC</text>
+  <text x="430" y="230" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Accepted. #1 rests. Ledger 50, 50, 0, 0.</text>
+  <text x="860" y="230" font-family="Segoe UI, sans-serif" font-size="13" fill="#14532d">true</text>
+
+  <text x="60" y="284" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">2</text>
+  <text x="120" y="284" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Buy #2, 100 x 30, GTC</text>
+  <text x="430" y="284" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Accepted. Level 100 is #1 then #2.</text>
+  <text x="430" y="306" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Ledger #2 is 30, 30, 0, 0.</text>
+  <text x="860" y="284" font-family="Segoe UI, sans-serif" font-size="13" fill="#14532d">true</text>
+
+  <text x="60" y="360" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">3</text>
+  <text x="120" y="360" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Cancel #1</text>
+  <text x="430" y="360" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Cancelled(#1, 50). find #1 is empty.</text>
+  <text x="430" y="382" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Ledger #1 is 50, 0, 0, 50. #2 still rests.</text>
+  <text x="860" y="360" font-family="Segoe UI, sans-serif" font-size="13" fill="#14532d">true</text>
+
+  <text x="60" y="436" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">4</text>
+  <text x="120" y="436" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Sell #3, 100 x 30, GTC</text>
+  <text x="430" y="436" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Accepted, then Trade 30 at 100 against #2.</text>
+  <text x="430" y="458" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Book empty. #2 and #3 are 30, 0, 30, 0.</text>
+  <text x="860" y="436" font-family="Segoe UI, sans-serif" font-size="13" fill="#14532d">true</text>
+
+  <text x="60" y="512" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">5</text>
+  <text x="120" y="512" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Buy #1 again, 100 x 10, GTC</text>
+  <text x="430" y="512" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">DuplicateOrderId. Ledger unchanged.</text>
+  <text x="430" y="534" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">find #1 stays empty. Book stays empty.</text>
+  <text x="860" y="512" font-family="Segoe UI, sans-serif" font-size="13" fill="#14532d">true</text>
+
+  <text x="60" y="588" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">6</text>
+  <text x="120" y="588" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Buy #4, quantity 0</text>
+  <text x="430" y="588" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">InvalidQuantity. #4 is not in the ledger.</text>
+  <text x="860" y="588" font-family="Segoe UI, sans-serif" font-size="13" fill="#14532d">true</text>
+
+  <text x="60" y="642" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Ledger quantities are initial, remaining, filled, cancelled.</text>
+  <text x="60" y="668" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The same commands on the sanitizer build produce the same events, the same ledger, and the same check results.</text>
+  <text x="60" y="694" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The next command after step 6 is sequence 7.</text>
+</svg>
