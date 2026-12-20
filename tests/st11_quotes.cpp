@@ -65,6 +65,7 @@ TEST(St11Quotes, Ac46ThenAc47) {
 
   ExpectOnlyAccepted(book.add(1, lob::Side::Buy, 100, 50, lob::TimeInForce::Gtc), 1, 1, lob::Side::Buy, 100,
                      50);
+  EXPECT_TRUE(book.check_invariants());
 
   ExpectQuote(book.best_bid(), 100, 50, 1);
   EXPECT_FALSE(book.best_ask().has_value());
@@ -75,6 +76,7 @@ TEST(St11Quotes, Ac46ThenAc47) {
 
   ExpectOnlyRejected(book.add(9, lob::Side::Buy, 100, 0, lob::TimeInForce::Gtc), 2, 9,
                      lob::RejectReason::InvalidQuantity);
+  EXPECT_TRUE(book.check_invariants());
   ExpectLevel(book.level_at(lob::Side::Buy, 100), {{1, 50}});
 }
 
@@ -83,12 +85,16 @@ TEST(St11Quotes, Ac48BothSides) {
 
   ExpectOnlyAccepted(book.add(1, lob::Side::Buy, 100, 50, lob::TimeInForce::Gtc), 1, 1, lob::Side::Buy, 100,
                      50);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(book.add(2, lob::Side::Buy, 100, 30, lob::TimeInForce::Gtc), 2, 2, lob::Side::Buy, 100,
                      30);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(book.add(3, lob::Side::Buy, 102, 20, lob::TimeInForce::Gtc), 3, 3, lob::Side::Buy, 102,
                      20);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(book.add(4, lob::Side::Sell, 105, 40, lob::TimeInForce::Gtc), 4, 4, lob::Side::Sell,
                      105, 40);
+  EXPECT_TRUE(book.check_invariants());
 
   ExpectQuote(book.best_bid(), 102, 20, 1);
   ExpectQuote(book.best_ask(), 105, 40, 1);
@@ -100,6 +106,7 @@ TEST(St11Quotes, Ac48BothSides) {
 
   ExpectOnlyRejected(book.add(9, lob::Side::Buy, 100, 0, lob::TimeInForce::Gtc), 5, 9,
                      lob::RejectReason::InvalidQuantity);
+  EXPECT_TRUE(book.check_invariants());
   ExpectLevel(book.level_at(lob::Side::Buy, 102), {{3, 20}});
   ExpectLevel(book.level_at(lob::Side::Buy, 100), {{1, 50}, {2, 30}});
   ExpectLevel(book.level_at(lob::Side::Sell, 105), {{4, 40}});

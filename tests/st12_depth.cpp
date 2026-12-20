@@ -60,12 +60,16 @@ TEST(St12Depth, Ac46DepthThenAc48AndAc49) {
 
   ExpectOnlyAccepted(book.add(1, lob::Side::Buy, 100, 50, lob::TimeInForce::Gtc), 1, 1, lob::Side::Buy, 100,
                      50);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(book.add(2, lob::Side::Buy, 100, 30, lob::TimeInForce::Gtc), 2, 2, lob::Side::Buy, 100,
                      30);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(book.add(3, lob::Side::Buy, 102, 20, lob::TimeInForce::Gtc), 3, 3, lob::Side::Buy, 102,
                      20);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(book.add(4, lob::Side::Sell, 105, 40, lob::TimeInForce::Gtc), 4, 4, lob::Side::Sell,
                      105, 40);
+  EXPECT_TRUE(book.check_invariants());
 
   const std::vector<lob::OrderBook::Quote> two_bids = book.depth(lob::Side::Buy, 2);
   ASSERT_EQ(two_bids.size(), 2u);
@@ -88,6 +92,7 @@ TEST(St12Depth, Ac46DepthThenAc48AndAc49) {
   ExpectLevel(book.level_at(lob::Side::Sell, 105), {{4, 40}});
 
   ExpectOnlyModified(book.modify(1, 100, 40), 5, 1, 100, 100, 50, 40);
+  EXPECT_TRUE(book.check_invariants());
   const std::optional<lob::OrderBook::Quote> bid = book.best_bid();
   ASSERT_TRUE(bid.has_value());
   ExpectQuote(*bid, 102, 20, 1);

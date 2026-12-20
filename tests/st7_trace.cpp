@@ -173,6 +173,7 @@ std::string RunSteps(lob::OrderBook& book, int count) {
   std::ostringstream out;
   for (int step = 1; step <= count; ++step) {
     const lob::CommandResult result = AddStep(book, step);
+    EXPECT_TRUE(book.check_invariants());
     ExpectStep(step, result);
     AppendResult(out, result);
   }
@@ -194,14 +195,17 @@ TEST(St7Trace, Ac28AndAc29RepeatTheEightAdds) {
 
   ExpectOnlyRejected(first.add(8, lob::Side::Buy, 100, 12, lob::TimeInForce::Ioc), 9, 8,
                      lob::RejectReason::DuplicateOrderId);
+  EXPECT_TRUE(first.check_invariants());
   ExpectFinalBook(first);
 
   const lob::CommandResult reused_fok = first.add(4, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(first.check_invariants());
   EXPECT_EQ(reused_fok.sequence, 10u);
   ASSERT_EQ(reused_fok.events.size(), 1u);
   ExpectAccepted(reused_fok.events[0], 4, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc);
 
   const lob::CommandResult reused_post = first.add(7, lob::Side::Buy, 100, 5, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(first.check_invariants());
   EXPECT_EQ(reused_post.sequence, 11u);
   ASSERT_EQ(reused_post.events.size(), 1u);
   ExpectAccepted(reused_post.events[0], 7, lob::Side::Buy, 100, 5, lob::TimeInForce::Gtc);
@@ -220,6 +224,7 @@ TEST(St7Trace, Ac27FilledFokIdStaysDuplicate) {
   EXPECT_FALSE(book.best_ask().has_value());
   ExpectOnlyRejected(book.add(5, lob::Side::Buy, 105, 40, lob::TimeInForce::Fok), 6, 5,
                      lob::RejectReason::DuplicateOrderId);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_FALSE(book.best_bid().has_value());
   EXPECT_FALSE(book.best_ask().has_value());
 }

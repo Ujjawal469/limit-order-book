@@ -30,10 +30,15 @@ void ExpectAccepted(const lob::Event& event, lob::OrderId id, lob::Side side, lo
 
 void AddThroughAc15(lob::OrderBook& book) {
   book.add(1, lob::Side::Sell, 100, 20, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   book.add(2, lob::Side::Sell, 105, 40, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   book.add(3, lob::Side::Buy, 100, 50, lob::TimeInForce::Ioc);
+  EXPECT_TRUE(book.check_invariants());
   book.add(4, lob::Side::Buy, 105, 50, lob::TimeInForce::Fok);
+  EXPECT_TRUE(book.check_invariants());
   book.add(5, lob::Side::Buy, 105, 40, lob::TimeInForce::Fok);
+  EXPECT_TRUE(book.check_invariants());
 }
 
 }  // namespace
@@ -45,6 +50,7 @@ TEST(St6PostOnly, Ac16AndAc17ThenRejectedIdCanBeAddedLater) {
   EXPECT_FALSE(book.best_ask().has_value());
 
   const lob::CommandResult rested = book.add(6, lob::Side::Sell, 110, 15, lob::TimeInForce::PostOnly);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_EQ(rested.sequence, 6u);
   ASSERT_EQ(rested.events.size(), 1u);
   ExpectAccepted(rested.events[0], 6, lob::Side::Sell, 110, 15, lob::TimeInForce::PostOnly);
@@ -61,6 +67,7 @@ TEST(St6PostOnly, Ac16AndAc17ThenRejectedIdCanBeAddedLater) {
 
   ExpectOnlyRejected(book.add(7, lob::Side::Buy, 110, 10, lob::TimeInForce::PostOnly), 7, 7,
                      lob::RejectReason::PostOnlyWouldCross);
+  EXPECT_TRUE(book.check_invariants());
   const lob::OrderBook::LevelView ask_after = book.level_at(lob::Side::Sell, 110);
   ASSERT_EQ(ask_after.orders.size(), 1u);
   EXPECT_EQ(ask_after.orders[0].id, 6u);
@@ -68,6 +75,7 @@ TEST(St6PostOnly, Ac16AndAc17ThenRejectedIdCanBeAddedLater) {
   EXPECT_EQ(ask_after.orders[0].filled, 0u);
 
   const lob::CommandResult reused = book.add(7, lob::Side::Buy, 100, 10, lob::TimeInForce::PostOnly);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_EQ(reused.sequence, 8u);
   ASSERT_EQ(reused.events.size(), 1u);
   ExpectAccepted(reused.events[0], 7, lob::Side::Buy, 100, 10, lob::TimeInForce::PostOnly);
@@ -81,7 +89,9 @@ TEST(St6PostOnly, Ac16AndAc17ThenRejectedIdCanBeAddedLater) {
 TEST(St6PostOnly, Ac23JoinsTheTail) {
   lob::OrderBook book;
   book.add(1, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   const lob::CommandResult joined = book.add(2, lob::Side::Buy, 100, 5, lob::TimeInForce::PostOnly);
+  EXPECT_TRUE(book.check_invariants());
 
   ASSERT_EQ(joined.events.size(), 1u);
   ExpectAccepted(joined.events[0], 2, lob::Side::Buy, 100, 5, lob::TimeInForce::PostOnly);
@@ -100,8 +110,10 @@ TEST(St6PostOnly, Ac23JoinsTheTail) {
 TEST(St6PostOnly, Ac24SellAtTheBestBidIsRejected) {
   lob::OrderBook book;
   book.add(1, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyRejected(book.add(2, lob::Side::Sell, 100, 10, lob::TimeInForce::PostOnly), 2, 2,
                      lob::RejectReason::PostOnlyWouldCross);
+  EXPECT_TRUE(book.check_invariants());
 
   const lob::OrderBook::LevelView bid_100 = book.level_at(lob::Side::Buy, 100);
   ASSERT_EQ(bid_100.orders.size(), 1u);
@@ -114,7 +126,9 @@ TEST(St6PostOnly, Ac24SellAtTheBestBidIsRejected) {
 TEST(St6PostOnly, BuyBelowTheBestAskRests) {
   lob::OrderBook book;
   book.add(1, lob::Side::Sell, 105, 10, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   const lob::CommandResult rested = book.add(2, lob::Side::Buy, 100, 5, lob::TimeInForce::PostOnly);
+  EXPECT_TRUE(book.check_invariants());
 
   ASSERT_EQ(rested.events.size(), 1u);
   ExpectAccepted(rested.events[0], 2, lob::Side::Buy, 100, 5, lob::TimeInForce::PostOnly);
@@ -131,7 +145,9 @@ TEST(St6PostOnly, BuyBelowTheBestAskRests) {
 TEST(St6PostOnly, SellAboveTheBestBidRests) {
   lob::OrderBook book;
   book.add(1, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   const lob::CommandResult rested = book.add(2, lob::Side::Sell, 105, 5, lob::TimeInForce::PostOnly);
+  EXPECT_TRUE(book.check_invariants());
 
   ASSERT_EQ(rested.events.size(), 1u);
   ExpectAccepted(rested.events[0], 2, lob::Side::Sell, 105, 5, lob::TimeInForce::PostOnly);
@@ -149,8 +165,10 @@ TEST(St6PostOnly, QuantityAndPriceRejectsPrecedeTheCrossCheck) {
   lob::OrderBook book;
   ExpectOnlyRejected(book.add(1, lob::Side::Buy, 100, 0, lob::TimeInForce::PostOnly), 1, 1,
                      lob::RejectReason::InvalidQuantity);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyRejected(book.add(2, lob::Side::Sell, 0, 10, lob::TimeInForce::PostOnly), 2, 2,
                      lob::RejectReason::InvalidPrice);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_FALSE(book.best_bid().has_value());
   EXPECT_FALSE(book.best_ask().has_value());
 }
@@ -158,8 +176,10 @@ TEST(St6PostOnly, QuantityAndPriceRejectsPrecedeTheCrossCheck) {
 TEST(St6PostOnly, RestingIdSubmittedAsPostOnlyDoesNotTrade) {
   lob::OrderBook book;
   book.add(1, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyRejected(book.add(1, lob::Side::Sell, 100, 10, lob::TimeInForce::PostOnly), 2, 1,
                      lob::RejectReason::DuplicateOrderId);
+  EXPECT_TRUE(book.check_invariants());
 
   const lob::OrderBook::LevelView bid_100 = book.level_at(lob::Side::Buy, 100);
   ASSERT_EQ(bid_100.orders.size(), 1u);
