@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="740" viewBox="0 0 1100 740">
+  <title>Epic 2 S1 memory, v1</title>
+  <rect width="1100" height="740" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S1 memory — two slabs and two free-index stacks</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Example after create(2, 3), one rest, then that order is cancelled. Indices are 32-bit.</text>
+
+  <rect x="40" y="100" width="500" height="280" rx="12" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="60" y="132" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Resting slab, length 2</text>
+  <rect x="60" y="152" width="460" height="40" rx="6" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="76" y="178" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">index 0 — free</text>
+  <rect x="60" y="202" width="460" height="40" rx="6" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="76" y="228" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">index 1 — free</text>
+  <text x="60" y="274" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Free stack: 1, 0. Both indices are free again.</text>
+  <text x="60" y="300" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The cancelled order no longer occupies a slot.</text>
+  <text x="60" y="326" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The slab itself is not resized.</text>
+  <text x="60" y="352" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Allocated once, at create.</text>
+
+  <rect x="560" y="100" width="500" height="280" rx="12" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="580" y="132" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Accepted-id slab, length 3</text>
+  <rect x="580" y="152" width="460" height="40" rx="6" fill="#dcfce7" stroke="#166534"/>
+  <text x="596" y="178" font-family="Segoe UI, sans-serif" font-size="13" fill="#14532d">index 0 — id #1 kept, remaining 0</text>
+  <rect x="580" y="202" width="460" height="40" rx="6" fill="#ffffff" stroke="#166534"/>
+  <text x="596" y="228" font-family="Segoe UI, sans-serif" font-size="13" fill="#14532d">index 1 — free</text>
+  <rect x="580" y="252" width="460" height="40" rx="6" fill="#ffffff" stroke="#166534"/>
+  <text x="596" y="278" font-family="Segoe UI, sans-serif" font-size="13" fill="#14532d">index 2 — free</text>
+  <text x="580" y="322" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Free stack: 2, 1. Index 0 stays kept.</text>
+  <text x="580" y="348" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">#1 cannot be accepted again.</text>
+
+  <rect x="40" y="410" width="1020" height="290" rx="12" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="446" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Layout rules</text>
+  <text x="60" y="480" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Each slab is one contiguous block. A slot is named by its 32-bit index, not by a heap pointer from the command path.</text>
+  <text x="60" y="508" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Each free stack is allocated at create, with room for every index in that slab.</text>
+  <text x="60" y="536" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Take pops a free index. Return of a resting index pushes it back. An accepted index is not pushed back.</text>
+  <text x="60" y="564" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">If the needed free stack is empty, the command is rejected and neither stack changes.</text>
+  <text x="60" y="592" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The pools are private members of PooledOrderBook.</text>
+  <text x="60" y="628" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">S2 will store FIFO links in the resting slot. S4 will place accepted ids in a table. This diagram does not add those structures.</text>
+  <text x="60" y="656" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">OrderBook memory is unchanged.</text>
+</svg>
