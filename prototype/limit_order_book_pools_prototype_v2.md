@@ -1,7 +1,7 @@
 # Prototype v2: E2-S2 32-bit Intrusive FIFO Lists
 
 ## Status
-In review. This version covers **Epic 2 S2 only**. It does not replace Epic 2 prototype v1, and it does not replace Epic 1 prototype v1 through v5.
+In review. Pull request: https://github.com/Ujjawal469/limit-order-book/pull/11. This version covers **Epic 2 S2 only**. It does not replace Epic 2 prototype v1, and it does not replace Epic 1 prototype v1 through v5.
 
 ## Epic Reference
 `pre-prototype/limit_order_book_pools_epic.md`
