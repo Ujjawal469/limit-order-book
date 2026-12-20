@@ -1,10 +1,10 @@
-# Verification: ST14 invalid time in force
+# Verification: ST17 Debug build and the sanitizer build
 
-This run is `/verify` ST14 on 19 Dec 2026. ST14 is implemented. The commands below ran in the open project folder after the sources there matched the session sources.
+This run is a later `/verify` ST17 on 20 Dec 2026. ST17 is implemented. The commands below were executed again in the open project folder after the sources there matched the session sources. The earlier `/verify` ST17 on 20 Dec 2026 was also `UNVERIFIED`. `/verify` ST15 on 19 Dec 2026 stays `UNVERIFIED`. `/verify` ST16 on 19 Dec 2026 stays `UNVERIFIED`.
 
-Commands on 19 Dec 2026, in the open project folder:
+Commands on this later run, on 20 Dec 2026, in the open project folder:
 
-- `cmake -S` the open folder `-B` its `build` with `CMAKE_BUILD_TYPE=Debug`, then `cmake --build`. The build finished.
+- `cmake -S` the open folder `-B` its `build` with `CMAKE_BUILD_TYPE=Debug`, then `cmake --build`. The build finished. `LOB_SANITIZE` was `OFF`. `lob` and `st1_rejects` through `st15_invariants` compiled with `-g -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Werror`. Those flag files contain no `-fsanitize`. The `st15_invariants` link line contains no `-fsanitize`.
 - `./build/st1_rejects` passed 5 tests: `ThreeRejectsUseSequencesOneTwoThree`, `ZeroQuantityIsInvalidQuantityAndDoesNotAcceptTheId`, `ZeroQuantityPrecedesThePriceCheck`, `NonPositivePriceIsInvalidPrice`, and `RejectedIdIsNotAccepted`.
 - `./build/st2_rest` passed 5 tests: `Ac1ThroughAc4RestWithoutCrossing`, `ZeroQuantityAfterARestLeavesTheBookUnchanged`, `RejectedIdCanRestLater`, `RestingIdIsRejectedAsDuplicate`, and `BuyBelowTheBestAskRestsAtItsPrice`.
 - `./build/st3_match` passed 7 tests: `Ac5SweepAndAc11Accounting`, `Ac6ZeroQuantityLeavesTheSweptBookUnchanged`, `Ac9FilledIdStaysDuplicate`, `Ac10AndAc12RepeatTheSameSweep`, `BuySweepsTwoAsksAtMakerPrices`, `SellAtTheBestBidTradesAtThatPrice`, and `TakerRemainderRestsAtItsOwnPrice`.
@@ -19,8 +19,15 @@ Commands on 19 Dec 2026, in the open project folder:
 - `./build/st12_depth` passed 1 test: `Ac46DepthThenAc48AndAc49`.
 - `./build/st13_find` passed 4 tests: `Ac46AndAc47Find`, `Ac49FindOmitsCancelled`, `Ac54CancelledIdIsNotFound`, and `Ac55FilledIdIsNotFound`.
 - `./build/st14_tif` passed 3 tests: `Ac48ThroughAc54`, `Ac56RepeatsAc48ThroughAc54`, and `InvalidTimeInForcePrecedesFokAndPostOnly`.
-- `ctest --test-dir build --output-on-failure -R st14` passed 1 of 1.
-- `ctest --test-dir build --output-on-failure -R 'st1|st2|st3|st4|st5|st6|st7|st8|st9|st10|st11|st12|st13|st14'` passed 14 of 14.
+- `./build/st15_invariants` passed 2 tests: `Ac57ThroughAc62` and `Ac63RepeatsAc57ThroughAc62`.
+- `ctest --test-dir build --output-on-failure -R 'st1|st2|st3|st4|st5|st6|st7|st8|st9|st10|st11|st12|st13|st14|st15'` passed 15 of 15.
+- `./build/st15_invariants --gtest_filter=St15Invariants.Ac57ThroughAc62` passed 1 test. `./build/st15_invariants --gtest_filter=St15Invariants.Ac63RepeatsAc57ThroughAc62` passed 1 test.
+- `cmake -S` the open folder `-B` its `build-san` with `CMAKE_BUILD_TYPE=Debug` and `-DLOB_SANITIZE=ON`, then `cmake --build`. The configure and the build finished. `LOB_SANITIZE` was `ON`. The cache still sets `FETCHCONTENT_SOURCE_DIR_GOOGLETEST` to the Debug `build/_deps/googletest-src`.
+- `lob` and `st1_rejects` through `st15_invariants` in `build-san/` compiled with `-g -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Werror -fsanitize=address,undefined -fno-sanitize-recover=undefined`. The `st15_invariants` link line includes `-fsanitize=address,undefined -fno-sanitize-recover=undefined`.
+- `./build-san/st1_rejects` passed 5 tests, `./build-san/st2_rest` 5, `./build-san/st3_match` 7, `./build-san/st4_ioc` 7, `./build-san/st5_fok` 8, `./build-san/st6_post_only` 7, `./build-san/st7_trace` 2, `./build-san/st8_cancel` 6, `./build-san/st9_modify` 3, `./build-san/st10_cross` 2, `./build-san/st11_quotes` 2, `./build-san/st12_depth` 1, `./build-san/st13_find` 4, `./build-san/st14_tif` 3, and `./build-san/st15_invariants` 2. Those runs printed no AddressSanitizer or UndefinedBehaviorSanitizer report.
+- `ctest --test-dir build-san --output-on-failure -R 'st1|st2|st3|st4|st5|st6|st7|st8|st9|st10|st11|st12|st13|st14|st15'` passed 15 of 15.
+- `./build-san/st15_invariants --gtest_filter=St15Invariants.Ac57ThroughAc62` passed 1 test. `./build-san/st15_invariants --gtest_filter=St15Invariants.Ac63RepeatsAc57ThroughAc62` passed 1 test.
+- The session worktree has no `build/` and no `build-san/`.
 
 ## R1 - Command result (Sub-Task: ST1)
 Status: PASS
@@ -543,14 +550,167 @@ Status: PASS
 - AC54: PASS
 - AC56: PASS
 
+## R29 - Invariant check result (Sub-Task: ST15)
+Status: UNVERIFIED
+
+### Implementation
+- `include/lob/order_book.hpp`
+- `src/order_book.cpp`
+- `check_invariants()` is a public const method. It returns `true` only when the R30 checks in the method hold, and `false` otherwise. It does not increment `next_sequence_`.
+
+### Evidence
+- `./build/st15_invariants` and `./build-san/st15_invariants` both passed `Ac57ThroughAc62` and `Ac63RepeatsAc57ThroughAc62`. On an empty book, `check_invariants()` returned `true`, and a second call returned `true`. The next add, buy `#1` at `100` for `50` as `GTC`, was sequence `1` and only `Accepted`.
+- The same test asserted `check_invariants()` was `true` after each later command of that chain, including the rejects at sequence `5` and sequence `6`, and after the extra sequence-7 add of `#5`.
+- `src/order_book.cpp` increments `next_sequence_` only in `add`, `cancel`, and `modify`. `check_invariants()` does not increment it.
+- No executed check called `check_invariants()` on a book that fails an R30 check. The `false` result, and the rule that a `false` result does not repair the book, were not observed.
+
+### Acceptance Criteria
+- AC57: PASS
+- AC58: PASS
+- AC59: UNVERIFIED
+- AC60: UNVERIFIED
+- AC61: UNVERIFIED
+- AC62: PASS
+
+## R30 - The five invariant checks (Sub-Task: ST15)
+Status: UNVERIFIED
+
+### Implementation
+- `src/order_book.cpp`
+- `check_invariants()` reads the bids, the asks, the resting index, and the accepted-order ledger. It checks an uncrossed book, positive resting quantities and level totals, level sums and counts, filled plus remaining plus cancelled equal to initial, and that the resting index matches the resting orders.
+
+### Evidence
+- `Ac57ThroughAc62` passed. The check returned `true` on the empty book, after `#1` and `#2` rested at `100`, after cancel of `#1`, after the fill that emptied the book, and after the two rejects.
+- After sequence `2`, level `100` was `#1` then `#2`. After sequence `3`, `#1` was absent from `find_order` and `#2` still rested. After sequence `4`, the book was empty and the check was `true`.
+- The updated story tests also asserted `true` after their commands. No executed check made one of the five conditions fail and then observed `false`. A passing `true` result on a healthy book does not by itself show that each check is performed.
+
+### Acceptance Criteria
+- AC57: PASS
+- AC58: PASS
+- AC59: UNVERIFIED
+- AC60: UNVERIFIED
+
+## R31 - Accounting for every accepted id (Sub-Task: ST15)
+Status: UNVERIFIED
+
+### Implementation
+- `include/lob/order_book.hpp`
+- `src/order_book.cpp`
+- The accepted-id set is an accepted-order ledger of initial, remaining, filled, and cancelled. `find_order` still reads `resting_index_` only and still omits cancelled quantity. Duplicate detection uses the ledger.
+
+### Evidence
+- `Ac57ThroughAc62` passed. After sequence `1`, `find_order` of `#1` was Buy, price `100`, initial `50`, remaining `50`, and filled `0`. `level_at` showed `#1` with initial `50`, remaining `50`, filled `0`, and cancelled `0`.
+- After sequence `2`, level `100` was `#1` then `#2`. `#2` had initial `30`, remaining `30`, filled `0`, and cancelled `0`. `find_order` of `#2` was Buy, price `100`, initial `30`, remaining `30`, and filled `0`.
+- Sequence `3` cancelled `#1` and emitted only `Cancelled(#1, 50)`. `find_order` of `#1` was empty. `#2` still rested. The check was `true`.
+- Sequence `4` sold `#3` at `100` for `30`. The events were `Accepted` for `#3`, then one `Trade` of `30` at `100` against `#2`, with maker remaining `0` and taker remaining `0`. The book was empty. `find_order` of `#2` and of `#3` was empty. The check was `true`.
+- Sequence `5` added `#1` again. The only event was `Rejected` with `DuplicateOrderId`. `find_order` of `#1` stayed empty. The check was `true`.
+- Sequence `6` added `#4` with quantity `0`. The only event was `Rejected` with `InvalidQuantity`. `find_order` of `#4` was empty. The check was `true`. Sequence `7` added buy `#5` at `99` for `1` as `GTC` and was only `Accepted`.
+- A separate Debug book and a separate sanitizer book repeated the AC57 through AC62 commands. After the sequence-6 quantity-0 reject of `#4`, the next command was sequence `7` and added buy `#4` at `100` for `10` as `GTC`. Both builds returned only `Accepted` for `#4`. `#4` then rested, and `check_invariants()` returned `true`. A later accept of `#4` shows that the quantity-0 reject did not give `#4` accepted-order accounting.
+- `Ac49FindOmitsCancelled` passed. A resting find result still has no cancelled field.
+- The specification places a public query of a filled or cancelled order out of scope. This run did not read the kept quantities of cancelled `#1`, filled `#2`, or filled `#3` after those orders left the book. It also did not read whether the duplicate reject left that accounting unchanged. `find_order` returning empty is also the result for a closed accepted id.
+
+### Acceptance Criteria
+- AC58: PASS
+- AC59: UNVERIFIED
+- AC60: UNVERIFIED
+- AC61: UNVERIFIED
+- AC62: PASS
+
+## R32 - The check runs after every command (Sub-Task: ST16)
+Status: PASS
+
+### Implementation
+- `tests/st1_rejects.cpp` through `tests/st15_invariants.cpp` call `check_invariants()` after every `add`, `cancel`, and `modify`, and assert `true`.
+- Helpers that issue commands check inside the helper: `AddThroughAc4`, `RunAc1ThroughAc5`, `AddAc13Book`, `AddThroughAc15`, `RunSteps` immediately after `AddStep`, `RunAc30ThroughAc42`, `RunAc48ThroughAc54`, and `RecordCheck` in the AC63 repeat.
+- `check_invariants()` itself is unchanged. The tests do not weaken it.
+
+### Evidence
+- A source scan of `tests/st1_rejects.cpp` through `tests/st15_invariants.cpp` found a check after every command before the next command. Command counts were st1 10, st2 14, st3 28, st4 19, st5 20, st6 20, st7 12, st8 24, st9 18, st10 27, st11 7, st12 5, st13 19, st14 16, and st15 13. The eight `AddStep` returns in `tests/st7_trace.cpp` are checked in `RunSteps` immediately after `AddStep`. The AC63 helper checks through `RecordCheck`.
+- `./build/st1_rejects` passed 5 tests, `./build/st2_rest` 5, `./build/st3_match` 7, `./build/st4_ioc` 7, `./build/st5_fok` 8, `./build/st6_post_only` 7, `./build/st7_trace` 2, `./build/st8_cancel` 6, `./build/st9_modify` 3, `./build/st10_cross` 2, `./build/st11_quotes` 2, `./build/st12_depth` 1, `./build/st13_find` 4, `./build/st14_tif` 3, and `./build/st15_invariants` 2. The sanitizer binaries passed the same counts. Each of those tests asserted the check was `true` after its commands, including rejects.
+- Rejects followed by the check include quantity `0`, a non-positive price, a duplicate id, a failed FOK, a crossing PostOnly, an unknown cancel or modify id, and an invalid time in force.
+- `ctest` st1 through st15 passed 15 of 15.
+
+### Acceptance Criteria
+- AC58: PASS
+- AC59: UNVERIFIED
+- AC60: UNVERIFIED
+- AC61: UNVERIFIED
+- AC62: PASS
+- AC63: PASS
+- AC64: PASS
+
+## R33 - Required cases and the same result twice (Sub-Task: ST16)
+Status: PASS
+
+### Implementation
+- The existing story tests cover the cases named in R33. ST16 adds the check after those commands and the AC63 repeat in `tests/st15_invariants.cpp`.
+- Matching in `src/order_book.cpp` uses no clock and no random source.
+
+### Evidence
+- Empty book: `Ac57ThroughAc62`, and the empty books in `./build/st1_rejects` and `./build/st11_quotes`, passed.
+- No-cross rest: `Ac1ThroughAc4RestWithoutCrossing` passed.
+- Exact fill: `SellAtTheBestBidTradesAtThatPrice`, `Ac19CompleteFillEmitsNoCancelled`, and `Ac55FilledIdIsNotFound` passed.
+- Partial fill: `TakerRemainderRestsAtItsOwnPrice` and `Ac13PartialIocCancelsTheRemainder` passed.
+- Multi-level sweep and FIFO: `Ac5SweepAndAc11Accounting` and `BuySweepsTwoAsksAtMakerPrices` passed.
+- Maker-price rule: `BuySweepsTwoAsksAtMakerPrices` and `SellAtTheBestBidTradesAtThatPrice` passed.
+- `GTC`: `./build/st2_rest` and `./build/st3_match` passed. `IOC`: `./build/st4_ioc` passed. Failed `FOK`: `Ac14AndAc15ThenFilledIdStaysDuplicate` and `Ac22EmptyBookRejectsAndTheIdCanRestLater` passed. Crossing `PostOnly`: `Ac16AndAc17ThenRejectedIdCanBeAddedLater` and `Ac24SellAtTheBestBidIsRejected` passed.
+- Cancel of the tail, middle, and head: `Ac30ThroughAc32CancelTailMiddleAndHead` passed.
+- Modify with priority kept and priority lost: `Ac33ThroughAc36KeepPlaceThenMove` passed. A crossing modify: `Ac43RemainderRestsAtTheNewPrice` passed.
+- Rejection paths passed across the suite, including `InvalidQuantity`, `InvalidPrice`, `DuplicateOrderId`, `FokInsufficientLiquidity`, `PostOnlyWouldCross`, `UnknownOrderId`, and `InvalidTimeInForce`.
+- The same result twice: `Ac10AndAc12RepeatTheSameSweep`, `Ac28AndAc29RepeatTheEightAdds`, `Ac44RepeatsTheChainAndFilledIdStaysDuplicate`, and `Ac56RepeatsAc48ThroughAc54` passed.
+- `Ac63RepeatsAc57ThroughAc62` passed. Two empty books each called the check twice, then ran the six commands of AC58 through AC62. The two runs produced the same events, the same sequences, the same `find_order` results, and the same `check_invariants()` results. The extra sequence-7 add of `#5` stayed outside that comparison. `Ac57ThroughAc62` still added `#5` at sequence `7` and only `Accepted`.
+- A search of `src/order_book.cpp` and the headers found no `chrono`, `random`, `rand(`, or `time(`.
+
+### Acceptance Criteria
+- AC63: PASS
+- AC64: PASS
+
+## R34 - Debug build (Sub-Task: ST17)
+Status: PASS
+
+### Implementation
+- `CMakeLists.txt`
+- The project is C++20 with CMake and the directories `include/`, `src/`, and `tests/`. `LOB_SANITIZE` defaults to off. The library and the tests compile as C++20 with `-Wall -Wextra -Wpedantic -Wshadow -Werror`. The Debug build is the open folder `build/`.
+
+### Evidence
+- `cmake -S` the open folder `-B` its `build` with `CMAKE_BUILD_TYPE=Debug`, then `cmake --build`, finished. The cache records `CMAKE_BUILD_TYPE=Debug` and `LOB_SANITIZE=OFF`.
+- `lob` and `st1_rejects` through `st15_invariants` flag files were `-g -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Werror`. A search of those Debug `flags.make` files found no `-fsanitize`. The `st15_invariants` link line contains no `-fsanitize`.
+- `./build/st1_rejects` passed 5 tests, `./build/st2_rest` 5, `./build/st3_match` 7, `./build/st4_ioc` 7, `./build/st5_fok` 8, `./build/st6_post_only` 7, `./build/st7_trace` 2, `./build/st8_cancel` 6, `./build/st9_modify` 3, `./build/st10_cross` 2, `./build/st11_quotes` 2, `./build/st12_depth` 1, `./build/st13_find` 4, `./build/st14_tif` 3, and `./build/st15_invariants` 2.
+- `ctest` st1 through st15 passed 15 of 15.
+
+### Acceptance Criteria
+- AC65: PASS
+
+## R35 - Sanitizer build (Sub-Task: ST17)
+Status: UNVERIFIED
+
+### Implementation
+- `CMakeLists.txt`
+- `LOB_SANITIZE` defaults to off. When it is on, `lob` and `st1_rejects` through `st15_invariants` compile and link with `-fsanitize=address,undefined -fno-sanitize-recover=undefined`, and they keep the warning flags. The sanitizer build is the open folder `build-san/`, beside `build/`.
+
+### Evidence
+- `cmake -S` the open folder `-B` its `build-san` with `CMAKE_BUILD_TYPE=Debug` and `-DLOB_SANITIZE=ON`, then `cmake --build`, finished. The cache records `LOB_SANITIZE=ON`. `build-san/` sits beside `build/` in the open project folder.
+- `lob` and `st1_rejects` through `st15_invariants` flag files were `-g -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Werror -fsanitize=address,undefined -fno-sanitize-recover=undefined`. The `st15_invariants` link line includes `-fsanitize=address,undefined -fno-sanitize-recover=undefined`.
+- `./build-san/st1_rejects` passed 5 tests, `./build-san/st2_rest` 5, `./build-san/st3_match` 7, `./build-san/st4_ioc` 7, `./build-san/st5_fok` 8, `./build-san/st6_post_only` 7, `./build-san/st7_trace` 2, `./build-san/st8_cancel` 6, `./build-san/st9_modify` 3, `./build-san/st10_cross` 2, `./build-san/st11_quotes` 2, `./build-san/st12_depth` 1, `./build-san/st13_find` 4, `./build-san/st14_tif` 3, and `./build-san/st15_invariants` 2. Those runs printed no sanitizer report. Sanitizer `ctest` st1 through st15 passed 15 of 15.
+- `./build/st15_invariants` and `./build-san/st15_invariants` both passed `St15Invariants.Ac57ThroughAc62`. That test asserts the AC57 through AC62 events, the sequences, the resting accounting that `find_order` and `level_at` read, and `check_invariants()` returning `true`. Both builds matched those same assertions.
+- This run did not read the kept quantities of cancelled `#1`, filled `#2`, or filled `#3`, the unchanged closed accounting after the duplicate reject, or the absence of accounting for `#4`. A public query of a filled or cancelled order is out of scope. The same accepted-order accounting on both builds was therefore not fully observed.
+
+### Acceptance Criteria
+- AC66: UNVERIFIED
+
 # Final Status
-PASS
+UNVERIFIED
 
 ## Issues
-- None.
-- R1 through R28 passed. AC1 through AC56 passed.
-- `./build/st14_tif` passed 3 tests. `ctest -R st14` passed 1 of 1. `ctest` st1 through st14 passed 14 of 14.
-- S5 is not specified. Sanitizers were not part of this run.
+- No executed check failed.
+- R1 through R28 passed. R32, R33, and R34 passed. AC1 through AC58, AC62, AC63, AC64, and AC65 passed.
+- R29, R30, and R31 are UNVERIFIED. This run observed `true` from `check_invariants()`, the resting quantities of `#1` and `#2`, the cancel and fill events, and `find_order` empty for ids that were not resting. It did not observe a `false` invariant result, and it did not read the kept quantities of a filled or cancelled order.
+- AC59, AC60, and AC61 are UNVERIFIED because those kept closed-order quantities and the unchanged accounting after the duplicate reject were not read. A public query of a filled or cancelled order is out of scope, and this run had no other executed read of that accounting.
+- AC62 is PASS. After the sequence-6 reject, sequence `7` accepted `#4` on both the Debug build and the sanitizer build, so `#4` had no accepted-order accounting.
+- R35 and AC66 are UNVERIFIED. The sanitizer build compiled with both sanitizers and the warning flags, and that run was clean. Both builds passed `Ac57ThroughAc62` and matched the events, sequences, resting accounting, and `check_invariants()` results that test asserts. The closed-order accounting of AC59 through AC61 was not read on either build, so the same accepted-order accounting was not fully observed.
+- Debug `ctest` st1 through st15 passed 15 of 15. Sanitizer `ctest` st1 through st15 passed 15 of 15.
+- This later run re-executed the Debug build, the sanitizer build, and both suites. No executed check failed.
+- `/verify` ST15 on 19 Dec 2026 stays `UNVERIFIED`. `/verify` ST16 on 19 Dec 2026 stays `UNVERIFIED`.
 
 ## Traceability
 - R1 -> ST1 -> plan -> `src/order_book.cpp` -> `./build/st1_rejects`, `./build/st3_match`, `./build/st7_trace` -> AC10 PASS, AC28 PASS -> PASS
@@ -581,3 +741,10 @@ PASS
 - R26 -> ST13 -> plan -> `find_order` from the resting index -> `./build/st13_find` and `./build/st14_tif` -> AC46 PASS, AC47 PASS, AC49 PASS, AC52 PASS, AC53 PASS, AC54 PASS, AC55 PASS -> PASS
 - R27 -> ST11 -> plan -> stored counts -> `./build/st11_quotes` and `./build/st14_tif` -> AC46 PASS, AC47 PASS, AC48 PASS, AC54 PASS -> PASS
 - R28 -> ST14 -> plan -> invalid time in force after the three add checks -> `./build/st14_tif` 3 passed -> AC50 PASS, AC51 PASS, AC52 PASS, AC53 PASS, AC54 PASS, AC56 PASS -> PASS
+- R29 -> ST15 -> plan -> `check_invariants()` -> `./build/st15_invariants` -> AC57 PASS, AC58 PASS, AC59 UNVERIFIED, AC60 UNVERIFIED, AC61 UNVERIFIED, AC62 PASS -> UNVERIFIED
+- R30 -> ST15 -> plan -> five checks -> `./build/st15_invariants` -> AC57 PASS, AC58 PASS, AC59 UNVERIFIED, AC60 UNVERIFIED -> UNVERIFIED
+- R31 -> ST15 -> plan -> accepted-order ledger -> `./build/st15_invariants` and `./build/st13_find` -> AC58 PASS, AC59 UNVERIFIED, AC60 UNVERIFIED, AC61 UNVERIFIED, AC62 PASS -> UNVERIFIED
+- R32 -> ST16 -> plan -> check after every command -> `./build/st1_rejects` through `./build/st15_invariants` -> AC58 PASS, AC59 UNVERIFIED, AC60 UNVERIFIED, AC61 UNVERIFIED, AC62 PASS, AC63 PASS, AC64 PASS -> PASS
+- R33 -> ST16 -> plan -> required cases and the same result twice -> existing suites and `Ac63RepeatsAc57ThroughAc62` -> AC63 PASS, AC64 PASS -> PASS
+- R34 -> ST17 -> plan -> Debug `build/` -> cmake Debug, flag files, ctest 15 of 15 -> AC65 PASS -> PASS
+- R35 -> ST17 -> plan -> `build-san/` with both sanitizers -> sanitizer flags, clean suite, and `Ac57ThroughAc62` on both builds -> AC66 UNVERIFIED -> UNVERIFIED

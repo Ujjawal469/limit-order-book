@@ -8,7 +8,6 @@
 #include <map>
 #include <optional>
 #include <unordered_map>
-#include <unordered_set>
 #include <vector>
 
 namespace lob {
@@ -62,6 +61,7 @@ class OrderBook {
   std::vector<Quote> depth(Side side, std::uint64_t max_levels) const;
   std::optional<OrderDetail> find_order(OrderId id) const;
   LevelView level_at(Side side, Price price) const;
+  bool check_invariants() const;
 
  private:
   struct Order {
@@ -86,11 +86,19 @@ class OrderBook {
     std::list<Order>::iterator order{};
   };
 
+  struct Accounting {
+    Quantity initial{};
+    Quantity remaining{};
+    Quantity filled{};
+    Quantity cancelled{};
+  };
+
   void match(Order& taker, std::vector<Event>& events);
   void rest(const Order& order);
+  void write_ledger(const Order& order);
 
   std::uint64_t next_sequence_{1};
-  std::unordered_set<OrderId> accepted_ids_;
+  std::unordered_map<OrderId, Accounting> accepted_;
   std::map<Price, Level, std::greater<Price>> bids_;
   std::map<Price, Level, std::less<Price>> asks_;
   std::unordered_map<OrderId, RestingLocation> resting_index_;

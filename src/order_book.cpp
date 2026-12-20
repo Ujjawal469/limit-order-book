@@ -14,6 +14,10 @@ CommandResult RejectedResult(std::uint64_t sequence, OrderId id, RejectReason re
 
 }  // namespace
 
+void OrderBook::write_ledger(const Order& order) {
+  accepted_[order.id] = Accounting{order.original, order.remaining, order.filled, order.cancelled};
+}
+
 void OrderBook::match(Order& taker, std::vector<Event>& events) {
   auto fill_best = [this, &taker, &events](auto& book) -> bool {
     if (book.empty()) {
@@ -38,6 +42,8 @@ void OrderBook::match(Order& taker, std::vector<Event>& events) {
     taker.remaining -= traded;
     taker.filled += traded;
     level.total -= traded;
+    write_ledger(maker);
+    write_ledger(taker);
 
     const OrderId maker_id = maker.id;
     const Price trade_price = maker.price;
@@ -88,7 +94,7 @@ CommandResult OrderBook::add(OrderId id, Side side, Price price, Quantity qty, T
   if (price <= 0) {
     return RejectedResult(sequence, id, RejectReason::InvalidPrice);
   }
-  if (accepted_ids_.contains(id)) {
+  if (accepted_.contains(id)) {
     return RejectedResult(sequence, id, RejectReason::DuplicateOrderId);
   }
   if (tif != TimeInForce::Gtc && tif != TimeInForce::Ioc && tif != TimeInForce::Fok &&
@@ -126,7 +132,7 @@ CommandResult OrderBook::add(OrderId id, Side side, Price price, Quantity qty, T
     }
   }
 
-  accepted_ids_.insert(id);
+  accepted_.emplace(id, Accounting{qty, qty, 0, 0});
   std::vector<Event> events;
   events.push_back(Accepted{id, side, price, qty, tif});
   Order taker{id, side, price, qty, qty, 0, 0};
@@ -140,6 +146,7 @@ CommandResult OrderBook::add(OrderId id, Side side, Price price, Quantity qty, T
   } else if (tif != TimeInForce::Fok && taker.remaining > 0) {
     rest(taker);
   }
+  write_ledger(taker);
   return CommandResult{sequence, std::move(events)};
 }
 
@@ -159,6 +166,7 @@ CommandResult OrderBook::cancel(OrderId id) {
     const Quantity cancelled_qty = location.order->remaining;
     location.order->cancelled += cancelled_qty;
     location.order->remaining = 0;
+    write_ledger(*location.order);
     level.total -= cancelled_qty;
     level.orders.erase(location.order);
     --level.count;
@@ -201,6 +209,7 @@ CommandResult OrderBook::modify(OrderId id, Price new_price, Quantity new_qty) {
       Level& level = resting.side == Side::Buy ? bids_.find(location.price)->second
                                                : asks_.find(location.price)->second;
       level.total -= difference;
+      write_ledger(resting);
     }
     return CommandResult{sequence, {Modified{id, old_price, new_price, old_remaining, new_qty, true}}};
   }
@@ -234,6 +243,7 @@ CommandResult OrderBook::modify(OrderId id, Price new_price, Quantity new_qty) {
   }
   amended.remaining = new_qty;
   amended.price = new_price;
+  write_ledger(amended);
 
   std::vector<Event> events;
   events.push_back(Modified{id, old_price, new_price, old_remaining, new_qty, false});
@@ -243,6 +253,7 @@ CommandResult OrderBook::modify(OrderId id, Price new_price, Quantity new_qty) {
   if (amended.remaining > 0) {
     rest(amended);
   }
+  write_ledger(amended);
   return CommandResult{sequence, std::move(events)};
 }
 
@@ -341,6 +352,105 @@ OrderBook::LevelView OrderBook::level_at(Side side, Price price) const {
     view.orders.push_back(OrderView{order.id, order.original, order.remaining, order.filled, order.cancelled});
   }
   return view;
+}
+
+bool OrderBook::check_invariants() const {
+  if (!bids_.empty() && !asks_.empty() && bids_.begin()->first >= asks_.begin()->first) {
+    return false;
+  }
+
+  std::uint64_t resting_orders = 0;
+  const auto check_side = [this, &resting_orders](const auto& book, Side side) {
+    for (const auto& entry : book) {
+      const Price price = entry.first;
+      const Level& level = entry.second;
+      if (level.count == 0 || level.total == 0 || level.orders.empty()) {
+        return false;
+      }
+      Quantity summed = 0;
+      std::uint64_t seen = 0;
+      for (const Order& order : level.orders) {
+        if (order.remaining == 0 || order.side != side || order.price != price) {
+          return false;
+        }
+        const auto ledger = accepted_.find(order.id);
+        if (ledger == accepted_.end()) {
+          return false;
+        }
+        if (ledger->second.initial != order.original || ledger->second.remaining != order.remaining ||
+            ledger->second.filled != order.filled || ledger->second.cancelled != order.cancelled) {
+          return false;
+        }
+        const auto indexed = resting_index_.find(order.id);
+        if (indexed == resting_index_.end() || indexed->second.side != side || indexed->second.price != price) {
+          return false;
+        }
+        if (&(*indexed->second.order) != &order) {
+          return false;
+        }
+        summed += order.remaining;
+        ++seen;
+        ++resting_orders;
+      }
+      if (summed != level.total || seen != level.count ||
+          seen != static_cast<std::uint64_t>(level.orders.size())) {
+        return false;
+      }
+    }
+    return true;
+  };
+
+  if (!check_side(bids_, Side::Buy) || !check_side(asks_, Side::Sell)) {
+    return false;
+  }
+  if (static_cast<std::uint64_t>(resting_index_.size()) != resting_orders) {
+    return false;
+  }
+
+  for (const auto& entry : resting_index_) {
+    const OrderId id = entry.first;
+    const RestingLocation& location = entry.second;
+    const Level* level = nullptr;
+    if (location.side == Side::Buy) {
+      const auto found = bids_.find(location.price);
+      if (found == bids_.end()) {
+        return false;
+      }
+      level = &found->second;
+    } else {
+      const auto found = asks_.find(location.price);
+      if (found == asks_.end()) {
+        return false;
+      }
+      level = &found->second;
+    }
+    bool found_order = false;
+    for (const Order& order : level->orders) {
+      if (order.id == id && &order == &(*location.order)) {
+        found_order = true;
+        break;
+      }
+    }
+    if (!found_order) {
+      return false;
+    }
+  }
+
+  for (const auto& entry : accepted_) {
+    const Accounting& accounting = entry.second;
+    if (accounting.filled > accounting.initial) {
+      return false;
+    }
+    const Quantity after_fill = accounting.initial - accounting.filled;
+    if (accounting.remaining > after_fill || accounting.cancelled != after_fill - accounting.remaining) {
+      return false;
+    }
+    const bool resting = resting_index_.contains(entry.first);
+    if (resting != (accounting.remaining > 0)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 }  // namespace lob

@@ -91,10 +91,12 @@ TEST(St13Find, Ac46AndAc47Find) {
 
   ExpectOnlyAccepted(book.add(1, lob::Side::Buy, 100, 50, lob::TimeInForce::Gtc), 1, 1, lob::Side::Buy, 100,
                      50);
+  EXPECT_TRUE(book.check_invariants());
   ExpectDetail(book.find_order(1), lob::Side::Buy, 100, 50, 50, 0);
 
   ExpectOnlyRejected(book.add(9, lob::Side::Buy, 100, 0, lob::TimeInForce::Gtc), 2, 9,
                      lob::RejectReason::InvalidQuantity);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_FALSE(book.find_order(9).has_value());
   ExpectDetail(book.find_order(1), lob::Side::Buy, 100, 50, 50, 0);
   ExpectLevel(book.level_at(lob::Side::Buy, 100), {{1, 50}});
@@ -104,14 +106,19 @@ TEST(St13Find, Ac49FindOmitsCancelled) {
   lob::OrderBook book;
   ExpectOnlyAccepted(book.add(1, lob::Side::Buy, 100, 50, lob::TimeInForce::Gtc), 1, 1, lob::Side::Buy, 100,
                      50);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(book.add(2, lob::Side::Buy, 100, 30, lob::TimeInForce::Gtc), 2, 2, lob::Side::Buy, 100,
                      30);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(book.add(3, lob::Side::Buy, 102, 20, lob::TimeInForce::Gtc), 3, 3, lob::Side::Buy, 102,
                      20);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(book.add(4, lob::Side::Sell, 105, 40, lob::TimeInForce::Gtc), 4, 4, lob::Side::Sell,
                      105, 40);
+  EXPECT_TRUE(book.check_invariants());
 
   ExpectOnlyModified(book.modify(1, 100, 40), 5, 1, 100, 100, 50, 40);
+  EXPECT_TRUE(book.check_invariants());
   ExpectDetail(book.find_order(1), lob::Side::Buy, 100, 50, 40, 0);
 
   const lob::OrderBook::LevelView bid100 = book.level_at(lob::Side::Buy, 100);
@@ -131,23 +138,31 @@ TEST(St13Find, Ac49FindOmitsCancelled) {
 
   ExpectOnlyRejected(book.add(9, lob::Side::Buy, 100, 0, lob::TimeInForce::Gtc), 6, 9,
                      lob::RejectReason::InvalidQuantity);
+  EXPECT_TRUE(book.check_invariants());
 }
 
 TEST(St13Find, Ac54CancelledIdIsNotFound) {
   lob::OrderBook book;
   ExpectOnlyAccepted(book.add(1, lob::Side::Buy, 100, 50, lob::TimeInForce::Gtc), 1, 1, lob::Side::Buy, 100,
                      50);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(book.add(2, lob::Side::Buy, 100, 30, lob::TimeInForce::Gtc), 2, 2, lob::Side::Buy, 100,
                      30);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(book.add(3, lob::Side::Buy, 102, 20, lob::TimeInForce::Gtc), 3, 3, lob::Side::Buy, 102,
                      20);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(book.add(4, lob::Side::Sell, 105, 40, lob::TimeInForce::Gtc), 4, 4, lob::Side::Sell,
                      105, 40);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyModified(book.modify(1, 100, 40), 5, 1, 100, 100, 50, 40);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(book.add(8, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc), 6, 8, lob::Side::Buy, 100,
                      10);
+  EXPECT_TRUE(book.check_invariants());
 
   ExpectOnlyCancelled(book.cancel(2), 7, 2, 30);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_FALSE(book.find_order(2).has_value());
   const lob::OrderBook::LevelView bid100 = book.level_at(lob::Side::Buy, 100);
   ExpectLevel(bid100, {{1, 40}, {8, 10}});
@@ -156,6 +171,7 @@ TEST(St13Find, Ac54CancelledIdIsNotFound) {
 
   ExpectOnlyRejected(book.add(2, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc), 8, 2,
                      lob::RejectReason::DuplicateOrderId);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_FALSE(book.find_order(2).has_value());
   EXPECT_EQ(book.total_resting_orders(), 4u);
   EXPECT_EQ(book.bid_level_count(), 2u);
@@ -168,8 +184,10 @@ TEST(St13Find, Ac55FilledIdIsNotFound) {
   lob::OrderBook book;
   ExpectOnlyAccepted(book.add(1, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc), 1, 1, lob::Side::Buy, 100,
                      10);
+  EXPECT_TRUE(book.check_invariants());
 
   const lob::CommandResult crossed = book.add(2, lob::Side::Sell, 100, 10, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_EQ(crossed.sequence, 2u);
   EXPECT_EQ(book.total_resting_orders(), 0u);
   EXPECT_FALSE(book.best_bid().has_value());
@@ -179,6 +197,7 @@ TEST(St13Find, Ac55FilledIdIsNotFound) {
 
   ExpectOnlyRejected(book.add(1, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc), 3, 1,
                      lob::RejectReason::DuplicateOrderId);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_EQ(book.total_resting_orders(), 0u);
   EXPECT_FALSE(book.best_bid().has_value());
   EXPECT_FALSE(book.best_ask().has_value());

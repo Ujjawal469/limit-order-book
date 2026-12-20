@@ -1,9 +1,9 @@
-# Sub-Tasks: S1 through S4
+# Sub-Tasks: S1 through S5
 
 ## Epic & Spec Reference
 - Epic: `pre-prototype/limit_order_book_epic.md`
 - Spec: `specify/limit_order_book_spec.md`
-- Accepted prototypes: `prototype/limit_order_book_prototype_v1.md`, `prototype/limit_order_book_prototype_v2.md`, `prototype/limit_order_book_prototype_v3.md`, `prototype/limit_order_book_prototype_v4.md`
+- Accepted prototypes: `prototype/limit_order_book_prototype_v1.md`, `prototype/limit_order_book_prototype_v2.md`, `prototype/limit_order_book_prototype_v3.md`, `prototype/limit_order_book_prototype_v4.md`, `prototype/limit_order_book_prototype_v5.md`
 
 ## Sub-Task Breakdown (Grouped Requirements)
 
@@ -104,3 +104,24 @@
 - **Linked Acceptance Criteria:** AC50, AC51, AC52, AC53, AC56
 - **Deliverable Summary:** After quantity `0`, a non-positive price, and a duplicate id, a time in force outside the four is `InvalidTimeInForce` and the id is not stored. A later valid add of that id is accepted. Running AC48 through AC54 twice produces the same events, sequences, queries, and book.
 - **Dependencies:** ST12, ST13
+
+### ST15 - Invariant check and accepted-order accounting
+- **Parent Story:** S5
+- **Grouped Requirements:** R29, R30, R31
+- **Linked Acceptance Criteria:** AC57, AC58, AC59, AC60, AC61, AC62
+- **Deliverable Summary:** `check_invariants()` returns `true` only when all five checks hold, and it changes neither the book nor the sequence. Accounting stays for every accepted id, including a filled or cancelled order. `find_order` still returns empty when the id is not resting. A reject leaves that accounting unchanged.
+- **Dependencies:** ST14
+
+### ST16 - The check after every command, and the same result twice
+- **Parent Story:** S5
+- **Grouped Requirements:** R32, R33
+- **Linked Acceptance Criteria:** AC63, AC64
+- **Deliverable Summary:** The existing story tests and the S5 coverage call `check_invariants()` after every command and assert `true`. The suite covers the cases named in R33. The same commands produce the same events and the same book.
+- **Dependencies:** ST15
+
+### ST17 - Debug build and the sanitizer build
+- **Parent Story:** S5
+- **Grouped Requirements:** R34, R35
+- **Linked Acceptance Criteria:** AC65, AC66
+- **Deliverable Summary:** The Debug build in `build/` compiles cleanly with the required warning flags and without sanitizers. `build-san/` compiles the same tests with AddressSanitizer and UndefinedBehaviorSanitizer together, and that run is clean. The invariant trace matches the Debug result.
+- **Dependencies:** ST16
