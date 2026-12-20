@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720">
+  <title>Epic 2 S1 architecture, v1</title>
+  <rect width="1100" height="720" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S1 architecture — PooledOrderBook and two internal slabs</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">One caller thread. OrderBook stays the oracle and is not changed. This version covers S1 only.</text>
+
+  <rect x="40" y="100" width="240" height="200" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="160" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Caller</text>
+  <text x="160" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">PooledOrderBook::create</text>
+  <text x="160" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">max resting, max accepted</text>
+  <text x="160" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">then add, cancel, modify</text>
+  <text x="160" y="252" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Does not see the pools.</text>
+
+  <rect x="340" y="100" width="400" height="200" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="540" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">PooledOrderBook</text>
+  <text x="540" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Owns both slabs.</text>
+  <text x="540" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Takes and returns slots by 32-bit index.</text>
+  <text x="540" y="212" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">After create, those steps do not allocate.</text>
+  <text x="540" y="244" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Price window and ladder kind are S3.</text>
+  <text x="540" y="266" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">FIFO links and the id table are S2 and S4.</text>
+
+  <rect x="800" y="100" width="260" height="200" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="930" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">OrderBook oracle</text>
+  <text x="930" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Unchanged.</text>
+  <text x="930" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Still uses STL containers.</text>
+  <text x="930" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">S1 does not compare</text>
+  <text x="930" y="240" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">results yet. That is S5.</text>
+
+  <rect x="40" y="340" width="500" height="160" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="60" y="372" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Resting-order slab</text>
+  <text x="60" y="402" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">Sized to max resting orders at create.</text>
+  <text x="60" y="426" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">A slot is returned when the order stops resting.</text>
+  <text x="60" y="450" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">A returned index may be used again.</text>
+
+  <rect x="560" y="340" width="500" height="160" rx="10" fill="#dcfce7" stroke="#166534"/>
+  <text x="580" y="372" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#14532d">Accepted-id slab</text>
+  <text x="580" y="402" font-family="Segoe UI, sans-serif" font-size="13" fill="#14532d">Sized to max accepted ids at create.</text>
+  <text x="580" y="426" font-family="Segoe UI, sans-serif" font-size="13" fill="#14532d">A record stays after fill or cancel.</text>
+  <text x="580" y="450" font-family="Segoe UI, sans-serif" font-size="13" fill="#14532d">That index is not returned for reuse.</text>
+
+  <rect x="40" y="530" width="1020" height="150" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="562" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Out of this version</text>
+  <text x="60" y="592" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">S2 intrusive FIFO, S3 ladder and bitset, S4 open-addressing table, S5 allocation checks and oracle comparison.</text>
+  <text x="60" y="618" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">No second thread, no network, no latency target. The pools are not a public type.</text>
+  <text x="60" y="644" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Epic 1 diagrams v1 through v5 are unchanged.</text>
+</svg>
