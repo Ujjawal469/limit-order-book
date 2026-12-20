@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720">
+  <title>Epic 2 S2 link states, v2</title>
+  <rect width="1100" height="720" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S2 states — a resting slot is free or linked into one level</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">A linked slot names its neighbours by 32-bit index. The empty link is 4294967295.</text>
+
+  <rect x="60" y="120" width="280" height="140" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="200" y="160" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Free slot</text>
+  <text x="200" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Not in any price level.</text>
+  <text x="200" y="216" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">prev and next are unused.</text>
+
+  <rect x="420" y="120" width="280" height="140" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="560" y="160" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Linked slot</text>
+  <text x="560" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Belongs to one price level.</text>
+  <text x="560" y="216" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">prev and next are set.</text>
+
+  <rect x="780" y="120" width="260" height="140" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="910" y="160" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Free again</text>
+  <text x="910" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">After cancel or full fill.</text>
+  <text x="910" y="216" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The index may be reused.</text>
+
+  <text x="360" y="190" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">rest</text>
+  <text x="720" y="190" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">unlink</text>
+
+  <rect x="60" y="310" width="480" height="180" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="80" y="346" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Place kept</text>
+  <text x="80" y="378" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Same price, and the new quantity is smaller.</text>
+  <text x="80" y="402" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The slot stays linked.</text>
+  <text x="80" y="426" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">prev, next, head, and tail stay the same.</text>
+  <text x="80" y="458" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Same price and the same quantity also keeps place.</text>
+
+  <rect x="580" y="310" width="460" height="180" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="600" y="346" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Place lost</text>
+  <text x="600" y="378" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Larger quantity, or any price change.</text>
+  <text x="600" y="402" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Unlink, then append at the destination tail.</text>
+  <text x="600" y="426" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The slot stays occupied.</text>
+  <text x="600" y="458" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">A crossing modify may then match and free the slot.</text>
+
+  <rect x="60" y="520" width="980" height="150" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="80" y="556" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Level and accepted id</text>
+  <text x="80" y="588" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A level exists while its head is a slot index. An empty head removes the level.</text>
+  <text x="80" y="612" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The accepted-id record stays kept after the resting slot returns to free.</text>
+  <text x="80" y="644" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P3. A rejected command does not move a slot between these states.</text>
+</svg>
