@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="760" viewBox="0 0 1100 760">
+  <title>Epic 2 S2 architecture, v2</title>
+  <rect width="1100" height="760" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S2 architecture — intrusive FIFO inside PooledOrderBook</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">One caller thread. OrderBook stays the oracle. The price-level map stays. Only the level FIFO changes.</text>
+
+  <rect x="40" y="100" width="230" height="220" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="155" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Caller</text>
+  <text x="155" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">create, add, cancel, modify</text>
+  <text x="155" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">find_order</text>
+  <text x="155" y="212" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">total_resting_orders</text>
+  <text x="155" y="248" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Does not see links or slots.</text>
+  <text x="155" y="272" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Other queries are not in S2.</text>
+
+  <rect x="310" y="100" width="470" height="220" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="545" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">PooledOrderBook</text>
+  <text x="545" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Owns the resting slab and the accepted-id slab.</text>
+  <text x="545" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Owns the bid map and the ask map.</text>
+  <text x="545" y="212" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Each level stores head, tail, total, and count.</text>
+  <text x="545" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Each resting slot stores prev and next.</text>
+  <text x="545" y="272" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Links are 32-bit indices. Empty link is 4294967295.</text>
+  <text x="545" y="294" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Ladder and id table stay in S3 and S4.</text>
+
+  <rect x="820" y="100" width="240" height="220" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="940" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">OrderBook oracle</text>
+  <text x="940" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Unchanged.</text>
+  <text x="940" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Still uses std::list.</text>
+  <text x="940" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Same events and sequences</text>
+  <text x="940" y="242" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">for commands inside capacity.</text>
+
+  <rect x="40" y="360" width="1020" height="350" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="396" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">What S2 owns, and what it leaves alone</text>
+  <text x="60" y="432" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Price-level map: kept. A bid map and an ask map still find the level for a price.</text>
+  <text x="60" y="460" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Level FIFO: replaced. The level no longer stores std::list nodes.</text>
+  <text x="60" y="488" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Resting slot: gains prev and next. Those indices name other slots in the same slab.</text>
+  <text x="60" y="516" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Match: starts at the level head and follows next. The maker price is unchanged.</text>
+  <text x="60" y="544" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Cancel and fill: unlink by prev and next, then free the resting slot.</text>
+  <text x="60" y="572" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Accepted-id slab: unchanged from S1. A filled or cancelled id stays accepted.</text>
+  <text x="60" y="612" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">S3 replaces the price-level map with the flat ladder. S4 replaces id lookup. This diagram does not add those structures.</text>
+  <text x="60" y="640" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">No second thread. No public pool type. OrderBook memory is unchanged.</text>
+  <text x="60" y="676" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P1, P5, P7.</text>
+</svg>
