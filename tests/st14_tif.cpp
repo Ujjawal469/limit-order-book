@@ -210,9 +210,13 @@ void ExpectSameLevel(const lob::OrderBook::LevelView& left, const lob::OrderBook
 ChainRecord RunAc48ThroughAc54(lob::OrderBook& book) {
   ChainRecord record;
   record.commands.push_back(book.add(1, lob::Side::Buy, 100, 50, lob::TimeInForce::Gtc));
+  EXPECT_TRUE(book.check_invariants());
   record.commands.push_back(book.add(2, lob::Side::Buy, 100, 30, lob::TimeInForce::Gtc));
+  EXPECT_TRUE(book.check_invariants());
   record.commands.push_back(book.add(3, lob::Side::Buy, 102, 20, lob::TimeInForce::Gtc));
+  EXPECT_TRUE(book.check_invariants());
   record.commands.push_back(book.add(4, lob::Side::Sell, 105, 40, lob::TimeInForce::Gtc));
+  EXPECT_TRUE(book.check_invariants());
 
   record.best_bid_after_adds = book.best_bid();
   record.best_ask_after_adds = book.best_ask();
@@ -226,32 +230,40 @@ ChainRecord RunAc48ThroughAc54(lob::OrderBook& book) {
   record.depth_five_asks_after_adds = book.depth(lob::Side::Sell, 5);
 
   record.commands.push_back(book.modify(1, 100, 40));
+  EXPECT_TRUE(book.check_invariants());
   record.find_one_after_modify = book.find_order(1);
   record.best_bid_after_modify = book.best_bid();
   record.depth_two_bids_after_modify = book.depth(lob::Side::Buy, 2);
 
   record.commands.push_back(book.add(5, lob::Side::Buy, 100, 0, kInvalidTif));
+  EXPECT_TRUE(book.check_invariants());
   record.find_five_after_qty = book.find_order(5);
   record.best_bid_after_qty = book.best_bid();
 
   record.commands.push_back(book.add(5, lob::Side::Buy, 0, 10, kInvalidTif));
+  EXPECT_TRUE(book.check_invariants());
   record.find_five_after_price = book.find_order(5);
 
   record.commands.push_back(book.add(1, lob::Side::Buy, 100, 10, kInvalidTif));
+  EXPECT_TRUE(book.check_invariants());
   record.find_one_after_duplicate = book.find_order(1);
 
   record.commands.push_back(book.add(8, lob::Side::Buy, 100, 10, kInvalidTif));
+  EXPECT_TRUE(book.check_invariants());
   record.find_eight_after_bad_tif = book.find_order(8);
   record.best_bid_after_bad_tif = book.best_bid();
 
   record.commands.push_back(book.add(8, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc));
+  EXPECT_TRUE(book.check_invariants());
   record.bid_100_after_eight = book.level_at(lob::Side::Buy, 100);
 
   record.commands.push_back(book.cancel(2));
+  EXPECT_TRUE(book.check_invariants());
   record.find_two_after_cancel = book.find_order(2);
   record.bid_100_after_cancel = book.level_at(lob::Side::Buy, 100);
 
   record.commands.push_back(book.add(2, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc));
+  EXPECT_TRUE(book.check_invariants());
   record.find_two_after_readd = book.find_order(2);
   record.resting_at_end = book.total_resting_orders();
   record.bid_levels_at_end = book.bid_level_count();
@@ -392,6 +404,7 @@ TEST(St14Tif, Ac48ThroughAc54) {
 
   ExpectOnlyAccepted(book.add(5, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc), 13, 5, lob::Side::Buy, 100,
                      10);
+  EXPECT_TRUE(book.check_invariants());
 }
 
 TEST(St14Tif, Ac56RepeatsAc48ThroughAc54) {
@@ -408,8 +421,10 @@ TEST(St14Tif, InvalidTimeInForcePrecedesFokAndPostOnly) {
   lob::OrderBook book;
   ExpectOnlyAccepted(book.add(1, lob::Side::Sell, 100, 10, lob::TimeInForce::Gtc), 1, 1, lob::Side::Sell, 100,
                      10);
+  EXPECT_TRUE(book.check_invariants());
 
   const lob::CommandResult rejected = book.add(2, lob::Side::Buy, 100, 10, kInvalidTif);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyRejected(rejected, 2, 2, lob::RejectReason::InvalidTimeInForce);
   EXPECT_NE(std::get<lob::Rejected>(rejected.events.front()).reason, lob::RejectReason::PostOnlyWouldCross);
   EXPECT_NE(std::get<lob::Rejected>(rejected.events.front()).reason,
@@ -418,6 +433,7 @@ TEST(St14Tif, InvalidTimeInForcePrecedesFokAndPostOnly) {
   EXPECT_FALSE(book.find_order(2).has_value());
 
   const lob::CommandResult filled = book.add(2, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_EQ(filled.sequence, 3u);
   ASSERT_EQ(filled.events.size(), 2u);
   const auto* accepted = std::get_if<lob::Accepted>(&filled.events[0]);

@@ -3,20 +3,19 @@
 ## Status
 APPROVED
 
-The user approved this specification, including S4. R1–R21 and AC1–AC45 were already approved and are unchanged.
+The user approved this specification, including S5. R1–R28 and AC1–AC56 were already approved and are unchanged.
 
 ## Intent
-Provide a deterministic way to add one order to a single-instrument book. A `GTC` rests when it does not cross, and otherwise matches by price-time priority at the maker's price. An `IOC` matches the same way and cancels any remainder. A `FOK` fills completely or does not change the book. A `PostOnly` rests only when it would not trade. `Cancel` removes a resting order. `Modify` changes its price or its remaining quantity, and matches under the same price-time rules when the new price crosses. A caller can read the best prices, the spread, the depth, one resting order, and the counts without changing the book or the sequence. An add whose time in force is not one of the four is rejected after the three existing checks, and that id is not stored.
+Provide a deterministic way to add one order to a single-instrument book. A `GTC` rests when it does not cross, and otherwise matches by price-time priority at the maker's price. An `IOC` matches the same way and cancels any remainder. A `FOK` fills completely or does not change the book. A `PostOnly` rests only when it would not trade. `Cancel` removes a resting order. `Modify` changes its price or its remaining quantity, and matches under the same price-time rules when the new price crosses. A caller can read the best prices, the spread, the depth, one resting order, and the counts without changing the book or the sequence. An add whose time in force is not one of the four is rejected after the three existing checks, and that id is not stored. Tests can ask whether the five book invariants hold, and the same tests run clean under AddressSanitizer and UndefinedBehaviorSanitizer.
 
-Accepted designs: `prototype/limit_order_book_prototype_v1.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/1, `prototype/limit_order_book_prototype_v2.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/3, `prototype/limit_order_book_prototype_v3.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/5, and `prototype/limit_order_book_prototype_v4.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/6.
+Accepted designs: `prototype/limit_order_book_prototype_v1.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/1, `prototype/limit_order_book_prototype_v2.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/3, `prototype/limit_order_book_prototype_v3.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/5, `prototype/limit_order_book_prototype_v4.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/6, and `prototype/limit_order_book_prototype_v5.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/7.
 
 ## Story Coverage
 - **S1 (GTC price-time matching):** R1, R2, R3, R4, R5, R6, R7, R8, R9
 - **S2 (IOC, FOK, and PostOnly):** R10, R11, R12, R13, R14
 - **S3 (Cancel and Modify):** R15, R16, R17, R18, R19, R20, R21
 - **S4 (Queries, events, and rejections):** R22, R23, R24, R25, R26, R27, R28
-
-S5 has no accepted prototype, so it has no requirement ids in this draft.
+- **S5 (Build and sanitizer tests):** R29, R30, R31, R32, R33, R34, R35
 
 ## Requirements
 
@@ -103,6 +102,27 @@ When both sides have at least one resting order, `spread` returns the best ask p
 
 ### R28 - Reject an invalid time in force
 If an add passes R2, R3, and R4, and its time in force is not `GTC`, `IOC`, `FOK`, or `PostOnly`, the result is exactly one `Rejected` event with reason `InvalidTimeInForce`. There is no `Accepted` event and no `Trade`. The book is unchanged. The id is not accepted, so a later valid add may use it. This check runs before the FOK size check and before the PostOnly cross check. `cancel` and `modify` do not return `InvalidTimeInForce`.
+
+### R29 - Invariant check result
+`check_invariants()` is a public const method on the book. It returns `true` when all five checks in R30 hold, and `false` when any one of them fails. The call takes no sequence, emits no event, and does not change the book, the accepted-order accounting, or the next sequence. A `false` result does not repair the book. Tests assert `true` after each command.
+
+### R30 - The five invariant checks
+`check_invariants()` verifies all of the following. The book is uncrossed: if both sides have orders, the best bid price is strictly below the best ask price. Every resting order has remaining quantity greater than `0`, and every level has an order count greater than `0` and a total quantity greater than `0`. For every level, the total quantity equals the sum of the remaining quantities of its orders, and the order count equals the number of orders in that level. For every accepted order, filled quantity plus remaining quantity plus cancelled quantity equals initial quantity. Every resting order is findable by its id, and the resting lookup holds no entry for an id that is not resting.
+
+### R31 - Accounting for every accepted id
+Quantity accounting is kept for every accepted id, including an order that has filled or been cancelled. The kept quantities are initial, remaining, filled, and cancelled. A rejected id is not given that accounting. After a fill or a cancel, remaining quantity is `0` and the id is no longer resting. `find_order` still returns empty when the id is not resting, and a resting lookup still omits cancelled quantity.
+
+### R32 - The check runs after every command
+The existing story tests and the S5 coverage call `check_invariants()` after every command and assert that the result is `true`. A rejected command still leaves the book able to pass that check. A failed check fails the test. The check is not weakened to obtain a pass.
+
+### R33 - Required cases and the same result twice
+The GoogleTest suite covers an empty book, a no-cross rest, an exact fill, a partial fill, a multi-level sweep, FIFO within a level, the maker-price rule, each order type including a failed `FOK` that does not touch the book and a `PostOnly` that rejects when it would cross, cancel of the head, middle, and tail of a level, modify with priority kept, modify with priority lost, a modify that crosses, and every rejection path. The same command sequence produces the same events and the same final book. Matching uses no clock and no randomness.
+
+### R34 - Debug build
+The project is ISO C++20 with CMake and the directories `include/`, `src/`, and `tests/`. The Debug build compiles cleanly with `-Wall -Wextra -Wpedantic -Wshadow -Werror`. That Debug build stays in `build/` in the open project folder and does not enable sanitizers.
+
+### R35 - Sanitizer build
+A separate build in `build-san/`, beside `build/`, compiles the same library and the same tests with AddressSanitizer and UndefinedBehaviorSanitizer together. That build uses the same warning flags. The sanitizer run is clean. The same commands produce the same events, the same accepted-order accounting, and the same `check_invariants()` results as the Debug build.
 
 ## Acceptance Criteria
 
@@ -350,20 +370,60 @@ Start from an empty book. Add buy `#1` at `100` for `10` as `GTC`, then sell `#2
 Requirements: R22, R28
 Running the commands and queries of AC48 through AC54 twice, each time from an empty book, produces the same events, the same sequences, the same query results, and the same resting book both times.
 
+### AC57 - An empty book passes the invariant check
+Requirements: R29, R30
+Start from an empty book. `check_invariants()` returns `true`. Calling it again still returns `true`. The next add is still sequence `1`.
+
+### AC58 - A resting order keeps its accounting and passes the check
+Requirements: R29, R30, R31, R32
+After AC57, add buy `#1` at `100` for `50` as `GTC`. The sequence is `1`. The only event is `Accepted`. `#1` rests with initial `50`, remaining `50`, filled `0`, and cancelled `0`. `find_order` of `#1` is Buy, price `100`, initial `50`, remaining `50`, and filled `0`. `check_invariants()` returns `true`. Add buy `#2` at `100` for `30` as `GTC`. The sequence is `2`. The only event is `Accepted`. Level `100` is `#1` then `#2`. `#2` has initial `30`, remaining `30`, filled `0`, and cancelled `0`. `check_invariants()` returns `true`. The next command is sequence `3`.
+
+### AC59 - A cancelled order keeps its accounting and is not found
+Requirements: R29, R30, R31, R32
+After AC58, cancel `#1`. The sequence is `3`. The only event is `Cancelled(#1, 50)`. `find_order` of `#1` is empty. `#1` keeps initial `50`, remaining `0`, filled `0`, and cancelled `50`. `#2` still rests. `check_invariants()` returns `true`.
+
+### AC60 - A filled order keeps its accounting and the empty book passes the check
+Requirements: R29, R30, R31, R32
+After AC59, sell `#3` at `100` for `30` as `GTC`. The sequence is `4`. The events are `Accepted` for `#3`, then one `Trade` of `30` at `100` against `#2`. The book is empty. `#2` keeps initial `30`, remaining `0`, filled `30`, and cancelled `0`. `#3` keeps initial `30`, remaining `0`, filled `30`, and cancelled `0`. `find_order` of `#2` is empty. `find_order` of `#3` is empty. `check_invariants()` returns `true`.
+
+### AC61 - A duplicate reject leaves the accounting unchanged
+Requirements: R29, R31, R32
+After AC60, add buy `#1` at `100` for `10` as `GTC`. The sequence is `5`. The only event is `Rejected` with `DuplicateOrderId`. The accounting of `#1`, `#2`, and `#3` is unchanged. `find_order` of `#1` stays empty. `check_invariants()` returns `true`.
+
+### AC62 - A zero-quantity reject does not start accounting
+Requirements: R29, R31, R32
+After AC61, add buy `#4` at `100` for `0` as `GTC`. The sequence is `6`. The only event is `Rejected` with `InvalidQuantity`. `#4` has no accepted-order accounting. `find_order` of `#4` is empty. `check_invariants()` returns `true`. The next command is sequence `7`.
+
+### AC63 - The same invariant trace produces the same result
+Requirements: R29, R32, R33
+Running the commands of AC57 through AC62 twice, each time from an empty book, produces the same events, the same sequences, the same `find_order` results, and the same `check_invariants()` results both times.
+
+### AC64 - The required cases call the check after every command
+Requirements: R32, R33
+The GoogleTest suite covers each case named in R33. After every command in those cases, and after every command in the existing story tests, the test calls `check_invariants()` and asserts `true`.
+
+### AC65 - The Debug build is clean and has no sanitizers
+Requirements: R34
+The Debug build in `build/` compiles the library and the tests as C++20 with `-Wall -Wextra -Wpedantic -Wshadow -Werror`. That build does not enable AddressSanitizer or UndefinedBehaviorSanitizer. The tests in that build pass.
+
+### AC66 - The sanitizer build is clean and matches the Debug result
+Requirements: R33, R35
+The build in `build-san/` compiles the same tests with AddressSanitizer and UndefinedBehaviorSanitizer together, and with the same warning flags. That run is clean. The commands of AC57 through AC62 produce the same events, the same sequences, the same accounting, and the same `check_invariants()` results as the Debug build.
+
 ## Constraints
-- One instrument. One caller thread. The caller waits until `add`, `cancel`, `modify`, or a query returns. No network, lock, queue, or second thread. A query returns a copy and does not hand back a view into the book.
+- One instrument. One caller thread. The caller waits until `add`, `cancel`, `modify`, a query, or `check_invariants()` returns. No network, lock, queue, or second thread. A query returns a copy and does not hand back a view into the book.
 - `Price` is an `int64_t` tick and must be greater than `0` to rest or match. `Quantity` is a `uint64_t` and must be greater than `0` to rest or match. No `float` or `double` is used for either.
 - `OrderId` is a caller-supplied `uint64_t`. `Side` is `Buy` or `Sell`. This specification uses time in force `GTC`, `IOC`, `FOK`, and `PostOnly`.
-- The accepted prototype places bids in a price map ordered highest first, asks in a price map ordered lowest first, and orders at one price in a FIFO list, with a resting lookup and a set of accepted ids. Those structures are the reference layout. A test judges the observable book and the events, not the container type names.
+- The accepted prototype places bids in a price map ordered highest first, asks in a price map ordered lowest first, and orders at one price in a FIFO list, with a resting lookup and an accepted-order ledger of initial, remaining, filled, and cancelled. Those structures are the reference layout. A test judges the observable book, the events, and the invariant result, not the container type names.
 - Matching uses no clock and no random source.
-- The first command on a new book has sequence `1`, as R1 and R20 state. The user approved that starting value for adds. S3 and S4 use the same counter. A query does not use it.
+- The first command on a new book has sequence `1`, as R1 and R20 state. The user approved that starting value for adds. S3 and S4 use the same counter. A query does not use it. `check_invariants()` does not use it.
+- The Debug build stays in `build/`. The sanitizer build is `build-san/` beside it.
 
 ## Out of Scope
 - `Market` orders.
 - An `IOC` remainder uses the `Cancelled` event. That remainder is not the `Cancel` command.
-- `check_invariants()` and the sanitizer build. Those belong to S5.
+- A public query that returns cancelled quantity, or that returns a filled or cancelled order.
 - Custom allocators, protocol parsers, networking, threads, iceberg and stop orders, self-trade prevention, auctions, multiple instruments, and benchmarks.
-- S5. It needs its own accepted prototype before it is specified.
 
 ## Unresolved Ambiguities (if any)
-- None. The user approved S4 with this text.
+- None. The user approved S5 with this text.

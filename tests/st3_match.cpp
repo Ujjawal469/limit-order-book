@@ -74,9 +74,13 @@ bool Contains(const lob::OrderBook& book, lob::Side side, lob::Price price, lob:
 
 void AddThroughAc4(lob::OrderBook& book) {
   book.add(1, lob::Side::Buy, 100, 50, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   book.add(2, lob::Side::Buy, 100, 30, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   book.add(3, lob::Side::Buy, 102, 20, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   book.add(4, lob::Side::Sell, 105, 40, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
 }
 
 std::string RunTrace(const std::vector<lob::CommandResult>& results, const lob::OrderBook& book) {
@@ -113,13 +117,18 @@ std::string RunTrace(const std::vector<lob::CommandResult>& results, const lob::
 }
 
 std::vector<lob::CommandResult> RunAc1ThroughAc5(lob::OrderBook& book) {
-  return {
-      book.add(1, lob::Side::Buy, 100, 50, lob::TimeInForce::Gtc),
-      book.add(2, lob::Side::Buy, 100, 30, lob::TimeInForce::Gtc),
-      book.add(3, lob::Side::Buy, 102, 20, lob::TimeInForce::Gtc),
-      book.add(4, lob::Side::Sell, 105, 40, lob::TimeInForce::Gtc),
-      book.add(5, lob::Side::Sell, 99, 60, lob::TimeInForce::Gtc),
-  };
+  std::vector<lob::CommandResult> results;
+  results.push_back(book.add(1, lob::Side::Buy, 100, 50, lob::TimeInForce::Gtc));
+  EXPECT_TRUE(book.check_invariants());
+  results.push_back(book.add(2, lob::Side::Buy, 100, 30, lob::TimeInForce::Gtc));
+  EXPECT_TRUE(book.check_invariants());
+  results.push_back(book.add(3, lob::Side::Buy, 102, 20, lob::TimeInForce::Gtc));
+  EXPECT_TRUE(book.check_invariants());
+  results.push_back(book.add(4, lob::Side::Sell, 105, 40, lob::TimeInForce::Gtc));
+  EXPECT_TRUE(book.check_invariants());
+  results.push_back(book.add(5, lob::Side::Sell, 99, 60, lob::TimeInForce::Gtc));
+  EXPECT_TRUE(book.check_invariants());
+  return results;
 }
 
 }  // namespace
@@ -127,15 +136,20 @@ std::vector<lob::CommandResult> RunAc1ThroughAc5(lob::OrderBook& book) {
 TEST(St3Match, Ac5SweepAndAc11Accounting) {
   lob::OrderBook book;
   const lob::CommandResult first = book.add(1, lob::Side::Buy, 100, 50, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   const lob::CommandResult second = book.add(2, lob::Side::Buy, 100, 30, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   const lob::CommandResult third = book.add(3, lob::Side::Buy, 102, 20, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   const lob::CommandResult fourth = book.add(4, lob::Side::Sell, 105, 40, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_EQ(first.sequence, 1u);
   EXPECT_EQ(second.sequence, 2u);
   EXPECT_EQ(third.sequence, 3u);
   EXPECT_EQ(fourth.sequence, 4u);
 
   const lob::CommandResult sweep = book.add(5, lob::Side::Sell, 99, 60, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_EQ(sweep.sequence, 5u);
   ASSERT_EQ(sweep.events.size(), 3u);
   ExpectAccepted(sweep.events[0], 5, lob::Side::Sell, 99, 60);
@@ -174,10 +188,12 @@ TEST(St3Match, Ac6ZeroQuantityLeavesTheSweptBookUnchanged) {
   lob::OrderBook book;
   AddThroughAc4(book);
   book.add(5, lob::Side::Sell, 99, 60, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   const std::string before = RunTrace({}, book);
 
   ExpectOnlyRejected(book.add(8, lob::Side::Buy, 100, 0, lob::TimeInForce::Gtc), 6, 8,
                      lob::RejectReason::InvalidQuantity);
+  EXPECT_TRUE(book.check_invariants());
 
   EXPECT_EQ(RunTrace({}, book), before);
   ExpectAbsent(book, lob::Side::Buy, 102);
@@ -191,14 +207,17 @@ TEST(St3Match, Ac9FilledIdStaysDuplicate) {
   lob::OrderBook book;
   AddThroughAc4(book);
   book.add(5, lob::Side::Sell, 99, 60, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   const std::string before = RunTrace({}, book);
 
   ExpectOnlyRejected(book.add(1, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc), 6, 1,
                      lob::RejectReason::DuplicateOrderId);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_EQ(RunTrace({}, book), before);
 
   ExpectOnlyRejected(book.add(5, lob::Side::Sell, 110, 10, lob::TimeInForce::Gtc), 7, 5,
                      lob::RejectReason::DuplicateOrderId);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_EQ(RunTrace({}, book), before);
   ExpectAbsent(book, lob::Side::Sell, 99);
   ExpectAbsent(book, lob::Side::Sell, 110);
@@ -219,6 +238,7 @@ TEST(St3Match, Ac10AndAc12RepeatTheSameSweep) {
   RunAc1ThroughAc5(with_reject);
   const lob::CommandResult rejected =
       with_reject.add(8, lob::Side::Buy, 100, 0, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(with_reject.check_invariants());
   EXPECT_EQ(rejected.sequence, 6u);
   ExpectOnlyRejected(rejected, 6, 8, lob::RejectReason::InvalidQuantity);
 }
@@ -226,9 +246,12 @@ TEST(St3Match, Ac10AndAc12RepeatTheSameSweep) {
 TEST(St3Match, BuySweepsTwoAsksAtMakerPrices) {
   lob::OrderBook book;
   book.add(1, lob::Side::Sell, 100, 10, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   book.add(2, lob::Side::Sell, 101, 10, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
 
   const lob::CommandResult buy = book.add(3, lob::Side::Buy, 101, 20, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_EQ(buy.sequence, 3u);
   ASSERT_EQ(buy.events.size(), 3u);
   ExpectAccepted(buy.events[0], 3, lob::Side::Buy, 101, 20);
@@ -245,8 +268,10 @@ TEST(St3Match, BuySweepsTwoAsksAtMakerPrices) {
 TEST(St3Match, SellAtTheBestBidTradesAtThatPrice) {
   lob::OrderBook book;
   book.add(1, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
 
   const lob::CommandResult sell = book.add(2, lob::Side::Sell, 100, 4, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_EQ(sell.sequence, 2u);
   ASSERT_EQ(sell.events.size(), 2u);
   ExpectAccepted(sell.events[0], 2, lob::Side::Sell, 100, 4);
@@ -265,14 +290,17 @@ TEST(St3Match, SellAtTheBestBidTradesAtThatPrice) {
   const std::string before = RunTrace({}, book);
   ExpectOnlyRejected(book.add(2, lob::Side::Sell, 110, 4, lob::TimeInForce::Gtc), 3, 2,
                      lob::RejectReason::DuplicateOrderId);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_EQ(RunTrace({}, book), before);
 }
 
 TEST(St3Match, TakerRemainderRestsAtItsOwnPrice) {
   lob::OrderBook book;
   book.add(1, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
 
   const lob::CommandResult sell = book.add(2, lob::Side::Sell, 99, 25, lob::TimeInForce::Gtc);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_EQ(sell.sequence, 2u);
   ASSERT_EQ(sell.events.size(), 2u);
   ExpectAccepted(sell.events[0], 2, lob::Side::Sell, 99, 25);

@@ -154,30 +154,44 @@ std::string RunAc30ThroughAc42(lob::OrderBook& book) {
 
   ExpectOnlyAccepted(record(book.add(1, lob::Side::Buy, 100, 50, lob::TimeInForce::Gtc)), 1, 1,
                      lob::Side::Buy, 100, 50);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(record(book.add(2, lob::Side::Buy, 100, 30, lob::TimeInForce::Gtc)), 2, 2,
                      lob::Side::Buy, 100, 30);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(record(book.add(3, lob::Side::Buy, 100, 20, lob::TimeInForce::Gtc)), 3, 3,
                      lob::Side::Buy, 100, 20);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyCancelled(record(book.cancel(3)), 4, 3, 20);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(record(book.add(4, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc)), 5, 4,
                      lob::Side::Buy, 100, 10);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyCancelled(record(book.cancel(2)), 6, 2, 30);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyCancelled(record(book.cancel(1)), 7, 1, 50);
+  EXPECT_TRUE(book.check_invariants());
 
   ExpectOnlyModified(record(book.modify(4, 100, 10)), 8, 4, 100, 100, 10, 10, true);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyModified(record(book.modify(4, 100, 6)), 9, 4, 100, 100, 10, 6, true);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(record(book.add(5, lob::Side::Buy, 100, 15, lob::TimeInForce::Gtc)), 10, 5,
                      lob::Side::Buy, 100, 15);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyModified(record(book.modify(4, 100, 9)), 11, 4, 100, 100, 6, 9, false);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyModified(record(book.modify(5, 99, 15)), 12, 5, 100, 99, 15, 15, false);
+  EXPECT_TRUE(book.check_invariants());
 
   ExpectOnlyAccepted(record(book.add(6, lob::Side::Sell, 105, 40, lob::TimeInForce::Gtc)), 13, 6,
                      lob::Side::Sell, 105, 40);
+  EXPECT_TRUE(book.check_invariants());
   ExpectBestPrice(book.best_bid(), 100);
   ExpectBestPrice(book.best_ask(), 105);
 
   ExpectModifiedThenTrade(record(book.modify(5, 105, 15)), 14, 5, lob::Side::Buy, 99, 105, 15, 15, 6, 15,
                          25, 0);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_TRUE(book.level_at(lob::Side::Buy, 99).orders.empty());
   ExpectLevel(book.level_at(lob::Side::Buy, 100), {4}, 9);
   EXPECT_EQ(book.level_at(lob::Side::Buy, 100).orders.front().remaining, 9u);
@@ -187,33 +201,42 @@ std::string RunAc30ThroughAc42(lob::OrderBook& book) {
 
   ExpectModifiedThenTrade(record(book.modify(4, 105, 4)), 15, 4, lob::Side::Buy, 100, 105, 9, 4, 6, 4, 21,
                          0);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_FALSE(book.best_bid().has_value());
   EXPECT_TRUE(book.level_at(lob::Side::Buy, 100).orders.empty());
   ExpectAsk6(book, 21, 19);
 
   ExpectOnlyRejected(record(book.modify(4, 100, 0)), 16, 4, lob::RejectReason::InvalidQuantity);
+  EXPECT_TRUE(book.check_invariants());
   ExpectAsk6(book, 21, 19);
   ExpectOnlyRejected(record(book.modify(4, 0, 5)), 17, 4, lob::RejectReason::InvalidPrice);
+  EXPECT_TRUE(book.check_invariants());
   ExpectAsk6(book, 21, 19);
   ExpectOnlyRejected(record(book.modify(4, 100, 5)), 18, 4, lob::RejectReason::UnknownOrderId);
+  EXPECT_TRUE(book.check_invariants());
   ExpectAsk6(book, 21, 19);
   ExpectOnlyRejected(record(book.cancel(4)), 19, 4, lob::RejectReason::UnknownOrderId);
+  EXPECT_TRUE(book.check_invariants());
   ExpectAsk6(book, 21, 19);
   ExpectOnlyRejected(record(book.cancel(99)), 20, 99, lob::RejectReason::UnknownOrderId);
+  EXPECT_TRUE(book.check_invariants());
   ExpectAsk6(book, 21, 19);
 
   ExpectOnlyAccepted(record(book.add(10, lob::Side::Sell, 110, 10, lob::TimeInForce::PostOnly)), 21, 10,
                      lob::Side::Sell, 110, 10);
+  EXPECT_TRUE(book.check_invariants());
   ExpectAsk6(book, 21, 19);
   ExpectLevel(book.level_at(lob::Side::Sell, 110), {10}, 10);
 
   ExpectOnlyAccepted(record(book.add(11, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc)), 22, 11,
                      lob::Side::Buy, 100, 10);
+  EXPECT_TRUE(book.check_invariants());
   ExpectLevel(book.level_at(lob::Side::Buy, 100), {11}, 10);
   ExpectBestPrice(book.best_ask(), 105);
 
   ExpectModifiedThenTrade(record(book.modify(10, 100, 10)), 23, 10, lob::Side::Sell, 110, 100, 10, 10, 11,
                          10, 0, 0);
+  EXPECT_TRUE(book.check_invariants());
   EXPECT_FALSE(book.best_bid().has_value());
   EXPECT_TRUE(book.level_at(lob::Side::Buy, 100).orders.empty());
   EXPECT_TRUE(book.level_at(lob::Side::Sell, 110).orders.empty());
@@ -235,6 +258,7 @@ TEST(St10Cross, Ac44RepeatsTheChainAndFilledIdStaysDuplicate) {
 
   ExpectOnlyRejected(first.add(5, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc), 24, 5,
                      lob::RejectReason::DuplicateOrderId);
+  EXPECT_TRUE(first.check_invariants());
   ExpectAsk6(first, 21, 19);
   EXPECT_FALSE(first.best_bid().has_value());
 }
@@ -243,9 +267,12 @@ TEST(St10Cross, Ac43RemainderRestsAtTheNewPrice) {
   lob::OrderBook book;
   ExpectOnlyAccepted(book.add(1, lob::Side::Buy, 100, 10, lob::TimeInForce::Gtc), 1, 1, lob::Side::Buy,
                      100, 10);
+  EXPECT_TRUE(book.check_invariants());
   ExpectOnlyAccepted(book.add(2, lob::Side::Sell, 105, 10, lob::TimeInForce::Gtc), 2, 2, lob::Side::Sell,
                      105, 10);
+  EXPECT_TRUE(book.check_invariants());
   ExpectModifiedThenTrade(book.modify(1, 105, 25), 3, 1, lob::Side::Buy, 100, 105, 10, 25, 2, 10, 0, 15);
+  EXPECT_TRUE(book.check_invariants());
 
   EXPECT_TRUE(book.level_at(lob::Side::Buy, 100).orders.empty());
   EXPECT_TRUE(book.level_at(lob::Side::Sell, 105).orders.empty());
