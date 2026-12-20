@@ -1,7 +1,7 @@
 # Prototype v1: E2-S1 Pre-allocated Order Pools
 
 ## Status
-In review. This version covers **Epic 2 S1 only**. It does not replace Epic 1 prototype v1 through v5.
+In review. Pull request: https://github.com/Ujjawal469/limit-order-book/pull/10. This version covers **Epic 2 S1 only**. It does not replace Epic 1 prototype v1 through v5.
 
 ## Epic Reference
 `pre-prototype/limit_order_book_pools_epic.md`
