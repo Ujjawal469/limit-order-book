@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="900" viewBox="0 0 1100 900">
+  <title>Epic 2 S2 query flow, v3</title>
+  <rect width="1100" height="900" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S2 flow — a query reads copies and leaves the book unchanged</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Commands still follow the v2 FIFO path. A query runs after the book is already in that state.</text>
+
+  <rect x="40" y="96" width="1020" height="64" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="122" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">1. A command finishes</text>
+  <text x="60" y="146" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Add, cancel, or modify returns its events and its sequence. The FIFO is already updated, or left unchanged by a reject.</text>
+
+  <rect x="40" y="176" width="1020" height="64" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="202" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">2. Best prices and spread</text>
+  <text x="60" y="226" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">best_bid and best_ask return the best price, that level total, and that level count. spread is ask price minus bid price.</text>
+
+  <rect x="40" y="256" width="1020" height="64" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="282" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">3. Depth walks outward</text>
+  <text x="60" y="306" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">depth starts at the best price and returns up to max_levels quotes. Each quote is price, total, and count. Order ids are not included.</text>
+
+  <rect x="40" y="336" width="1020" height="64" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="362" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">4. level_at follows the FIFO</text>
+  <text x="60" y="386" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Start at the level head and follow next. Each order copy has id, original, remaining, filled, and cancelled.</text>
+
+  <rect x="40" y="416" width="1020" height="64" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="442" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">5. The next command keeps its sequence</text>
+  <text x="60" y="466" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The query returns a copy. Links, totals, counts, and the next sequence stay as they were before the query.</text>
+
+  <rect x="40" y="510" width="500" height="170" rx="8" fill="#e0f2fe" stroke="#075985"/>
+  <text x="60" y="542" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#075985">Empty reads</text>
+  <text x="60" y="570" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">An empty side: best_bid or best_ask is empty.</text>
+  <text x="60" y="594" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Either side empty: spread is empty.</text>
+  <text x="60" y="618" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">depth with max_levels 0 returns no levels.</text>
+  <text x="60" y="642" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A missing price: level_at returns an empty view.</text>
+
+  <rect x="560" y="510" width="500" height="170" rx="8" fill="#fee2e2" stroke="#991b1b"/>
+  <text x="580" y="542" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#991b1b">Reject still leaves queries unchanged</text>
+  <text x="580" y="570" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Existing rejects keep their own reasons.</text>
+  <text x="580" y="594" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A full slab still returns CapacityExhausted.</text>
+  <text x="580" y="618" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The rejected command changes no query result.</text>
+  <text x="580" y="642" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A later query still does not take a sequence.</text>
+
+  <rect x="40" y="710" width="1020" height="150" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="742" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">Same result as OrderBook</text>
+  <text x="60" y="770" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Inside capacity, commands return the same events and the same sequence as the oracle.</text>
+  <text x="60" y="794" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The seven queries return the same results as the oracle, including FIFO order from level_at.</text>
+  <text x="60" y="818" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P2, P6. Price window and ladder are S3. check_invariants is not added.</text>
+</svg>

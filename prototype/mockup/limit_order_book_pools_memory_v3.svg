@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="820" viewBox="0 0 1100 820">
+  <title>Epic 2 S2 query reads, v3</title>
+  <rect width="1100" height="820" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S2 memory — queries read head, next, total, and count</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Example after three buys rest at 100, in slots 0, 1, and 2. Empty link is 4294967295, written here as none.</text>
+
+  <rect x="40" y="100" width="1020" height="150" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="60" y="132" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Bid level at price 100</text>
+  <text x="60" y="164" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">head = 0</text>
+  <text x="200" y="164" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">tail = 2</text>
+  <text x="340" y="164" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">total = 30</text>
+  <text x="500" y="164" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">count = 3</text>
+  <text x="60" y="196" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">best_bid reads price 100, total 30, count 3. It does not walk the orders.</text>
+  <text x="60" y="224" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">level_at walks slot 0, then slot 1, then slot 2. The level does not store std::list nodes.</text>
+
+  <rect x="40" y="274" width="320" height="200" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="60" y="306" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Slot 0 — buy #1</text>
+  <text x="60" y="338" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">price 100, remaining 10</text>
+  <text x="60" y="362" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">prev = none</text>
+  <text x="60" y="386" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">next = 1</text>
+  <text x="60" y="422" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">First order in level_at.</text>
+
+  <rect x="390" y="274" width="320" height="200" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="410" y="306" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Slot 1 — buy #2</text>
+  <text x="410" y="338" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">price 100, remaining 10</text>
+  <text x="410" y="362" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">prev = 0</text>
+  <text x="410" y="386" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">next = 2</text>
+  <text x="410" y="422" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Second order in level_at.</text>
+
+  <rect x="740" y="274" width="320" height="200" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="760" y="306" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Slot 2 — buy #3</text>
+  <text x="760" y="338" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">price 100, remaining 10</text>
+  <text x="760" y="362" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">prev = 1</text>
+  <text x="760" y="386" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">next = none</text>
+  <text x="760" y="422" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Last order in level_at.</text>
+
+  <rect x="40" y="500" width="1020" height="280" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="536" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">What a query copies</text>
+  <text x="60" y="568" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Quote: price, total quantity, and order count. Used by best_bid, best_ask, and depth.</text>
+  <text x="60" y="596" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">OrderView: id, original, remaining, filled, and cancelled. Used by level_at.</text>
+  <text x="60" y="624" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">LevelView: the order copies, the total, and the count.</text>
+  <text x="60" y="652" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">depth and level_at may allocate for those copies. The resting slab length does not change.</text>
+  <text x="60" y="680" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">A query does not rewrite prev, next, head, or tail.</text>
+  <text x="60" y="708" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The price-level map still finds the level. The flat ladder is S3.</text>
+  <text x="60" y="744" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P4. Accepted-id records stay as in S1. The caller does not receive a pointer into a slot.</text>
+</svg>

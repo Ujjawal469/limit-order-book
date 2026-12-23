@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="780" viewBox="0 0 1100 780">
+  <title>Epic 2 S2 query architecture, v3</title>
+  <rect width="1100" height="780" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S2 architecture — queries read the intrusive FIFO</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">One caller thread. OrderBook stays the oracle. The price-level map and the 32-bit links stay.</text>
+
+  <rect x="40" y="100" width="250" height="280" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="165" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Caller</text>
+  <text x="165" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">create, add, cancel, modify</text>
+  <text x="165" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">find_order, total_resting_orders</text>
+  <text x="165" y="212" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">best_bid, best_ask, spread</text>
+  <text x="165" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">bid_level_count, ask_level_count</text>
+  <text x="165" y="260" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">depth, level_at</text>
+  <text x="165" y="300" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Receives copies.</text>
+  <text x="165" y="322" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Does not see links or slots.</text>
+  <text x="165" y="344" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">check_invariants is not added.</text>
+
+  <rect x="320" y="100" width="460" height="280" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="550" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">PooledOrderBook</text>
+  <text x="550" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Owns the resting slab and the accepted-id slab.</text>
+  <text x="550" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Owns the bid map and the ask map.</text>
+  <text x="550" y="212" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Each level stores head, tail, total, and count.</text>
+  <text x="550" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">level_at walks head, then next.</text>
+  <text x="550" y="260" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">depth walks prices from the best price.</text>
+  <text x="550" y="300" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">A query does not change a link.</text>
+  <text x="550" y="322" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">A query does not take a sequence.</text>
+  <text x="550" y="344" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Ladder and id table stay in S3 and S4.</text>
+
+  <rect x="810" y="100" width="250" height="280" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="935" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">OrderBook oracle</text>
+  <text x="935" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Unchanged.</text>
+  <text x="935" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Same query shapes.</text>
+  <text x="935" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Same events, sequences,</text>
+  <text x="935" y="242" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">and query results</text>
+  <text x="935" y="264" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">for commands inside capacity.</text>
+
+  <rect x="40" y="410" width="1020" height="320" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="446" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">What this version adds, and what it leaves alone</text>
+  <text x="60" y="482" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Public reads: best_bid, best_ask, spread, both level counts, depth, and level_at.</text>
+  <text x="60" y="510" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Return types: Quote, OrderView, and LevelView, declared on PooledOrderBook, same fields as OrderBook.</text>
+  <text x="60" y="538" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">FIFO, slots, and the price-level map: unchanged from prototype v2.</text>
+  <text x="60" y="566" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">depth and level_at may allocate for the returned copy. Commands still do not allocate after create.</text>
+  <text x="60" y="594" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Accepted-id slab: unchanged. A filled or cancelled id stays accepted.</text>
+  <text x="60" y="634" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">S3 replaces the price-level map with the flat ladder. S4 replaces id lookup. This diagram does not add those structures.</text>
+  <text x="60" y="662" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">No second thread. No public pool type. OrderBook memory is unchanged.</text>
+  <text x="60" y="690" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P1, P5, P7.</text>
+</svg>
