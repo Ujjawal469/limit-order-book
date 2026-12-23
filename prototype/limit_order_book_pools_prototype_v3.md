@@ -1,7 +1,7 @@
 # Prototype v3: E2-S2 Query Methods on the Intrusive FIFO
 
 ## Status
-In review. This version covers the **E2-S2 public queries** that prototype v2 left out. It does not replace Epic 2 prototype v1 or v2, and it does not replace Epic 1 prototype v1 through v5.
+In review. Pull request: https://github.com/Ujjawal469/limit-order-book/pull/12. This version covers the **E2-S2 public queries** that prototype v2 left out. It does not replace Epic 2 prototype v1 or v2, and it does not replace Epic 1 prototype v1 through v5.
 
 ## Epic Reference
 `pre-prototype/limit_order_book_pools_epic.md`
