@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="820" viewBox="0 0 1100 820">
+  <title>Epic 2 S3 ladder architecture, v4</title>
+  <rect width="1100" height="820" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S3 architecture — ladders replace the price-level map</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">One caller thread. OrderBook stays the oracle. The intrusive FIFO and the seven queries stay.</text>
+
+  <rect x="40" y="100" width="250" height="300" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="165" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Caller</text>
+  <text x="165" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">create with window and kind</text>
+  <text x="165" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">add, cancel, modify</text>
+  <text x="165" y="212" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">best_bid, best_ask, spread</text>
+  <text x="165" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">depth, level_at, find_order</text>
+  <text x="165" y="276" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Chooses Direct or Ring.</text>
+  <text x="165" y="298" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Names min price and max price.</text>
+  <text x="165" y="320" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Does not see slots or bits.</text>
+  <text x="165" y="342" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">check_invariants is not added.</text>
+
+  <rect x="320" y="100" width="460" height="300" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="550" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">PooledOrderBook</text>
+  <text x="550" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Owns the resting slab and the accepted-id slab.</text>
+  <text x="550" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Owns a bid ladder and an ask ladder.</text>
+  <text x="550" y="212" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Each side has a two-level occupancy bitset.</text>
+  <text x="550" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Each occupied slot keeps the S2 FIFO level.</text>
+  <text x="550" y="260" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Best prices come from the bitset scan.</text>
+  <text x="550" y="300" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">The window and the ladder kind stay fixed.</text>
+  <text x="550" y="322" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">The ladder does not recenter and does not grow.</text>
+  <text x="550" y="344" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">The id table stays in S4.</text>
+
+  <rect x="810" y="100" width="250" height="300" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="935" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">OrderBook oracle</text>
+  <text x="935" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Unchanged.</text>
+  <text x="935" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Same query shapes.</text>
+  <text x="935" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Same events, sequences,</text>
+  <text x="935" y="242" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">and query results</text>
+  <text x="935" y="264" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">for commands inside capacity</text>
+  <text x="935" y="286" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">and inside the price window.</text>
+
+  <rect x="40" y="430" width="1020" height="340" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="466" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">What this version adds, and what it leaves alone</text>
+  <text x="60" y="502" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">create takes max resting, max accepted, min price, max price, and Direct or Ring.</text>
+  <text x="60" y="530" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The two-argument create is not kept. The window is inclusive on both ends.</text>
+  <text x="60" y="558" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Both ladder kinds use the same window. A price outside that window is rejected.</text>
+  <text x="60" y="586" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Queries keep the prototype v3 shapes. A query does not take a sequence.</text>
+  <text x="60" y="614" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The price-level map is replaced. The intrusive FIFO stays.</text>
+  <text x="60" y="642" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">OrderBook is not modified. The open-addressing id table is S4.</text>
+  <text x="60" y="686" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P1, P5, and P7. One thread. No lock and no second writer.</text>
+  <text x="60" y="714" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">S1 slabs, S2 links, and the v3 queries remain the accepted earlier designs.</text>
+</svg>

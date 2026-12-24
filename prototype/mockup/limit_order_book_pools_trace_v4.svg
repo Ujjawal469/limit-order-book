@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="980" viewBox="0 0 1100 980">
+  <title>Epic 2 S3 ladder trace, v4</title>
+  <rect width="1100" height="980" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S3 trace — create(4, 5, 90, 110, Direct)</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Window 90 through 110. Slot index is price minus 90. A command uses the next sequence. A query does not.</text>
+
+  <rect x="40" y="96" width="1020" height="840" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="128" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">1. create(4, 5, 0, 110, Direct) returns no book. create(4, 5, 110, 90, Direct) returns no book.</text>
+  <text x="60" y="156" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">   create(0, 5, 90, 110, Direct) returns no book.</text>
+  <text x="60" y="188" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">2. create(4, 5, 90, 110, Direct) returns a book. Best bid, best ask, and spread are empty. Next sequence stays 1.</text>
+  <text x="60" y="220" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">3. Buy #1 at 100 for 10. Sequence 1. Slot 10. Bid bit set. Best bid is price 100, total 10, count 1.</text>
+  <text x="60" y="252" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">4. Buy #2 at 99 for 10. Sequence 2. Best bid stays price 100. Bid level count is 2.</text>
+  <text x="60" y="284" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">5. Buy #3 at 89 for 10. Sequence 3. Outside the window. Default reason PriceOutsideWindow. Book unchanged.</text>
+  <text x="60" y="316" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">6. Sell #4 at 101 for 5 rests. Sequence 4. Best ask is price 101, total 5, count 1. Spread is 1.</text>
+  <text x="60" y="348" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">7. Cancel #1. Sequence 5. Price 100 is empty and its bid bit is cleared. Best bid becomes price 99.</text>
+  <text x="60" y="380" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">8. level_at(Buy, 100) and level_at(Buy, 89) are empty views. Next command stays sequence 6.</text>
+  <text x="60" y="412" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">9. The same commands on create(4, 5, 90, 110, Ring) use the same window. Price 100 is still slot 10.</text>
+
+  <text x="60" y="460" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">After step 4</text>
+  <text x="60" y="488" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Bid slot 10 holds #1 at price 100. Bid slot 9 holds #2 at price 99. Best bid scan finds slot 10.</text>
+  <text x="60" y="512" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Ask side is empty. Spread is empty.</text>
+
+  <text x="60" y="556" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">After step 7</text>
+  <text x="60" y="584" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Slot 10 is empty and its bit is clear. Best bid is price 99, total 10, count 1. Ask remains price 101.</text>
+  <text x="60" y="608" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The window is still 90 through 110. The ladder did not recenter.</text>
+
+  <text x="60" y="652" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">Unchanged by this version</text>
+  <text x="60" y="680" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Intrusive links, CapacityExhausted, and the seven queries stay as in prototype v3.</text>
+  <text x="60" y="704" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">OrderBook is not modified. check_invariants is not added.</text>
+  <text x="60" y="728" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A rejected command leaves every bit, level, and link as it was.</text>
+  <text x="60" y="768" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P2. The numbered steps are also in the v4 walkthrough.</text>
+  <text x="60" y="796" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">S4 and S5 are not in this trace. /specify confirms PriceOutsideWindow and the reject order.</text>
+  <text x="60" y="824" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Successful commands inside the window match OrderBook events, sequences, and query results.</text>
+</svg>

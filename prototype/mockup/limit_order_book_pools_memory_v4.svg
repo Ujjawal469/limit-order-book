@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="900" viewBox="0 0 1100 900">
+  <title>Epic 2 S3 ladder layout, v4</title>
+  <rect width="1100" height="900" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S3 memory — window 90 to 110, slot index = price minus 90</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Width is 21. Direct is a flat array. Ring is a circular array of the same 21 slots.</text>
+
+  <rect x="40" y="96" width="1020" height="150" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="60" y="128" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Bid ladder after buys at 100 and 99</text>
+  <text x="60" y="160" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Slot 0 is price 90. Slot 9 is price 99. Slot 10 is price 100. Slot 20 is price 110.</text>
+  <text x="60" y="188" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Occupied slots keep head, tail, total, and count. Empty slots have no FIFO.</text>
+  <text x="60" y="216" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Price 89 and price 111 have no slot. Those prices are outside the window.</text>
+
+  <rect x="40" y="270" width="500" height="220" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="60" y="302" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Direct ladder</text>
+  <text x="60" y="334" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Flat array of 21 levels.</text>
+  <text x="60" y="358" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Scan stops at slot 0 and slot 20.</text>
+  <text x="60" y="382" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Best ask starts at the low end.</text>
+  <text x="60" y="406" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Best bid starts at the high end.</text>
+  <text x="60" y="446" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The array length is fixed at create.</text>
+
+  <rect x="560" y="270" width="500" height="220" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="580" y="302" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#92400e">Ring ladder</text>
+  <text x="580" y="334" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Circular array of the same 21 levels.</text>
+  <text x="580" y="358" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Slot 20 sits next to slot 0 in storage.</text>
+  <text x="580" y="382" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A best-price scan may wrap.</text>
+  <text x="580" y="406" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Price 100 is still slot 10.</text>
+  <text x="580" y="446" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The ring does not recenter. The window stays 90 to 110.</text>
+
+  <rect x="40" y="514" width="1020" height="340" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="550" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Two-level occupancy bitset, one for each side</text>
+  <text x="60" y="582" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Level 0: one bit per price slot, packed in 64-bit words. Width 21 fits in one word.</text>
+  <text x="60" y="610" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Level 1: one bit per level-0 word. That bit is set when the word is not zero.</text>
+  <text x="60" y="638" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Best ask: scan from the low end with std::countr_zero.</text>
+  <text x="60" y="666" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Best bid: scan from the high end with std::countl_zero.</text>
+  <text x="60" y="694" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">An empty level clears its level-0 bit. If that word becomes zero, the level-1 bit is cleared.</text>
+  <text x="60" y="722" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The resting slab and the accepted-id slab stay as in S1 and S2. The price-level map is not kept.</text>
+  <text x="60" y="766" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P4. Ladders and bitsets are allocated at create. A command does not grow them.</text>
+  <text x="60" y="794" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">depth and level_at may still allocate for the returned copy. The ladder itself does not allocate on the command path.</text>
+  <text x="60" y="822" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The open-addressing id table is S4. Lookup in this version is not redesigned.</text>
+</svg>
