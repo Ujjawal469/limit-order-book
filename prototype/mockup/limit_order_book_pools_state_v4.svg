@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="780" viewBox="0 0 1100 780">
+  <title>Epic 2 S3 level states, v4</title>
+  <rect width="1100" height="780" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S3 states — an empty level clears its occupancy bit</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">The window and the ladder kind stay fixed. A query does not occupy or clear a level.</text>
+
+  <rect x="60" y="120" width="280" height="150" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="200" y="160" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Empty level</text>
+  <text x="200" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">No resting order at that price.</text>
+  <text x="200" y="216" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The occupancy bit is clear.</text>
+  <text x="200" y="240" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">level_at returns an empty view.</text>
+
+  <rect x="420" y="120" width="280" height="150" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="560" y="160" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Occupied level</text>
+  <text x="560" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Head, tail, total, and count are set.</text>
+  <text x="560" y="216" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The occupancy bit is set.</text>
+  <text x="560" y="240" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The FIFO still orders the slots.</text>
+
+  <rect x="780" y="120" width="260" height="150" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="910" y="160" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Empty again</text>
+  <text x="910" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">After cancel or full fill.</text>
+  <text x="910" y="216" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The bit is cleared.</text>
+  <text x="910" y="240" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Best price is scanned again.</text>
+
+  <text x="360" y="190" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">first rest</text>
+  <text x="720" y="190" font-family="Segoe UI, sans-serif" font-size="13" fill="#1c1917">last leave</text>
+
+  <rect x="60" y="320" width="480" height="200" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="80" y="356" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Book lifetime</text>
+  <text x="80" y="388" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Create fixes min price, max price, and Direct or Ring.</text>
+  <text x="80" y="412" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Those values do not change after a command.</text>
+  <text x="80" y="436" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The ring does not recenter.</text>
+  <text x="80" y="460" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The ladder does not grow.</text>
+  <text x="80" y="492" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">A later price still uses the constructed window.</text>
+
+  <rect x="560" y="320" width="480" height="200" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="580" y="356" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Query and reject</text>
+  <text x="580" y="388" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A query leaves every bit and every level as it found them.</text>
+  <text x="580" y="412" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">An outside-window command leaves the book unchanged.</text>
+  <text x="580" y="436" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A full pool still leaves the book unchanged.</text>
+  <text x="580" y="460" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Resting-slot states stay free, linked, and free again.</text>
+  <text x="580" y="492" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The next command still uses the next sequence.</text>
+
+  <text x="60" y="560" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P3. Empty is the start state of every ladder slot. Occupied is not terminal. Empty again is the same empty state.</text>
+  <text x="60" y="588" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">A modify that moves an order to another inside price may empty the old level and occupy the new level.</text>
+  <text x="60" y="616" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">A modify to a price outside the window changes neither level.</text>
+</svg>
