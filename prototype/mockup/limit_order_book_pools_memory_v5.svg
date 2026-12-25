@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="940" viewBox="0 0 1100 940">
+  <title>Epic 2 S4 id table layout, v5</title>
+  <rect width="1100" height="940" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S4 memory — five table slots for max accepted 5</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Hash is id modulo 5. Linear probe walks to the next slot. The table does not grow.</text>
+
+  <rect x="40" y="96" width="1020" height="150" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="60" y="128" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">One table slot</text>
+  <text x="60" y="160" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">occupied flag, OrderId, resting flag, and resting slot index.</text>
+  <text x="60" y="188" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">An empty slot has the occupied flag clear. Id 0 may be stored when the flag is set.</text>
+  <text x="60" y="216" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The resting slab still holds the order, the prev link, and the next link.</text>
+
+  <rect x="40" y="270" width="1020" height="210" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="302" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Insert and lookup</text>
+  <text x="60" y="334" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Id 1 hashes to slot 1. Id 2 hashes to slot 2. Id 6 hashes to slot 1.</text>
+  <text x="60" y="362" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">If slot 1 and slot 2 are occupied, id 6 probes to slot 3.</text>
+  <text x="60" y="390" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Lookup of id 6 starts at slot 1, then slot 2, then slot 3.</text>
+  <text x="60" y="418" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Lookup stops at the first empty slot when the id is absent.</text>
+  <text x="60" y="450" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The probe does not scan the resting slab.</text>
+
+  <rect x="40" y="504" width="500" height="200" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="60" y="536" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Full table</text>
+  <text x="60" y="568" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Five accepted ids fill five slots.</text>
+  <text x="60" y="592" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A new add is rejected.</text>
+  <text x="60" y="616" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">No slot is written.</text>
+  <text x="60" y="640" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Cancel does not free a table slot.</text>
+  <text x="60" y="672" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The accepted-id limit stays the create maximum.</text>
+
+  <rect x="560" y="504" width="500" height="200" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="580" y="536" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#92400e">Backward shift</text>
+  <text x="580" y="568" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Removal shifts later probe entries back.</text>
+  <text x="580" y="592" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The hole is closed. No tombstone remains.</text>
+  <text x="580" y="616" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A later lookup still follows the probe chain.</text>
+  <text x="580" y="640" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">S4 cancel and fill do not remove the entry.</text>
+  <text x="580" y="672" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">They clear the resting flag in place.</text>
+
+  <text x="40" y="740" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P4. The table is allocated at create beside the resting slab, the ladders, and the bitsets.</text>
+  <text x="40" y="768" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The accepted-id slab from S1 is replaced by this table.</text>
+  <text x="40" y="796" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Lookup, insert, and the resting-flag update do not allocate.</text>
+  <text x="40" y="824" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">std::unordered_map is not the id index.</text>
+  <text x="40" y="860" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The ladders and the window stay as in prototype v4.</text>
+</svg>

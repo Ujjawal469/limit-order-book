@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="820" viewBox="0 0 1100 820">
+  <title>Epic 2 S4 id table states, v5</title>
+  <rect width="1100" height="820" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S4 states — an accepted id stays after it stops resting</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">A query does not change a table entry. A rejected id is not inserted.</text>
+
+  <rect x="40" y="110" width="240" height="160" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="160" y="150" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Empty slot</text>
+  <text x="160" y="182" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Occupied flag is clear.</text>
+  <text x="160" y="206" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">No id is stored.</text>
+  <text x="160" y="230" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Probe stops here.</text>
+
+  <rect x="320" y="110" width="280" height="160" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="460" y="150" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Accepted and resting</text>
+  <text x="460" y="182" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Id is stored.</text>
+  <text x="460" y="206" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Resting flag is set.</text>
+  <text x="460" y="230" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Resting slot index is stored.</text>
+
+  <rect x="640" y="110" width="200" height="160" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="740" y="150" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#92400e">Accepted only</text>
+  <text x="740" y="182" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Id stays stored.</text>
+  <text x="740" y="206" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Resting flag is clear.</text>
+  <text x="740" y="230" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">find_order is empty.</text>
+
+  <rect x="870" y="110" width="190" height="160" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="965" y="150" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Never resting</text>
+  <text x="965" y="182" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">IOC or full fill.</text>
+  <text x="965" y="206" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Id is accepted.</text>
+  <text x="965" y="230" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">No resting slot.</text>
+
+  <text x="286" y="190" font-family="Segoe UI, sans-serif" font-size="12" fill="#1c1917">accept</text>
+  <text x="608" y="190" font-family="Segoe UI, sans-serif" font-size="12" fill="#1c1917">leave</text>
+
+  <rect x="40" y="310" width="500" height="230" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="346" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Terminal accepted state</text>
+  <text x="60" y="378" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Accepted only is terminal for that id.</text>
+  <text x="60" y="402" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The id cannot be accepted again.</text>
+  <text x="60" y="426" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The table slot is not returned to empty.</text>
+  <text x="60" y="450" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A later add of that id is DuplicateOrderId.</text>
+  <text x="60" y="482" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Cancel and fill do not delete the entry.</text>
+
+  <rect x="560" y="310" width="500" height="230" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="580" y="346" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Book lifetime</text>
+  <text x="580" y="378" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Create fixes the table slot count.</text>
+  <text x="580" y="402" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The table does not grow.</text>
+  <text x="580" y="426" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A full table rejects a new add.</text>
+  <text x="580" y="450" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A rejected command inserts nothing.</text>
+  <text x="580" y="482" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The next command still uses the next sequence.</text>
+
+  <text x="40" y="580" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P3. Empty is the start state of every table slot. Accepted and resting can become accepted only.</text>
+  <text x="40" y="608" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">A never-resting accept goes from empty to accepted only, and takes no resting slot.</text>
+  <text x="40" y="636" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Backward-shift deletion is the removal method. S4 commands do not use it to drop an accepted id.</text>
+  <text x="40" y="664" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Resting-slot states stay free, linked, and free again. Ladder states stay as in prototype v4.</text>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1040" viewBox="0 0 1100 1040">
+  <title>Epic 2 S4 id table trace, v5</title>
+  <rect width="1100" height="1040" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S4 trace — create(4, 5, 90, 110, Direct)</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Table slot count is 5. Hash is id modulo 5. A command uses the next sequence. A query does not.</text>
+
+  <rect x="40" y="96" width="1020" height="900" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="128" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">1. create returns no book when the table cannot be allocated. Existing create failures stay.</text>
+  <text x="60" y="160" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">2. create(4, 5, 90, 110, Direct) returns a book. Five table slots are empty. Next sequence stays 1.</text>
+  <text x="60" y="192" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">3. Buy #1 at 100 for 10 rests. Sequence 1. Id 1 is stored at table slot 1. find_order finds #1.</text>
+  <text x="60" y="224" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">4. Buy #2 at 99 for 10 rests. Sequence 2. Id 2 is stored at table slot 2. find_order finds #2.</text>
+  <text x="60" y="256" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">5. Cancel #1. Sequence 3. Table slot 1 stays occupied. Resting flag is clear. find_order of #1 is empty.</text>
+  <text x="60" y="288" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">6. Add #1 again. Sequence 4. DuplicateOrderId. The table is unchanged.</text>
+  <text x="60" y="320" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">7. Buy #6 at 100 for 10 rests. Sequence 5. Hash 1 is occupied, so id 6 probes to table slot 3.</text>
+  <text x="60" y="352" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">8. Buy #3 at 98 for 10 rests. Sequence 6. Id 3 hashes to slot 3, which is occupied, and probes onward.</text>
+  <text x="60" y="384" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">9. Buy #4 at 97 for 10 rests. Sequence 7. Five ids are accepted. The table is full. Resting count is 4.</text>
+  <text x="60" y="416" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">10. Cancel #2. Sequence 8. A resting slot is free. Table slot 2 stays occupied. Accepted count stays 5.</text>
+  <text x="60" y="448" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">11. Buy #7 at 96 for 10. Sequence 9. CapacityExhausted. Id 7 is not inserted. find_order of #7 is empty.</text>
+  <text x="60" y="480" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">12. find_order of #6 still finds the resting buy. The lookup starts at slot 1 and probes to slot 3.</text>
+
+  <text x="60" y="528" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">After step 7</text>
+  <text x="60" y="556" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Slot 1 holds accepted #1, not resting. Slot 2 holds resting #2. Slot 3 holds resting #6.</text>
+  <text x="60" y="580" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Slots 0 and 4 are empty. find_order of #1 is empty. find_order of #6 returns the resting order.</text>
+
+  <text x="60" y="624" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">After step 11</text>
+  <text x="60" y="652" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Accepted ids are #1, #2, #6, #3, and #4. #7 is absent. The book still holds the resting orders from step 10.</text>
+  <text x="60" y="676" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A later add of #2 is DuplicateOrderId, because #2 is still accepted.</text>
+
+  <text x="60" y="720" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">Unchanged by this version</text>
+  <text x="60" y="748" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Ladders, occupancy bits, PriceOutsideWindow, and the seven queries stay as in prototype v4.</text>
+  <text x="60" y="772" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">OrderBook is not modified. check_invariants is not added.</text>
+  <text x="60" y="796" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A rejected command leaves every table entry as it was.</text>
+  <text x="60" y="836" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P2. The numbered steps are also in the v5 walkthrough.</text>
+  <text x="60" y="864" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">S5 is not in this trace. /specify confirms CapacityExhausted for a full table.</text>
+  <text x="60" y="892" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Successful commands inside capacity and the window match OrderBook events, sequences, and query results.</text>
+  <text x="60" y="920" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Id 0 remains a valid id. An empty slot is marked by the occupied flag.</text>
+</svg>
