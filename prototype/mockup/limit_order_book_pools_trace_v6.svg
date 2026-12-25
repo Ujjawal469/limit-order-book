@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1120" viewBox="0 0 1100 1120">
+  <title>Epic 2 S5 worked trace, v6</title>
+  <rect width="1100" height="1120" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S5 trace — create(4, 5, 90, 110, Direct)</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">The counter starts after create. A command uses the next sequence. A query does not.</text>
+
+  <rect x="40" y="96" width="1020" height="980" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="128" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">1. create returns a book. Create may allocate. The counter is off during create.</text>
+  <text x="60" y="160" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">2. The counter starts. The next command is sequence 1.</text>
+  <text x="60" y="192" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">3. Buy #1 at 100 for 10 rests. Sequence 1. Matches OrderBook. Book-storage count is 0.</text>
+  <text x="60" y="224" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">4. Buy #2 at 99 for 10 rests. Sequence 2. Matches OrderBook. Book-storage count is 0.</text>
+  <text x="60" y="256" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">5. Sell #3 at 100 for 4. Sequence 3. Trade 4 at 100 against #1. #1 remains 6. Count is 0.</text>
+  <text x="60" y="288" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">6. Modify #2 to price 99 and quantity 6. Sequence 4. Place is kept. Count is 0.</text>
+  <text x="60" y="320" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">7. Cancel #1. Sequence 5. Matches OrderBook. Book-storage count is 0.</text>
+  <text x="60" y="352" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">8. depth and level_at may allocate for the returned copy. Sequence stays 5.</text>
+  <text x="60" y="384" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">9. Buy #4 with quantity 0. Sequence 6. InvalidQuantity. Book unchanged. Count is 0.</text>
+  <text x="60" y="416" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">10. Buy #4 at 89 for 10. Sequence 7. PriceOutsideWindow. Book unchanged. Count is 0.</text>
+  <text x="60" y="448" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">11. On create(1, 2, 90, 110, Direct), buy #2 after one rest is CapacityExhausted at sequence 2.</text>
+  <text x="60" y="480" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">12. The same commands on Ring match Direct, including the allocation counts.</text>
+  <text x="60" y="512" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">13. The same tests run on the Debug build and on the sanitizer build in build-san/.</text>
+
+  <text x="60" y="560" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">After step 5</text>
+  <text x="60" y="588" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">#1 rests at 100 for 6. #2 rests at 99 for 10. best_bid is 100. The sequence is 3.</text>
+  <text x="60" y="612" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Events, sequences, and queries match OrderBook. The returned event list is not counted.</text>
+
+  <text x="60" y="656" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">After step 10</text>
+  <text x="60" y="684" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">#2 still rests at 99 for 6. The outside-window buy did not change the book.</text>
+  <text x="60" y="708" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">PriceOutsideWindow is not compared with OrderBook. The book-storage count stayed 0.</text>
+
+  <text x="60" y="752" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">Suite coverage</text>
+  <text x="60" y="780" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">AC1 through AC44 are re-run. Inside commands match OrderBook.</text>
+  <text x="60" y="804" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Capacity and price-window rejects leave PooledOrderBook unchanged.</text>
+  <text x="60" y="828" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">OrderBook stays unchanged. No benchmark is added.</text>
+  <text x="60" y="868" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P2. The numbered steps match the walkthrough.</text>
+</svg>

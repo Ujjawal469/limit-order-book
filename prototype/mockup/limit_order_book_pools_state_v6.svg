@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="820" viewBox="0 0 1100 820">
+  <title>Epic 2 S5 check states, v6</title>
+  <rect width="1100" height="820" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S5 states — the counter starts after create</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">A query does not change the book. A rejected command leaves the book unchanged.</text>
+
+  <rect x="40" y="110" width="220" height="150" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="150" y="150" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">No book</text>
+  <text x="150" y="182" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">create has not returned.</text>
+  <text x="150" y="206" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The counter is off.</text>
+  <text x="150" y="230" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">No command is measured.</text>
+
+  <rect x="300" y="110" width="240" height="150" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="420" y="150" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Book ready</text>
+  <text x="420" y="182" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">create returned a book.</text>
+  <text x="420" y="206" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Storage is allocated.</text>
+  <text x="420" y="230" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The counter may start.</text>
+
+  <rect x="580" y="110" width="220" height="150" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="690" y="150" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Command measured</text>
+  <text x="690" y="182" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">add, cancel, or modify.</text>
+  <text x="690" y="206" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Book storage must not grow.</text>
+  <text x="690" y="230" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Rejects are measured too.</text>
+
+  <rect x="840" y="110" width="220" height="150" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="950" y="150" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#92400e">Command done</text>
+  <text x="950" y="182" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Events are returned.</text>
+  <text x="950" y="206" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Count must be 0.</text>
+  <text x="950" y="230" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Inside commands match.</text>
+
+  <rect x="40" y="320" width="500" height="200" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="356" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Query</text>
+  <text x="60" y="388" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A query does not change the book and does not consume a sequence.</text>
+  <text x="60" y="416" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">depth and level_at may allocate for the returned copy.</text>
+  <text x="60" y="444" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The other queries return values with no list copy.</text>
+  <text x="60" y="472" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The book returns to ready after the query.</text>
+
+  <rect x="560" y="320" width="500" height="200" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="580" y="356" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Test result</text>
+  <text x="580" y="388" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Pass: allocation count 0, oracle match, book unchanged on reject.</text>
+  <text x="580" y="416" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Fail: book-storage allocation, oracle mismatch, or changed reject book.</text>
+  <text x="580" y="444" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Fail: a sanitizer report on the sanitizer build.</text>
+  <text x="580" y="472" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A fail is not rewritten into a pass.</text>
+
+  <rect x="40" y="560" width="1020" height="210" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="596" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Transitions</text>
+  <text x="60" y="628" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">No book becomes book ready when create returns a book. create returning no book stays no book.</text>
+  <text x="60" y="656" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Book ready becomes command measured when add, cancel, or modify starts.</text>
+  <text x="60" y="684" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Command measured becomes command done when the command returns.</text>
+  <text x="60" y="712" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A query leaves the book ready. The test result is terminal for that case.</text>
+  <text x="60" y="740" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P3. Direct and Ring use the same states.</text>
+</svg>

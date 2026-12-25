@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="860" viewBox="0 0 1100 860">
+  <title>Epic 2 S5 oracle and allocation architecture, v6</title>
+  <rect width="1100" height="860" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S5 architecture — oracle comparison and allocation checks</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">One caller thread. OrderBook stays the oracle. The test owns the allocation counter.</text>
+
+  <rect x="40" y="100" width="250" height="320" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="165" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">GoogleTest suite</text>
+  <text x="165" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Re-runs AC1 through AC44</text>
+  <text x="165" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Counts allocations after create</text>
+  <text x="165" y="212" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Compares events and queries</text>
+  <text x="165" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Runs Debug and sanitizer</text>
+  <text x="165" y="276" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Does not change OrderBook.</text>
+  <text x="165" y="298" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Does not add a benchmark.</text>
+  <text x="165" y="320" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Does not weaken a check.</text>
+  <text x="165" y="342" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">check_invariants is not added.</text>
+
+  <rect x="320" y="100" width="460" height="320" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="550" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">PooledOrderBook</text>
+  <text x="550" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Owns the resting slab and the id table.</text>
+  <text x="550" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Owns bid and ask ladders and bitsets.</text>
+  <text x="550" y="212" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Public methods stay the same.</text>
+  <text x="550" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">CommandResult stays a vector of events.</text>
+  <text x="550" y="276" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">create may allocate.</text>
+  <text x="550" y="298" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">After create, book storage does not grow.</text>
+  <text x="550" y="320" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Direct and Ring both run the checks.</text>
+  <text x="550" y="342" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">The allocation counter is not on the book.</text>
+
+  <rect x="810" y="100" width="250" height="320" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="935" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">OrderBook oracle</text>
+  <text x="935" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Unchanged.</text>
+  <text x="935" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Same query shapes.</text>
+  <text x="935" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Same events, sequences,</text>
+  <text x="935" y="242" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">and query results</text>
+  <text x="935" y="264" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">for commands inside capacity</text>
+  <text x="935" y="286" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">and inside the price window.</text>
+  <text x="935" y="320" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Capacity and window rejects</text>
+  <text x="935" y="342" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">are not compared with it.</text>
+
+  <rect x="40" y="450" width="1020" height="360" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="486" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">What this version adds, and what it leaves alone</text>
+  <text x="60" y="522" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The suite compares Epic 2 cases with OrderBook when the command stays inside capacity and the window.</text>
+  <text x="60" y="550" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">After create, add, cancel, and modify must not allocate the book's own storage.</text>
+  <text x="60" y="578" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The returned event list is excluded from that count. depth and level_at may allocate for their copies.</text>
+  <text x="60" y="606" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">CapacityExhausted and PriceOutsideWindow leave the pooled book unchanged.</text>
+  <text x="60" y="634" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The Debug build and the sanitizer build both run these tests.</text>
+  <text x="60" y="670" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">S1 pools, S2 FIFO, S3 ladders, and the S4 id table stay.</text>
+  <text x="60" y="698" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">create keeps the same five arguments. No custom allocator is added.</text>
+  <text x="60" y="726" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P1, P5, and P7. The public interface stays the prototype v5 interface.</text>
+  <text x="60" y="754" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">No benchmark. No second thread.</text>
+</svg>

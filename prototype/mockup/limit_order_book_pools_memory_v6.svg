@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="940" viewBox="0 0 1100 940">
+  <title>Epic 2 S5 allocation boundary, v6</title>
+  <rect width="1100" height="940" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S5 memory — book storage stays fixed after create</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">The allocation counter lives in the test. Returned copies are outside the book-storage count.</text>
+
+  <rect x="40" y="96" width="1020" height="170" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="60" y="128" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Book storage, allocated at create</text>
+  <text x="60" y="160" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Resting slab, id table, bid ladder, ask ladder, and one occupancy bitset for each side.</text>
+  <text x="60" y="188" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">These structures do not grow after create. A command reuses free slots and existing table entries.</text>
+  <text x="60" y="216" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">After create, add, cancel, and modify must not allocate this storage.</text>
+  <text x="60" y="244" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">create itself may allocate. The counter starts after create returns.</text>
+
+  <rect x="40" y="290" width="500" height="250" rx="10" fill="#dcfce7" stroke="#166534"/>
+  <text x="60" y="326" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#166534">Counted</text>
+  <text x="60" y="358" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Heap allocation of book storage</text>
+  <text x="60" y="382" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">during add, cancel, or modify.</text>
+  <text x="60" y="414" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Includes successful commands and rejects.</text>
+  <text x="60" y="438" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Includes Direct and Ring.</text>
+  <text x="60" y="470" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A count above 0 fails the test.</text>
+  <text x="60" y="502" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The test replaces global new and delete.</text>
+
+  <rect x="560" y="290" width="500" height="250" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="580" y="326" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#92400e">Not counted as book storage</text>
+  <text x="580" y="358" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The returned CommandResult event list.</text>
+  <text x="580" y="382" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">That list may allocate, including on a reject.</text>
+  <text x="580" y="414" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">depth and level_at returned copies.</text>
+  <text x="580" y="438" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Allocations during create.</text>
+  <text x="580" y="470" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">OrderBook allocations. OrderBook is the oracle.</text>
+  <text x="580" y="502" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The public result shape stays the same.</text>
+
+  <rect x="40" y="570" width="1020" height="320" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="606" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">What stays in place</text>
+  <text x="60" y="638" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The resting slab still holds the order, the prev link, and the next link.</text>
+  <text x="60" y="666" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The id table still holds the accepted id, the resting flag, and the resting slot.</text>
+  <text x="60" y="694" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Each ladder slot still holds head, tail, total quantity, and order count.</text>
+  <text x="60" y="722" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">best_bid, best_ask, spread, and the level counts return values with no list copy.</text>
+  <text x="60" y="750" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The caller still receives copies from depth and level_at, not a view into the book.</text>
+  <text x="60" y="786" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P4. No custom allocator is added to create.</text>
+  <text x="60" y="814" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The counter is not a field of PooledOrderBook.</text>
+  <text x="60" y="842" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">check_invariants is not added.</text>
+</svg>
