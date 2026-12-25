@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="860" viewBox="0 0 1100 860">
+  <title>Epic 2 S4 id table architecture, v5</title>
+  <rect width="1100" height="860" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S4 architecture — one open-addressing id table</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">One caller thread. OrderBook stays the oracle. Ladders, bitsets, and the intrusive FIFO stay.</text>
+
+  <rect x="40" y="100" width="250" height="320" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="165" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Caller</text>
+  <text x="165" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">create with window and kind</text>
+  <text x="165" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">add, cancel, modify</text>
+  <text x="165" y="212" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">find_order, level_at, depth</text>
+  <text x="165" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">best_bid, best_ask, spread</text>
+  <text x="165" y="276" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Does not see table slots.</text>
+  <text x="165" y="298" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Does not scan the book.</text>
+  <text x="165" y="320" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Public methods stay the same.</text>
+  <text x="165" y="342" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">check_invariants is not added.</text>
+
+  <rect x="320" y="100" width="460" height="320" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="550" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">PooledOrderBook</text>
+  <text x="550" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Owns the resting slab.</text>
+  <text x="550" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Owns one id table of max accepted slots.</text>
+  <text x="550" y="212" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The accepted-id slab is not kept.</text>
+  <text x="550" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Owns bid and ask ladders and bitsets.</text>
+  <text x="550" y="260" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Lookup hashes the id, then probes.</text>
+  <text x="550" y="300" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">The table is allocated at create.</text>
+  <text x="550" y="322" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">The table does not grow.</text>
+  <text x="550" y="344" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Lookup on a command does not allocate.</text>
+
+  <rect x="810" y="100" width="250" height="320" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="935" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">OrderBook oracle</text>
+  <text x="935" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Unchanged.</text>
+  <text x="935" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Same query shapes.</text>
+  <text x="935" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Same events, sequences,</text>
+  <text x="935" y="242" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">and query results</text>
+  <text x="935" y="264" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">for commands inside capacity</text>
+  <text x="935" y="286" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">and inside the price window.</text>
+
+  <rect x="40" y="450" width="1020" height="360" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="486" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">What this version adds, and what it leaves alone</text>
+  <text x="60" y="522" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">One table records every accepted id. A resting entry also names the resting slot.</text>
+  <text x="60" y="550" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">find_order, cancel, modify, and duplicate detection look up that table. They do not scan the book.</text>
+  <text x="60" y="578" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Cancel or fill clears the resting flag. The accepted id stays. find_order then returns empty.</text>
+  <text x="60" y="606" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">A full table rejects a new add. The default reason stays CapacityExhausted.</text>
+  <text x="60" y="634" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">create returns no book when the table cannot be allocated.</text>
+  <text x="60" y="670" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">S1 pools, S2 FIFO, and S3 ladders stay. S5 allocation checks stay later.</text>
+  <text x="60" y="698" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">std::unordered_map is not used for id lookup.</text>
+  <text x="60" y="726" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P1, P5, and P7. The table stays internal.</text>
+  <text x="60" y="754" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">PriceOutsideWindow and CapacityExhausted stay the S3 reject names.</text>
+</svg>

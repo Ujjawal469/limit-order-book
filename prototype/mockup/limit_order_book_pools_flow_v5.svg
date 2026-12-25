@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="980" viewBox="0 0 1100 980">
+  <title>Epic 2 S4 id table flow, v5</title>
+  <rect width="1100" height="980" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E2-S4 flow — lookup hashes the id, then probes the table</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">A resting id is found without scanning resting slots. An accepted id stays after cancel or fill.</text>
+
+  <rect x="40" y="96" width="1020" height="64" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="122" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">1. Create allocates the table</text>
+  <text x="60" y="146" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Slot count equals the accepted-id maximum. Every slot starts empty. If the table cannot be allocated, create returns no book.</text>
+
+  <rect x="40" y="176" width="1020" height="64" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="202" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">2. Lookup starts at id modulo slot count</text>
+  <text x="60" y="226" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Linear probe continues until the id is found or an empty slot is reached. Id 0 is a valid id. An empty slot uses the occupied flag.</text>
+
+  <rect x="40" y="256" width="1020" height="64" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="282" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">3. A new accept inserts one entry</text>
+  <text x="60" y="306" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The entry stores the id, whether the order is resting, and the resting slot when it is. A never-resting accept stores the id and leaves resting clear.</text>
+
+  <rect x="40" y="336" width="1020" height="64" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="362" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">4. Cancel, modify, and find_order use the same lookup</text>
+  <text x="60" y="386" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">If the entry is missing or not resting, cancel and modify return UnknownOrderId. find_order returns empty when the id is not resting.</text>
+
+  <rect x="40" y="416" width="1020" height="64" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="442" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">5. Stop resting keeps the accepted entry</text>
+  <text x="60" y="466" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Cancel or fill clears the resting flag and frees the resting slot. The table entry stays. A later add of that id is DuplicateOrderId.</text>
+
+  <rect x="40" y="510" width="500" height="220" rx="8" fill="#e0f2fe" stroke="#075985"/>
+  <text x="60" y="542" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#075985">Backward-shift deletion</text>
+  <text x="60" y="570" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The table removes an entry by backward shift.</text>
+  <text x="60" y="594" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">No tombstone is left behind.</text>
+  <text x="60" y="618" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">S4 commands do not remove an accepted id.</text>
+  <text x="60" y="642" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Cancel and fill update the entry. They do not delete it.</text>
+  <text x="60" y="666" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A later lookup still finds the accepted id.</text>
+
+  <rect x="560" y="510" width="500" height="220" rx="8" fill="#fee2e2" stroke="#991b1b"/>
+  <text x="580" y="542" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#991b1b">Rejects leave the table unchanged</text>
+  <text x="580" y="570" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A full table rejects a new add.</text>
+  <text x="580" y="594" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The default reason is CapacityExhausted.</text>
+  <text x="580" y="618" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The rejected id is not inserted.</text>
+  <text x="580" y="642" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A duplicate id is still DuplicateOrderId.</text>
+  <text x="580" y="666" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Existing rejects still run before that capacity reject.</text>
+
+  <text x="40" y="770" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">P2 and P6. A query does not insert, update, or delete a table entry.</text>
+  <text x="40" y="798" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">The table does not grow. A later command still uses the slot count fixed at create.</text>
+  <text x="40" y="826" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Matching, ladders, and PriceOutsideWindow stay as in prototype v4.</text>
+  <text x="40" y="854" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">/specify confirms CapacityExhausted for a full table. This version does not change the public methods.</text>
+</svg>
