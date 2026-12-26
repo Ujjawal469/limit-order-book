@@ -1,7 +1,7 @@
 # Prototype v1: E3-S1 ITCH Decoder
 
 ## Status
-In review. This version covers **Epic 3 S1 only**. It does not replace Epic 1 prototype v1 through v5, and it does not replace Epic 2 prototype v1 through v6.
+In review. Pull request: https://github.com/Ujjawal469/limit-order-book/pull/17. This version covers **Epic 3 S1 only**. It does not replace Epic 1 prototype v1 through v5, and it does not replace Epic 2 prototype v1 through v6.
 
 ## Epic Reference
 `pre-prototype/limit_order_book_itch_epic.md`
