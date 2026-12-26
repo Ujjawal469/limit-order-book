@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="620" viewBox="0 0 1100 620">
+  <title>Epic 3 S1 message states, v1</title>
+  <rect width="1100" height="620" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E3-S1 message states — skip, fail, or translate</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">The decoder has no second book. After skip or decode failure, the book is unchanged and the next message may be read.</text>
+
+  <rect x="430" y="100" width="240" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="550" y="142" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Unread</text>
+
+  <rect x="80" y="250" width="240" height="90" rx="8" fill="#e7e5e4" stroke="#57534e"/>
+  <text x="200" y="286" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#44403c">Skipped</text>
+  <text x="200" y="312" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Other symbol or unnamed type.</text>
+
+  <rect x="430" y="250" width="240" height="90" rx="8" fill="#fef3c7" stroke="#b45309"/>
+  <text x="550" y="286" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#92400e">Decode failure</text>
+  <text x="550" y="312" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#92400e">Reported. Not applied.</text>
+
+  <rect x="780" y="250" width="240" height="90" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="900" y="286" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Translated</text>
+  <text x="900" y="312" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">One add, cancel, or modify.</text>
+
+  <rect x="780" y="420" width="240" height="90" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="900" y="456" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#14532d">Book command done</text>
+  <text x="900" y="482" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#14532d">Accept, match, rest, or book reject.</text>
+
+  <line x1="490" y1="170" x2="200" y2="250" stroke="#57534e" stroke-width="2"/>
+  <line x1="550" y1="170" x2="550" y2="250" stroke="#b45309" stroke-width="2"/>
+  <line x1="610" y1="170" x2="900" y2="250" stroke="#1d4ed8" stroke-width="2"/>
+  <line x1="900" y1="340" x2="900" y2="420" stroke="#166534" stroke-width="2"/>
+
+  <text x="200" y="380" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Terminal for that message.</text>
+  <text x="550" y="380" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Terminal for that message.</text>
+  <text x="900" y="540" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Then the next message is unread.</text>
+</svg>
