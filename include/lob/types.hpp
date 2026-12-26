@@ -20,6 +20,8 @@ enum class RejectReason : std::uint8_t {
   PostOnlyWouldCross,
   UnknownOrderId,
   InvalidTimeInForce,
+  CapacityExhausted,
+  PriceOutsideWindow,
 };
 
 }  // namespace lob
