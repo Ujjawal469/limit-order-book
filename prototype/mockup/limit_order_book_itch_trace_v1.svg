@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="780" viewBox="0 0 1100 780">
+  <title>Epic 3 S1 worked trace, v1</title>
+  <rect width="1100" height="780" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E3-S1 worked trace — symbol S, window 90 to 110</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Book create(4, 5, 90, 110, Direct). A translated command uses the next book sequence. A skip or decode failure does not.</text>
+
+  <rect x="40" y="90" width="1020" height="640" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="124" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">1. A, symbol S, buy #1 at 100 for 10. GTC add. Sequence 1. Rests.</text>
+  <text x="60" y="156" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">2. A for another symbol. Skip. Book unchanged. No sequence.</text>
+  <text x="60" y="188" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">3. Unnamed type. Skip. Book unchanged.</text>
+  <text x="60" y="220" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">4. Truncated message. Decode failure. Book unchanged. Continue.</text>
+  <text x="60" y="252" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">5. F, symbol S, sell #2 at 101 for 8. GTC add. Sequence 2. Rests. Book uncrossed.</text>
+  <text x="60" y="284" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">6. X, #1, shares 4. Modify remaining down to 6 at the same price. Sequence 3. Place kept.</text>
+  <text x="60" y="316" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">7. E, #1, executed shares 6. Nothing remains, so cancel #1. Sequence 4.</text>
+  <text x="60" y="348" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">8. U, #2, new shares 8, new price 100. Modify. Sequence 5. Crossing uses the existing modify rules.</text>
+  <text x="60" y="380" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">9. D of a remaining resting order. Cancel. Next book sequence.</text>
+  <text x="60" y="412" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">10. Translated add outside 90 through 110. Book PriceOutsideWindow. Book unchanged.</text>
+  <text x="60" y="444" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">11. A translated command the book rejects keeps the book reject reason. That is not a decode failure.</text>
+  <text x="60" y="492" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">OrderBook is not fed and is not changed. S2 through S5 are later versions.</text>
+  <text x="60" y="520" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">Byte offsets are not part of this trace. /specify locks them.</text>
+</svg>

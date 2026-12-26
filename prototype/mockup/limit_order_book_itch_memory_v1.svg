@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="700" viewBox="0 0 1100 700">
+  <title>Epic 3 S1 field layout, v1</title>
+  <rect width="1100" height="700" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E3-S1 fields — names only, offsets later</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Each message starts with its type byte. The type gives the length. Byte offsets are not locked in this prototype.</text>
+
+  <rect x="40" y="100" width="500" height="160" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="132" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Add A or F</text>
+  <text x="60" y="162" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">type, order reference, side, shares, price, symbol</text>
+  <text x="60" y="186" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Becomes GTC add. Price is the book tick.</text>
+  <text x="60" y="218" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">F is the same command path as A.</text>
+
+  <rect x="560" y="100" width="500" height="160" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="580" y="132" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Execute E or C, or cancel X</text>
+  <text x="580" y="162" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">order reference, shares removed</text>
+  <text x="580" y="186" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Modify remaining down, or cancel if nothing remains.</text>
+  <text x="580" y="218" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">C may also carry an execution price. The book tick rule still holds.</text>
+
+  <rect x="40" y="290" width="500" height="160" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="322" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Delete D</text>
+  <text x="60" y="352" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">order reference</text>
+  <text x="60" y="376" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Becomes cancel.</text>
+
+  <rect x="560" y="290" width="500" height="160" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="580" y="322" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Replace U</text>
+  <text x="580" y="352" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">original order reference, new shares, new price</text>
+  <text x="580" y="376" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Becomes modify of the original order.</text>
+  <text x="580" y="408" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Whether a new order reference replaces the id is left for /specify.</text>
+
+  <rect x="40" y="480" width="1020" height="160" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="60" y="516" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Book values after translation</text>
+  <text x="60" y="548" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">OrderId is the order reference. Side is Buy or Sell. Quantity is the share count. Price is the ITCH integer, used as the book tick.</text>
+  <text x="60" y="576" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">The decoder does not keep a second copy of the book. PooledOrderBook remains the only book state.</text>
+  <text x="60" y="604" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e40af">No MoldUDP64 header in S1. That framing is S2.</text>
+</svg>
