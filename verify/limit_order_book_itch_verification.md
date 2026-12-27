@@ -1,4 +1,4 @@
-# Verification: E3-S1 ITCH Decoder, ST1, ST2, and ST3
+# Verification: E3-S1 ITCH Decoder, E3-S2 MoldUDP64 Sequence and Gaps, and E3-S3 Lock-Free SPSC
 
 This record includes `/verify` ST1, `/verify` ST2, and `/verify` ST3 on 26 Dec 2026. ST1, ST2, and ST3 are implemented. The commands below ran in the open project folder after the ST1 sources there matched the session sources. The specification stayed `APPROVED` and was not edited.
 
@@ -242,6 +242,370 @@ Status: PASS
 - AC17: PASS
 - AC14: PASS
 
+## E3-S2 verification on 27 Dec 2026
+
+This section records `/verify` ST4, `/verify` ST5, and `/verify` ST6. ST4, ST5, and ST6 are implemented. The commands below ran in the open project folder after the S2 sources there matched the session sources. The specification stayed `APPROVED` and was not edited. E3-S1 R9 and AC7 stay UNVERIFIED.
+
+Commands on 27 Dec 2026, in the open project folder:
+
+- `cmake -S . -B build -DLOB_SANITIZE=OFF` and `cmake --build build` of `e3_st6_udp`, `e3_st5_gap`, `e3_st4_mold`, `e3_st3_file`, `e3_st2_map`, `e3_st1_frame`, `st2_rest`, and `lob`. `lob` and `e3_st6_udp` compiled with `-g -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Werror` and no `-fsanitize`.
+- `./build/e3_st4_mold` passed 5 tests: `Ac19EmptyPacketBufferLeavesTheBook`, `Ac21FirstPacketAppliesItsItchMessage`, `Ac26FilePacketsMatchBufferPackets`, `Ac30CountZeroLeavesTheBookAndTheExpectedSequence`, and `Ac31DifferentSessionIsStillAppliedBySequence`.
+- `./build/e3_st5_gap` passed 5 tests: `Ac20MissingPacketFileIsIoError`, `Ac22GapRecordsAndStillAppliesTheLaterPacket`, `Ac23DuplicateAndOlderPacketsAreSkipped`, `Ac24ShortPacketIsBadPacket`, and `Ac25MissingOrderAfterAGapKeepsTheBookReject`.
+- `./build/e3_st6_udp` passed `Ac27LiveDatagramUsesThePacketRules`.
+- `./build/e3_st1_frame` passed 8 tests. `./build/e3_st2_map` passed 9 tests. `./build/e3_st3_file` passed 1 test. `./build/st2_rest` passed 5 tests.
+- `ctest --test-dir build -R 'e3_st1|e3_st2|e3_st3|e3_st4|e3_st5|e3_st6'` passed 6 of 6.
+- An independent probe compiled against `build/liblob.a` applied the AC21 packet, then sent a truncated length, a message that ran past the packet, and a live datagram with one trailing byte. Each bad case returned `Failed` `BadPacket`. The first two left remaining `1` and expected sequence `2`. The trailing datagram left the book empty and left the expected sequence unset. The probe printed `PROBE_OK`.
+- `include/lob/mold_udp64_receiver.hpp` and `src/mold_udp64_receiver.cpp` contain no `OrderBook`, thread, SPSC, or core-pin name.
+- `include/lob/order_book.hpp`, `src/order_book.cpp`, `include/lob/pooled_order_book.hpp`, `src/pooled_order_book.cpp`, `include/lob/itch_decoder.hpp`, and `src/itch_decoder.cpp` have no diff.
+- The session worktree has no `build/` directory.
+
+## R17 - MoldUDP64 receiver owns the decoder handoff (Sub-Task: ST4)
+Status: PASS
+
+### Implementation
+- `include/lob/mold_udp64_receiver.hpp`
+- `src/mold_udp64_receiver.cpp`
+- `MoldUdp64Receiver` stores an `ItchDecoder` reference. It does not create a book.
+
+### Evidence
+- `Ac19EmptyPacketBufferLeavesTheBook` constructed the receiver with an `ItchDecoder` on `create(4, 5, 90, 110, Direct)` and symbol `S`.
+- The receiver sources start no thread and pin no core.
+
+### Acceptance Criteria
+- AC19: PASS
+
+## R18 - File path or packet buffer (Sub-Task: ST4)
+Status: PASS
+
+### Implementation
+- `receive_file` reads the file bytes and calls `receive_buffer`.
+- A missing file returns one `Failed` packet result with `IoError`.
+- An empty buffer returns no packet results.
+
+### Evidence
+- `Ac19EmptyPacketBufferLeavesTheBook` returned no packet results. `total_resting_orders()` stayed `0`. The next direct add returned sequence `1`.
+- `Ac20MissingPacketFileIsIoError` returned one `Failed` result with `IoError`. The book stayed empty.
+- `Ac26FilePacketsMatchBufferPackets` produced the same packet status, book sequence, and remaining quantity from the file and the buffer.
+
+### Acceptance Criteria
+- AC19: PASS
+- AC20: PASS
+- AC26: PASS
+
+## R19 - Live UDP multicast (Sub-Task: ST6)
+Status: PASS
+
+### Implementation
+- `bind_multicast` takes the group, the port, and the local interface.
+- The receiver creates a POSIX UDP socket, binds the port, and joins the multicast group on that interface.
+- `receive_datagram` reads one datagram and applies the same packet rules as a buffer packet.
+
+### Evidence
+- `Ac27LiveDatagramUsesThePacketRules` bound group `239.255.42.99`, a caller port, and interface `127.0.0.1`.
+- One received datagram of the AC21 packet returned `Applied`, book sequence `1`, remaining `10`, and expected sequence `2`. Those results matched the same packet passed as a buffer.
+
+### Acceptance Criteria
+- AC27: PASS
+
+## R20 - Packet layout (Sub-Task: ST4)
+Status: PASS
+
+### Implementation
+- The receiver reads the 10-byte session, the 8-byte big-endian sequence, and the 2-byte big-endian count.
+- Each message uses a 2-byte big-endian length and that many ITCH bytes, then `ItchDecoder::decode_buffer`.
+- The session is not used to filter messages.
+
+### Evidence
+- `Ac21FirstPacketAppliesItsItchMessage` applied the length-prefixed `A` and rested `#1` with remaining `10`.
+- `Ac31DifferentSessionIsStillAppliedBySequence` applied a later packet whose session was `SESSION2`. The result was `Applied`, not `Skipped` and not `BadPacket`. `#2` rested with remaining `8`.
+
+### Acceptance Criteria
+- AC21: PASS
+- AC31: PASS
+
+## R21 - Expected sequence (Sub-Task: ST4)
+Status: PASS
+
+### Implementation
+- The receiver starts with no expected sequence.
+- The first accepted packet sets the expected sequence to packet sequence plus message count.
+- A later packet whose sequence equals the expected sequence is applied, and the expected sequence advances by the count.
+- Count `0` applies no message and advances the expected sequence by `0`.
+
+### Evidence
+- `Ac19EmptyPacketBufferLeavesTheBook` left `expected_sequence()` empty.
+- `Ac21FirstPacketAppliesItsItchMessage` set the next expected sequence to `2`.
+- `Ac30CountZeroLeavesTheBookAndTheExpectedSequence` applied no ITCH message. The book stayed at one resting order. The next expected sequence stayed `2`.
+- `Ac31DifferentSessionIsStillAppliedBySequence` advanced the expected sequence to `3`.
+
+### Acceptance Criteria
+- AC21: PASS
+- AC30: PASS
+- AC31: PASS
+
+## R22 - Gap records and continues (Sub-Task: ST5)
+Status: PASS
+
+### Implementation
+- A packet sequence greater than the expected sequence records `Gap` and still applies that packet's messages.
+- The expected sequence then advances from that packet.
+
+### Evidence
+- `Ac22GapRecordsAndStillAppliesTheLaterPacket` returned `Gap` for sequence `3`. The sell `#2` was applied at book sequence `2` with remaining `8`. The next expected sequence was `4`.
+
+### Acceptance Criteria
+- AC22: PASS
+
+## R23 - Duplicate and older sequences are skipped (Sub-Task: ST5)
+Status: PASS
+
+### Implementation
+- A packet sequence older than the expected sequence is `Skipped`. Messages are not applied again. The expected sequence does not move backward.
+
+### Evidence
+- `Ac23DuplicateAndOlderPacketsAreSkipped` skipped sequence `3` and then sequence `1`. Both orders stayed resting with remaining `10` and `8`. The expected sequence stayed `4`.
+
+### Acceptance Criteria
+- AC23: PASS
+
+## R24 - Bad packet (Sub-Task: ST5)
+Status: PASS
+
+### Implementation
+- A packet shorter than 20 bytes, a truncated message length, a message that runs past the packet, or trailing bytes after the counted messages of one datagram is `BadPacket`.
+- That packet is not applied. The book is unchanged. The expected sequence does not advance.
+- A missing packet file is `IoError`.
+
+### Evidence
+- `Ac24ShortPacketIsBadPacket` returned `Failed` `BadPacket` for a 19-byte packet. `#1` stayed resting with remaining `10`. The expected sequence stayed `2`.
+- `Ac20MissingPacketFileIsIoError` returned `IoError` and left the book unchanged.
+- The R24 probe returned `BadPacket` for a truncated length and for a message that ran past the packet. Both left remaining `1` and expected sequence `2`.
+- The same probe sent a live datagram with one trailing byte after the counted message. The result was `BadPacket`. The book stayed empty. The expected sequence stayed unset.
+
+### Acceptance Criteria
+- AC20: PASS
+- AC24: PASS
+
+## R25 - Later message after a gap (Sub-Task: ST5)
+Status: PASS
+
+### Implementation
+- After a gap, a later message is still passed to the decoder.
+- A delete of an order that never arrived keeps the book reject.
+
+### Evidence
+- `Ac22GapRecordsAndStillAppliesTheLaterPacket` applied the later sell after the gap.
+- `Ac25MissingOrderAfterAGapKeepsTheBookReject` returned packet status `Applied`, not `Gap` and not `Failed`. The decoder result was `Applied` with book reason `UnknownOrderId`. Both resting orders stayed.
+
+### Acceptance Criteria
+- AC22: PASS
+- AC25: PASS
+
+## R26 - S1 decoder rules stay (Sub-Task: ST4)
+Status: PASS
+
+### Implementation
+- Each extracted ITCH message is passed to the existing decoder.
+- `include/lob/itch_decoder.hpp` and `src/itch_decoder.cpp` have no diff.
+
+### Evidence
+- `Ac21FirstPacketAppliesItsItchMessage` returned decoder status `Applied` and book sequence `1`.
+- `./build/e3_st1_frame` passed 8 tests. `./build/e3_st2_map` passed 9 tests.
+- `Ac25MissingOrderAfterAGapKeepsTheBookReject` kept the S1 book-reject result.
+
+### Acceptance Criteria
+- AC21: PASS
+- AC25: PASS
+
+## R27 - OrderBook stays the oracle (Sub-Task: ST6)
+Status: PASS
+
+### Implementation
+- The S2 sources do not call `OrderBook` and do not include `order_book.hpp`.
+
+### Evidence
+- `include/lob/mold_udp64_receiver.hpp` and `src/mold_udp64_receiver.cpp` contain no `OrderBook` name.
+- `include/lob/order_book.hpp` and `src/order_book.cpp` have no diff.
+
+### Acceptance Criteria
+- AC28: PASS
+
+## R28 - Later pipeline pieces stay out (Sub-Task: ST6)
+Status: PASS
+
+### Implementation
+- S2 adds no SPSC queue, no second thread, and no core pin.
+
+### Evidence
+- The S2 sources contain no thread, SPSC, or core-pin name.
+- Live receive uses one POSIX UDP socket on the caller thread.
+
+### Acceptance Criteria
+- AC29: PASS
+
+## E3-S2 story status
+PASS
+
+R17 through R28 passed. AC19 through AC31 passed. No executed S2 check failed.
+
+## E3-S3 verification on 27 Dec 2026
+
+This section records `/verify` ST7, `/verify` ST8, and `/verify` ST9. ST7, ST8, and ST9 are implemented. The commands below ran in the open project folder after the S3 sources there matched the session sources. The specification stayed `APPROVED` and was not edited. E3-S1 R9 and AC7 stay UNVERIFIED.
+
+Commands on 27 Dec 2026, in the open project folder:
+
+- `cmake --build build` of `e3_st8_wait`, `e3_st7_queue`, `e3_st6_udp`, `e3_st5_gap`, `e3_st4_mold`, `e3_st3_file`, `e3_st2_map`, `e3_st1_frame`, `st2_rest`, and `lob`. `lob` and `e3_st8_wait` compiled with `-g -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Werror` and no `-fsanitize`. `LOB_SANITIZE=OFF`.
+- `./build/e3_st7_queue` passed 6 tests: `Ac32NewQueueIsEmpty`, `Ac33BadCapacityCreatesNoQueue`, `Ac34AddCrossesTheQueue`, `Ac35CancelCrossesTheQueue`, `Ac36ModifyCrossesTheQueue`, and `Ac43FullAndEmptyReports`.
+- `./build/e3_st8_wait` passed 3 tests: `Ac37CommandsLeaveInOfferOrder`, `Ac38FullQueueWaitsAndDropsNothing`, and `Ac39WorkedTrace`.
+- `./build/e3_st1_frame` passed 8 tests. `./build/e3_st2_map` passed 9 tests. `./build/e3_st3_file` passed 1 test. `./build/e3_st4_mold` passed 5 tests. `./build/e3_st5_gap` passed 5 tests. `./build/e3_st6_udp` passed 1 test. `./build/st2_rest` passed 5 tests.
+- `ctest --test-dir build -R 'e3_st1|e3_st2|e3_st3|e3_st4|e3_st5|e3_st6|e3_st7|e3_st8'` passed 8 of 8.
+- `src/spsc_queue.cpp` loads the opposite index with `memory_order_acquire` and stores the published index with `memory_order_release`. The slot index uses `mask_`, which is capacity minus one.
+- `include/lob/spsc_queue.hpp` and `src/spsc_queue.cpp` contain no `OrderBook` or `PooledOrderBook` name, and they start no thread and pin no core. `offer` waits with a short sleep.
+- `include/lob/order_book.hpp`, `src/order_book.cpp`, `include/lob/pooled_order_book.hpp`, `src/pooled_order_book.cpp`, `include/lob/itch_decoder.hpp`, and `src/itch_decoder.cpp` have no diff.
+- The session worktree has no `build/` directory.
+
+## R29 - SpscQueue owns the ring (Sub-Task: ST7)
+Status: PASS
+
+### Implementation
+- `include/lob/spsc_queue.hpp`
+- `src/spsc_queue.cpp`
+- `SpscQueue::create` builds the ring. The queue does not call the book.
+
+### Evidence
+- `Ac32NewQueueIsEmpty` constructed capacity `4`.
+- The queue sources include no book header.
+
+### Acceptance Criteria
+- AC32: PASS
+
+## R30 - Capacity is a power of two (Sub-Task: ST7)
+Status: PASS
+
+### Evidence
+- `Ac33BadCapacityCreatesNoQueue` returned no queue for capacity `0` and capacity `3`.
+- `Ac39WorkedTrace` also returned no queue for capacity `3`.
+
+### Acceptance Criteria
+- AC33: PASS
+
+## R31 - One translated command per slot (Sub-Task: ST7)
+Status: PASS
+
+### Evidence
+- `Ac34AddCrossesTheQueue` took buy `#1` at `100` for `10` with `GTC`.
+- `Ac35CancelCrossesTheQueue` took cancel of `#1`.
+- `Ac36ModifyCrossesTheQueue` took modify of `#1` to price `101` and quantity `8`.
+
+### Acceptance Criteria
+- AC34: PASS
+- AC35: PASS
+- AC36: PASS
+
+## R32 - Producer writes and consumer reads (Sub-Task: ST8)
+Status: PASS
+
+### Implementation
+- `offer` writes the slot, then stores the producer index with `release`.
+- `take` loads the producer index with `acquire` before reading the slot, then stores the consumer index with `release`.
+
+### Evidence
+- `Ac34AddCrossesTheQueue` returned the offered add.
+- `Ac38FullQueueWaitsAndDropsNothing` took `#1`, then `#2`, `#3`, `#4`, and `#5` after the ring wrapped.
+
+### Acceptance Criteria
+- AC34: PASS
+- AC38: PASS
+
+## R33 - Empty take (Sub-Task: ST7)
+Status: PASS
+
+### Evidence
+- `Ac32NewQueueIsEmpty` returned no command from the empty queue, and the queue stayed empty.
+- `Ac39WorkedTrace` step 1 returned no command.
+
+### Acceptance Criteria
+- AC32: PASS
+- AC39: PASS
+
+## R34 - Offer and take keep the command (Sub-Task: ST8)
+Status: PASS
+
+### Evidence
+- `Ac37CommandsLeaveInOfferOrder` took the add, then the cancel.
+- `Ac34AddCrossesTheQueue`, `Ac35CancelCrossesTheQueue`, and `Ac36ModifyCrossesTheQueue` returned the offered fields.
+
+### Acceptance Criteria
+- AC34: PASS
+- AC35: PASS
+- AC36: PASS
+- AC37: PASS
+
+## R35 - Full queue waits (Sub-Task: ST8)
+Status: PASS
+
+### Evidence
+- `Ac38FullQueueWaitsAndDropsNothing` filled capacity `4`. The fifth offer had not completed after 20 milliseconds while the queue stayed full. After the take of `#1`, the fifth offer completed. The later takes returned `#2`, `#3`, `#4`, and `#5`.
+
+### Acceptance Criteria
+- AC38: PASS
+- AC39: PASS
+
+## R36 - Worked trace capacity (Sub-Task: ST8)
+Status: PASS
+
+### Evidence
+- `Ac39WorkedTrace` used capacity `4` and passed steps 1 through 6.
+
+### Acceptance Criteria
+- AC39: PASS
+
+## R37 - OrderBook stays the oracle (Sub-Task: ST9)
+Status: PASS
+
+### Evidence
+- The S3 sources contain no `OrderBook` name.
+- `include/lob/order_book.hpp` and `src/order_book.cpp` have no diff.
+
+### Acceptance Criteria
+- AC40: PASS
+
+## R38 - Later pipeline pieces stay out (Sub-Task: ST9)
+Status: PASS
+
+### Evidence
+- The queue sources start no thread and pin no core.
+- The ST8 test starts one producer thread only to observe the full-queue wait.
+
+### Acceptance Criteria
+- AC41: PASS
+
+## R39 - S1 and S2 rules stay (Sub-Task: ST9)
+Status: PASS
+
+### Evidence
+- `ctest --test-dir build -R 'e3_st1|e3_st2|e3_st3|e3_st4|e3_st5|e3_st6'` passed as part of the 8 of 8 run.
+- The decoder sources have no diff.
+
+### Acceptance Criteria
+- AC42: PASS
+
+## R40 - Queue reports empty and full (Sub-Task: ST7)
+Status: PASS
+
+### Evidence
+- `Ac32NewQueueIsEmpty` reported empty and not full.
+- `Ac43FullAndEmptyReports` reported full after four offers, neither empty nor full after one take, and empty after the remaining commands were taken.
+
+### Acceptance Criteria
+- AC32: PASS
+- AC43: PASS
+
+## E3-S3 story status
+PASS
+
+R29 through R40 passed. AC32 through AC43 passed. No executed S3 check failed.
+
 # Final Status
 UNVERIFIED
 
@@ -251,6 +615,8 @@ UNVERIFIED
 - On 26 Dec 2026 a later probe tried the AC7 later-message sentence. A 20-byte buffer starting with `A` returned `Failed` `Truncated`, and the book stayed empty. The same 20-byte prefix followed by a complete `A` for `#2` was 56 bytes, with 55 bytes after the type byte. That buffer is not the AC7 precondition of fewer than 35 more bytes. The decoder returned `Skipped` and then `UnknownType`. `#2` was not resting. A 35-byte prefix followed by the same later `A` returned `Applied` at sequence `1`, then `UnknownType`. The later-message sentence still was not executed on a buffer that meets the AC7 length precondition.
 - No executed check failed. Story close-out does not start while verification is UNVERIFIED.
 - On 27 Dec 2026 the user asked to close E3-S1 and to start E3-S2 and E3-S3. That close-out publishes the implemented decoder. It does not change this record from UNVERIFIED, and it does not mark AC7 or R9 PASS.
+- On 27 Dec 2026 `/verify` ST4, ST5, and ST6 passed R17 through R28 and AC19 through AC31. The combined specification record stays UNVERIFIED because E3-S1 R9 and AC7 remain UNVERIFIED. That S2 pass does not mark E3-S1 PASS.
+- On 27 Dec 2026 `/verify` ST7, ST8, and ST9 passed R29 through R40 and AC32 through AC43. The combined specification record stays UNVERIFIED because E3-S1 R9 and AC7 remain UNVERIFIED. That S3 pass does not mark E3-S1 PASS.
 
 ## Traceability
 - R1 -> ST1 -> plan R1 -> `ItchDecoder` -> `Ac1EmptyBufferLeavesSequenceOne` -> AC1 -> PASS
@@ -269,3 +635,27 @@ UNVERIFIED
 - R13 -> ST2 -> plan R13 -> existing book rules -> AC10, AC14 -> PASS
 - R14 -> ST2 -> plan R14 -> worked trace -> AC14 -> PASS
 - R15 -> ST3 -> plan R15 -> `OrderBook` not fed -> AC16, AC17 -> PASS
+- R17 -> ST4 -> plan R17 -> `MoldUdp64Receiver` -> `Ac19EmptyPacketBufferLeavesTheBook` -> AC19 -> PASS
+- R18 -> ST4 -> plan R18 -> file and packet buffer -> AC19, AC20, AC26 -> PASS
+- R19 -> ST6 -> plan R19 -> POSIX multicast -> `Ac27LiveDatagramUsesThePacketRules` -> AC27 -> PASS
+- R20 -> ST4 -> plan R20 -> packet layout -> AC21, AC31 -> PASS
+- R21 -> ST4 -> plan R21 -> expected sequence -> AC21, AC30, AC31 -> PASS
+- R22 -> ST5 -> plan R22 -> gap records and continues -> AC22 -> PASS
+- R23 -> ST5 -> plan R23 -> skip duplicate and older -> AC23 -> PASS
+- R24 -> ST5 -> plan R24 -> bad packet and missing file -> AC20, AC24, and the R24 probe -> PASS
+- R25 -> ST5 -> plan R25 -> later message after a gap -> AC22, AC25 -> PASS
+- R26 -> ST4 -> plan R26 -> S1 decoder rules stay -> AC21, AC25 -> PASS
+- R27 -> ST6 -> plan R27 -> `OrderBook` not fed -> AC28 -> PASS
+- R28 -> ST6 -> plan R28 -> no SPSC, thread, or pin -> AC29 -> PASS
+- R29 -> ST7 -> plan R29 -> `SpscQueue` -> `Ac32NewQueueIsEmpty` -> AC32 -> PASS
+- R30 -> ST7 -> plan R30 -> power-of-two capacity -> AC33 -> PASS
+- R31 -> ST7 -> plan R31 -> one command per slot -> AC34, AC35, AC36 -> PASS
+- R32 -> ST8 -> plan R32 -> `acquire` and `release` -> AC34, AC38 -> PASS
+- R33 -> ST7 -> plan R33 -> empty take -> AC32, AC39 -> PASS
+- R34 -> ST8 -> plan R34 -> offer and take -> AC34, AC35, AC36, AC37 -> PASS
+- R35 -> ST8 -> plan R35 -> full queue waits -> AC38, AC39 -> PASS
+- R36 -> ST8 -> plan R36 -> worked trace -> AC39 -> PASS
+- R37 -> ST9 -> plan R37 -> `OrderBook` not fed -> AC40 -> PASS
+- R38 -> ST9 -> plan R38 -> no pipeline thread or pin -> AC41 -> PASS
+- R39 -> ST9 -> plan R39 -> S1 and S2 tests still pass -> AC42 -> PASS
+- R40 -> ST7 -> plan R40 -> empty and full reports -> AC32, AC43 -> PASS

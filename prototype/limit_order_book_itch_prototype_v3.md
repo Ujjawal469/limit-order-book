@@ -1,7 +1,7 @@
 # Prototype v3: E3-S3 Lock-Free SPSC
 
 ## Status
-In review as pull request 20: https://github.com/Ujjawal469/limit-order-book/pull/20. This version covers **Epic 3 S3 only**. It does not replace Epic 1 prototype v1 through v5, Epic 2 prototype v1 through v6, or Epic 3 prototype v1 or v2. Prototype v2 for E3-S2 is accepted at `0f8b047`. E3-S1 verification stays `UNVERIFIED`.
+Accepted. Pull request 20 merged to `main` at `a32f61b`. This version covers **Epic 3 S3 only**. It does not replace Epic 1 prototype v1 through v5, Epic 2 prototype v1 through v6, or Epic 3 prototype v1 or v2. Prototype v2 for E3-S2 is accepted at `0f8b047`. E3-S1 verification stays `UNVERIFIED`.
 
 ## Epic Reference
 `pre-prototype/limit_order_book_itch_epic.md`

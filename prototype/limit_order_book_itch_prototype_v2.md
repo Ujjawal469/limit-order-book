@@ -1,7 +1,7 @@
 # Prototype v2: E3-S2 MoldUDP64 Sequence and Gaps
 
 ## Status
-In review. Pull request: https://github.com/Ujjawal469/limit-order-book/pull/19. This version covers **Epic 3 S2 only**. It does not replace Epic 1 prototype v1 through v5, Epic 2 prototype v1 through v6, or Epic 3 prototype v1. Prototype v1 for E3-S1 is accepted at `e4ef413`. E3-S1 verification stays `UNVERIFIED`.
+Accepted. Pull request 19 merged to `main` at `0f8b047`. This version covers **Epic 3 S2 only**. It does not replace Epic 1 prototype v1 through v5, Epic 2 prototype v1 through v6, or Epic 3 prototype v1. Prototype v1 for E3-S1 is accepted at `e4ef413`. E3-S1 verification stays `UNVERIFIED`.
 
 ## Epic Reference
 `pre-prototype/limit_order_book_itch_epic.md`

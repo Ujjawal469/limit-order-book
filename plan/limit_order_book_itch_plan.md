@@ -1,8 +1,9 @@
-# Implementation Plan: E3-S1 ITCH Decoder
+# Implementation Plan: E3-S1 ITCH Decoder, E3-S2 MoldUDP64 Sequence and Gaps, and E3-S3 Lock-Free SPSC
 
 ## Scope
 - Specification: `specify/limit_order_book_itch_spec.md` (`APPROVED`)
 - Sub-Tasks: `specify/limit_order_book_itch_subtasks.md`
+- On 27 Dec 2026 the user asked for all E3-S2 planning, implementation, and verification. This update plans ST4, ST5, and ST6. R1–R16 stay the S1 plan. S2 is R17–R28 and AC19–AC31.
 - ST1 is planned and implemented: R1, R2, R3, R5, R6, R8, R9, R10, R16, and AC1, AC2, AC5, AC6, AC7, AC8, AC9, and AC18. Those sections stay.
 - `/verify` ST1 on 26 Dec 2026 is `UNVERIFIED`. R9 and AC7 are UNVERIFIED. No executed check failed.
 - This update plans **ST2**: R4, R7, R11, R12, R13, R14, and AC3, AC4, AC10, AC11, AC12, AC13, AC14, and AC15.
@@ -370,3 +371,449 @@
 - `./build/e3_st2_map`
 - `./build/e3_st1_frame`
 - `ctest --test-dir build -R 'e3_st1|e3_st2|e3_st3'`
+
+## S2 Scope
+- `MoldUdp64Receiver` holds a caller-owned `ItchDecoder`. It does not create a book.
+- The receiver exposes the next expected MoldUDP64 sequence so AC21, AC24, and AC30 can observe it. The query is empty before the first accepted packet.
+- A packet result carries the packet sequence, a packet status, an optional packet reason, and the decoder results for messages that were passed on.
+- Packet statuses are `Applied`, `Skipped`, `Gap`, and `Failed`. Packet reasons are `IoError` and `BadPacket`.
+- A buffer may contain one or more packets. The receiver walks packets until the buffer ends.
+- `OrderBook` and `PooledOrderBook` sources stay unchanged. `ItchDecoder` sources stay unchanged.
+- Compile in the open project folder. Do not create a `build/` directory in the session worktree. Patch each `CMakeLists.txt` in place.
+
+## R17 - MoldUDP64 receiver owns the decoder handoff (Sub-Task: ST4)
+
+### Files
+- `include/lob/mold_udp64_receiver.hpp`
+- `src/mold_udp64_receiver.cpp`
+- `tests/e3_st4_mold.cpp`
+- `CMakeLists.txt`
+
+### Changes
+- Add `MoldUdp64Receiver`. The constructor takes an `ItchDecoder` reference.
+- The receiver starts no thread and pins no core.
+- The receiver sources do not include `order_book.hpp`.
+
+### Tests
+- `tests/e3_st4_mold.cpp` constructs the receiver with an `ItchDecoder` on `create(4, 5, 90, 110, Direct)` and symbol `S`.
+
+### Verification
+- Build and run `e3_st4_mold`.
+
+## R18 - File path or packet buffer (Sub-Task: ST4)
+
+### Files
+- `include/lob/mold_udp64_receiver.hpp`
+- `src/mold_udp64_receiver.cpp`
+- `tests/e3_st4_mold.cpp`
+
+### Changes
+- `receive_buffer` walks the packet bytes. An empty buffer returns no packet results.
+- `receive_file` reads the file bytes and calls `receive_buffer`.
+- A missing file returns one `Failed` packet result with `IoError`. That missing-file case is executed in ST5 with AC20.
+
+### Tests
+- AC19 empty buffer.
+- AC26 file bytes match the AC21 buffer.
+
+### Verification
+- `./build/e3_st4_mold`
+
+## R20 - Packet layout (Sub-Task: ST4)
+
+### Files
+- `src/mold_udp64_receiver.cpp`
+- `tests/e3_st4_mold.cpp`
+
+### Changes
+- Read the 10-byte session, the 8-byte big-endian sequence, and the 2-byte big-endian count.
+- For each count, read a 2-byte big-endian length and that many ITCH bytes, then call `ItchDecoder::decode_buffer` on that message.
+- Do not filter on the session. AC31 uses a different session and still applies the packet by sequence.
+
+### Tests
+- AC21 and AC31.
+
+### Verification
+- `./build/e3_st4_mold`
+
+## R21 - Expected sequence (Sub-Task: ST4)
+
+### Files
+- `include/lob/mold_udp64_receiver.hpp`
+- `src/mold_udp64_receiver.cpp`
+- `tests/e3_st4_mold.cpp`
+
+### Changes
+- The first accepted packet sets the expected sequence to packet sequence plus message count.
+- A later packet whose sequence equals the expected sequence is applied, and the expected sequence advances by the count.
+- Count `0` applies no message. If that packet sequence is the expected sequence, the expected sequence advances by `0`.
+
+### Tests
+- AC21, AC30, and AC31.
+
+### Verification
+- `./build/e3_st4_mold`
+
+## R26 - S1 decoder rules stay (Sub-Task: ST4)
+
+### Files
+- `src/mold_udp64_receiver.cpp`
+- `src/itch_decoder.cpp`
+
+### Changes
+- Each extracted ITCH message is passed to the existing decoder. ST4 does not change decoder mapping, symbol filter, or decoder reasons.
+
+### Tests
+- AC21 checks the applied add and book sequence `1`.
+- Re-run `./build/e3_st1_frame` and `./build/e3_st2_map`.
+
+### Verification
+- `./build/e3_st4_mold`
+- `./build/e3_st1_frame`
+- `./build/e3_st2_map`
+
+## ST4 Final Verification
+- Build `e3_st4_mold`, `e3_st1_frame`, `e3_st2_map`, and `e3_st3_file` in the open project folder with `LOB_SANITIZE=OFF`.
+- `./build/e3_st4_mold`
+- `ctest --test-dir build -R 'e3_st1|e3_st2|e3_st3|e3_st4'`
+
+## R22 - Gap records and continues (Sub-Task: ST5)
+
+### Files
+- `src/mold_udp64_receiver.cpp`
+- `tests/e3_st5_gap.cpp`
+
+### Changes
+- A packet sequence greater than the expected sequence records `Gap` and still applies that packet's messages.
+- The expected sequence then advances from that packet.
+- The gap itself consumes no book sequence.
+
+### Tests
+- AC22.
+
+### Verification
+- `./build/e3_st5_gap`
+
+## R23 - Duplicate and older sequences are skipped (Sub-Task: ST5)
+
+### Files
+- `src/mold_udp64_receiver.cpp`
+- `tests/e3_st5_gap.cpp`
+
+### Changes
+- A duplicate sequence and an older sequence are `Skipped`. Messages are not applied again. The book is unchanged. The expected sequence does not move backward.
+
+### Tests
+- AC23.
+
+### Verification
+- `./build/e3_st5_gap`
+
+## R24 - Bad packet (Sub-Task: ST5)
+
+### Files
+- `src/mold_udp64_receiver.cpp`
+- `tests/e3_st5_gap.cpp`
+
+### Changes
+- A packet shorter than 20 bytes, a truncated length, a message that runs past the packet, or trailing bytes after the counted messages is `BadPacket`.
+- That packet is not applied. The book is unchanged. The expected sequence does not advance.
+- A missing packet file is `IoError`.
+
+### Tests
+- AC20 and AC24.
+
+### Verification
+- `./build/e3_st5_gap`
+
+## R25 - Later message after a gap (Sub-Task: ST5)
+
+### Files
+- `src/mold_udp64_receiver.cpp`
+- `tests/e3_st5_gap.cpp`
+
+### Changes
+- After a gap, a later message is still passed to the decoder.
+- A delete of an order that never arrived keeps the book reject. That reject is not `Gap` and not `BadPacket`.
+
+### Tests
+- AC25.
+
+### Verification
+- `./build/e3_st5_gap`
+
+## ST5 Final Verification
+- Build `e3_st5_gap` and the earlier E3 tests in the open project folder.
+- `./build/e3_st5_gap`
+- `ctest --test-dir build -R 'e3_st1|e3_st2|e3_st3|e3_st4|e3_st5'`
+
+## R19 - Live UDP multicast (Sub-Task: ST6)
+
+### Files
+- `include/lob/mold_udp64_receiver.hpp`
+- `src/mold_udp64_receiver.cpp`
+- `tests/e3_st6_udp.cpp`
+
+### Changes
+- `bind_multicast` takes the group, the port, and the local interface.
+- Use POSIX sockets: create a UDP socket, bind the port, and join the multicast group on that interface.
+- `receive_datagram` reads one datagram and applies the same packet rules as a buffer packet.
+
+### Tests
+- AC27 sends the AC21 packet to the bound group and port on the local interface and checks the same book result as the buffer path.
+
+### Verification
+- `./build/e3_st6_udp`
+
+## R27 - OrderBook stays the oracle (Sub-Task: ST6)
+
+### Files
+- `src/mold_udp64_receiver.cpp`
+- `include/lob/mold_udp64_receiver.hpp`
+
+### Changes
+- S2 sources do not call `OrderBook` and do not include `order_book.hpp`.
+
+### Tests
+- Inspect the S2 sources.
+- `git diff` of the `OrderBook` sources.
+
+### Verification
+- Source inspection.
+
+## R28 - Later pipeline pieces stay out (Sub-Task: ST6)
+
+### Files
+- `src/mold_udp64_receiver.cpp`
+- `include/lob/mold_udp64_receiver.hpp`
+
+### Changes
+- S2 adds no SPSC queue, no second thread, and no core pin.
+
+### Tests
+- Inspect the S2 sources for thread, queue, and pin names.
+
+### Verification
+- Source inspection.
+
+## ST6 Final Verification
+- Build `e3_st6_udp` and the earlier E3 tests in the open project folder.
+- `./build/e3_st6_udp`
+- `ctest --test-dir build -R 'e3_st1|e3_st2|e3_st3|e3_st4|e3_st5|e3_st6'`
+- Re-run `./build/st2_rest`.
+
+## S3 Scope
+- On 27 Dec 2026 the user approved the E3-S3 specification. This update plans ST7, ST8, and ST9. R1–R28 stay the earlier plan. S3 is R29–R40 and AC32–AC43.
+- `SpscQueue::create` returns a queue only when the capacity is a power of two and greater than zero.
+- One slot holds one `QueueCommand`: add, cancel, or modify.
+- `offer` waits while the queue is full. `take` returns no command when the queue is empty.
+- The producer publishes with `release`. The consumer observes with `acquire`.
+- The queue does not call `PooledOrderBook` or `OrderBook`.
+- S3 starts no ingress thread, no matcher thread, and no core pin. A test may use one producer thread and one consumer thread to observe the full-queue wait.
+- Compile in the open project folder. Do not create a `build/` directory in the session worktree. Patch each `CMakeLists.txt` in place.
+
+## R29 - SpscQueue owns the ring (Sub-Task: ST7)
+
+### Files
+- `include/lob/spsc_queue.hpp`
+- `src/spsc_queue.cpp`
+- `tests/e3_st7_queue.cpp`
+- `CMakeLists.txt`
+
+### Changes
+- Add `SpscQueue`. `create` takes the capacity.
+- The queue stores commands only. It does not include the book headers.
+
+### Tests
+- AC32 constructs capacity `4`.
+
+### Verification
+- Build and run `e3_st7_queue`.
+
+## R30 - Capacity is a power of two (Sub-Task: ST7)
+
+### Files
+- `src/spsc_queue.cpp`
+- `tests/e3_st7_queue.cpp`
+
+### Changes
+- `create` returns no queue for capacity `0` or a capacity that is not a power of two.
+
+### Tests
+- AC33.
+
+### Verification
+- `./build/e3_st7_queue`
+
+## R31 - One translated command per slot (Sub-Task: ST7)
+
+### Files
+- `include/lob/spsc_queue.hpp`
+- `src/spsc_queue.cpp`
+- `tests/e3_st7_queue.cpp`
+
+### Changes
+- An add command carries order id, side, price, quantity, and `GTC`.
+- A cancel command carries the order id.
+- A modify command carries the order id, the new price, and the new quantity.
+
+### Tests
+- AC34, AC35, and AC36.
+
+### Verification
+- `./build/e3_st7_queue`
+
+## R33 - Empty take (Sub-Task: ST7)
+
+### Files
+- `src/spsc_queue.cpp`
+- `tests/e3_st7_queue.cpp`
+
+### Changes
+- A take from an empty queue returns no command.
+
+### Tests
+- AC32.
+
+### Verification
+- `./build/e3_st7_queue`
+
+## R40 - Queue reports empty and full (Sub-Task: ST7)
+
+### Files
+- `include/lob/spsc_queue.hpp`
+- `src/spsc_queue.cpp`
+- `tests/e3_st7_queue.cpp`
+
+### Changes
+- `empty` and `full` report the queue state.
+
+### Tests
+- AC32 and AC43.
+
+### Verification
+- `./build/e3_st7_queue`
+
+## ST7 Final Verification
+- Build `e3_st7_queue` in the open project folder with `LOB_SANITIZE=OFF`.
+- `./build/e3_st7_queue`
+
+## R32 - Producer writes and consumer reads (Sub-Task: ST8)
+
+### Files
+- `src/spsc_queue.cpp`
+- `tests/e3_st8_wait.cpp`
+
+### Changes
+- The producer writes the slot, then stores the producer index with `release`.
+- The consumer loads the producer index with `acquire` before reading the slot.
+- The consumer frees the slot by storing the consumer index with `release`.
+- The slot index is the ring index masked with capacity minus one.
+
+### Tests
+- AC34 already checks one add. ST8 checks order and the full-queue wait.
+
+### Verification
+- `./build/e3_st8_wait`
+
+## R34 - Offer and take keep the command (Sub-Task: ST8)
+
+### Files
+- `src/spsc_queue.cpp`
+- `tests/e3_st8_wait.cpp`
+
+### Changes
+- Commands leave in offer order.
+
+### Tests
+- AC37.
+
+### Verification
+- `./build/e3_st8_wait`
+
+## R35 - Full queue waits (Sub-Task: ST8)
+
+### Files
+- `src/spsc_queue.cpp`
+- `tests/e3_st8_wait.cpp`
+
+### Changes
+- `offer` waits while the queue is full. It does not drop the command and does not overwrite an unread slot.
+- The wait uses a short pause and checks again. There is no latency target.
+
+### Tests
+- AC38. The test uses one producer thread for the fifth offer and the caller thread as the consumer.
+
+### Verification
+- `./build/e3_st8_wait`
+
+## R36 - Worked trace capacity (Sub-Task: ST8)
+
+### Files
+- `tests/e3_st8_wait.cpp`
+
+### Changes
+- The trace uses capacity `4`.
+
+### Tests
+- AC39.
+
+### Verification
+- `./build/e3_st8_wait`
+
+## ST8 Final Verification
+- Build `e3_st8_wait` and `e3_st7_queue` in the open project folder.
+- `./build/e3_st8_wait`
+- `./build/e3_st7_queue`
+
+## R37 - OrderBook stays the oracle (Sub-Task: ST9)
+
+### Files
+- `src/spsc_queue.cpp`
+- `include/lob/spsc_queue.hpp`
+
+### Changes
+- S3 sources do not call `OrderBook` and do not include `order_book.hpp`.
+
+### Tests
+- AC40 is checked by source inspection and by confirming the `OrderBook` sources have no diff.
+
+### Verification
+- Source inspection.
+
+## R38 - Later pipeline pieces stay out (Sub-Task: ST9)
+
+### Files
+- `src/spsc_queue.cpp`
+- `include/lob/spsc_queue.hpp`
+
+### Changes
+- The queue starts no thread and pins no core.
+
+### Tests
+- AC41 is checked by source inspection of the queue sources.
+
+### Verification
+- Source inspection.
+
+## R39 - S1 and S2 rules stay (Sub-Task: ST9)
+
+### Files
+- `src/itch_decoder.cpp`
+- `src/mold_udp64_receiver.cpp`
+
+### Changes
+- S3 does not change the decoder or the receiver.
+
+### Tests
+- AC42 re-runs the S1 and S2 tests.
+
+### Verification
+- `ctest --test-dir build -R 'e3_st1|e3_st2|e3_st3|e3_st4|e3_st5|e3_st6|e3_st7|e3_st8'`
+
+## ST9 Final Verification
+- Build the E3 tests in the open project folder.
+- `./build/e3_st7_queue`
+- `./build/e3_st8_wait`
+- `ctest --test-dir build -R 'e3_st1|e3_st2|e3_st3|e3_st4|e3_st5|e3_st6|e3_st7|e3_st8'`
+- Re-run `./build/st2_rest`.
