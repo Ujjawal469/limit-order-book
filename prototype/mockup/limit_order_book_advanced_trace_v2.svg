@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420">
+  <title>E4-S2 worked trace — buy stop at 101</title>
+  <rect width="1100" height="420" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S2 worked trace — buy stop at 101</text>
+  <text x="40" y="80" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">1. Sell #1 at 101 for 5 rests.</text>
+  <text x="40" y="108" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">2. Buy stop #2 at 101 for 2 arms and stays hidden.</text>
+  <text x="40" y="136" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">3. Buy #3 at 100 does not trade. The stop stays armed.</text>
+  <text x="40" y="164" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">4. Buy #4 at 101 trades at 101 and triggers the stop.</text>
+  <text x="40" y="192" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">5. The triggered stop matches 2 and does not rest.</text>
+</svg>
