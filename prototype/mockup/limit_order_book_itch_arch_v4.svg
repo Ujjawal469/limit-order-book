@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560">
+  <title>Epic 3 S4 architecture, v4</title>
+  <rect width="1100" height="560" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E3-S4 architecture — ItchPipeline</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Two pinned threads. Ingress translates. The matcher applies. One SPSC queue joins them.</text>
+
+  <rect x="40" y="110" width="280" height="220" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="180" y="146" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Ingress thread</text>
+  <text x="180" y="180" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Pinned to the ingress core</text>
+  <text x="180" y="208" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Buffer, file, or live UDP</text>
+  <text x="180" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">MoldUDP64 sequence and gaps</text>
+  <text x="180" y="264" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Translates ITCH</text>
+  <text x="180" y="296" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Does not write the book</text>
+
+  <rect x="400" y="110" width="300" height="220" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="550" y="146" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">SpscQueue</text>
+  <text x="550" y="180" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Power-of-two capacity</text>
+  <text x="550" y="208" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">acquire and release</text>
+  <text x="550" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Add, cancel, modify, reduce</text>
+  <text x="550" y="280" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Full queue waits</text>
+
+  <rect x="780" y="110" width="280" height="220" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="920" y="146" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Matcher thread</text>
+  <text x="920" y="180" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Pinned to the matcher core</text>
+  <text x="920" y="208" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Only book writer</text>
+  <text x="920" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Applies add, cancel, modify</text>
+  <text x="920" y="264" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Reduce looks up remaining</text>
+  <text x="920" y="296" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">PooledOrderBook</text>
+
+  <rect x="180" y="380" width="740" height="120" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="550" y="424" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Caller</text>
+  <text x="550" y="456" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">Chooses the two cores, starts the pipeline, stops and joins, then reads the book.</text>
+
+  <line x1="320" y1="220" x2="400" y2="220" stroke="#1c1917" stroke-width="2"/>
+  <line x1="700" y1="220" x2="780" y2="220" stroke="#1c1917" stroke-width="2"/>
+</svg>

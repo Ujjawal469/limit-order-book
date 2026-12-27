@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="520" viewBox="0 0 1100 520">
+  <title>Epic 3 S4 thread and queue layout, v4</title>
+  <rect width="1100" height="520" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E3-S4 thread and queue layout</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">The book stays on the matcher side. Each thread has one caller-chosen core.</text>
+
+  <rect x="40" y="110" width="300" height="160" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="190" y="146" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Ingress core</text>
+  <text x="190" y="180" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Caller-chosen core id</text>
+  <text x="190" y="208" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">pthread_setaffinity_np</text>
+  <text x="190" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Sequence and expected next</text>
+
+  <rect x="400" y="110" width="300" height="160" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="550" y="146" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Queue slots</text>
+  <text x="550" y="180" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Capacity power of two</text>
+  <text x="550" y="208" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">One command per slot</text>
+  <text x="550" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Reduce carries id and shares</text>
+
+  <rect x="760" y="110" width="300" height="160" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="910" y="146" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Matcher core</text>
+  <text x="910" y="180" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Caller-chosen core id</text>
+  <text x="910" y="208" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">pthread_setaffinity_np</text>
+  <text x="910" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">PooledOrderBook writes</text>
+
+  <rect x="180" y="320" width="740" height="140" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="550" y="364" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Ownership</text>
+  <text x="550" y="396" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">Ingress never reads remaining quantity. The matcher looks up E, C, and X.</text>
+  <text x="550" y="424" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">OrderBook is not stored in the pipeline.</text>
+</svg>
