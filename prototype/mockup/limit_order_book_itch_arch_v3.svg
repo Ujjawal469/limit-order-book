@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560">
+  <title>Epic 3 S3 architecture, v3</title>
+  <rect width="1100" height="560" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E3-S3 architecture — SpscQueue</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">One producer and one consumer. The two pinned threads stay in S4. The queue does not decode or match.</text>
+
+  <rect x="40" y="120" width="260" height="200" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="170" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Producer</text>
+  <text x="170" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Only writer</text>
+  <text x="170" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Offers one translated command</text>
+  <text x="170" y="256" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Waits when the ring is full</text>
+
+  <rect x="400" y="120" width="300" height="200" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="550" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">SpscQueue</text>
+  <text x="550" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Power-of-two capacity</text>
+  <text x="550" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">acquire and release</text>
+  <text x="550" y="248" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">One command per slot</text>
+  <text x="550" y="280" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">No drop on a full queue</text>
+
+  <rect x="800" y="120" width="260" height="200" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="930" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Consumer</text>
+  <text x="930" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Only reader</text>
+  <text x="930" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Takes one translated command</text>
+  <text x="930" y="256" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Does not apply the book in S3</text>
+
+  <rect x="250" y="380" width="600" height="120" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="550" y="424" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Later stories</text>
+  <text x="550" y="456" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">S4 pins the ingress thread and the matcher thread and joins them with this queue.</text>
+
+  <line x1="300" y1="220" x2="400" y2="220" stroke="#1c1917" stroke-width="2"/>
+  <line x1="700" y1="220" x2="800" y2="220" stroke="#1c1917" stroke-width="2"/>
+</svg>
