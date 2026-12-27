@@ -1,7 +1,7 @@
 # Prototype v4: E3-S4 Core-Pinned Pipeline
 
 ## Status
-In review. This version covers **Epic 3 S4 only**. It does not replace Epic 1 prototype v1 through v5, Epic 2 prototype v1 through v6, or Epic 3 prototype v1 through v3. Prototype v3 for E3-S3 is accepted at `a32f61b`. E3-S1 verification stays `UNVERIFIED`.
+In review. Pull request 23 is https://github.com/Ujjawal469/limit-order-book/pull/23. This version covers **Epic 3 S4 only**. It does not replace Epic 1 prototype v1 through v5, Epic 2 prototype v1 through v6, or Epic 3 prototype v1 through v3. Prototype v3 for E3-S3 is accepted at `a32f61b`. E3-S1 verification stays `UNVERIFIED`.
 
 ## Epic Reference
 `pre-prototype/limit_order_book_itch_epic.md`
