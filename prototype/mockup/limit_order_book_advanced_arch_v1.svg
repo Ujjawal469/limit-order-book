@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="680" viewBox="0 0 1100 680">
+  <title>Epic 4 S1 architecture, v1</title>
+  <rect width="1100" height="680" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S1 architecture — iceberg on PooledOrderBook</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">One caller thread. OrderBook stays unchanged. This version covers S1 only.</text>
+  <rect x="40" y="110" width="250" height="240" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="165" y="145" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">Caller</text>
+  <text x="165" y="180" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13">add_iceberg</text>
+  <text x="165" y="206" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13">cancel, depth, find_order</text>
+  <text x="165" y="240" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Synchronous command</text>
+  <text x="165" y="264" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">No Epic 3 pipeline change</text>
+  <rect x="390" y="110" width="320" height="240" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="550" y="145" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">PooledOrderBook</text>
+  <text x="550" y="180" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13">Match the full total quantity</text>
+  <text x="550" y="206" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13">Rest only the display slice</text>
+  <text x="550" y="232" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13">Keep the hidden reserve</text>
+  <text x="550" y="258" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13">Replenish at the tail</text>
+  <rect x="800" y="110" width="250" height="240" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="925" y="145" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">OrderBook</text>
+  <text x="925" y="185" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13">Unchanged oracle</text>
+  <text x="925" y="215" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13">No iceberg method</text>
+  <text x="925" y="255" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">S1 tests check the new rules</text>
+  <text x="40" y="420" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Later stories: stop, self-trade prevention, auction, routing, risk limits, and tests.</text>
+
+</svg>

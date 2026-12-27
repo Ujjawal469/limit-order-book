@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="680" viewBox="0 0 1100 680">
+  <title>Epic 4 S1 iceberg states, v1</title>
+  <rect width="1100" height="680" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S1 states — iceberg lifecycle</text>
+  <rect x="40" y="100" width="180" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="130" y="140" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Submitted</text>
+  <rect x="280" y="100" width="180" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="370" y="140" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Rejected</text>
+  <rect x="520" y="100" width="180" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="610" y="140" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Resting display</text>
+  <rect x="760" y="100" width="200" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="860" y="140" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Replenished at tail</text>
+  <rect x="520" y="240" width="180" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="610" y="280" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Filled or cancelled</text>
+  <text x="40" y="380" font-family="Segoe UI, sans-serif" font-size="14">A partial display fill stays in the same queue place. A full display fill with reserve left becomes a new tail slice. No reserve left ends the order.</text>
+
+</svg>

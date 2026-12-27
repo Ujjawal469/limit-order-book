@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="340" viewBox="0 0 1100 340">
+  <title>Epic 4 S1 iceberg trace, v1</title>
+  <rect width="1100" height="340" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S1 worked trace — display 4, total 10</text>
+  <text x="40" y="80" font-family="Segoe UI, sans-serif" font-size="14">1. Sell iceberg #1 at 100 rests display 4. Hidden reserve 6. Depth shows 4.</text>
+  <text x="40" y="110" font-family="Segoe UI, sans-serif" font-size="14">2. Buy 4 fills the display. #1 replenishes 4 and joins the tail. Hidden reserve 2.</text>
+  <text x="40" y="140" font-family="Segoe UI, sans-serif" font-size="14">3. Buy 2 leaves display 2. No replenishment. Hidden reserve stays 2.</text>
+  <text x="40" y="170" font-family="Segoe UI, sans-serif" font-size="14">4. Buy 2 fills the display. #1 replenishes the last 2. Hidden reserve 0.</text>
+  <text x="40" y="200" font-family="Segoe UI, sans-serif" font-size="14">5. Cancel #1 removes the remaining 2.</text>
+  <text x="40" y="230" font-family="Segoe UI, sans-serif" font-size="14">6. Display 5 with total 3 is rejected. Display 0 is rejected. The book stays unchanged.</text>
+  <text x="40" y="280" font-family="Segoe UI, sans-serif" font-size="14">Book: create(4, 5, 90, 110, Direct). Sequences start at 1.</text>
+
+</svg>
