@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420">
+  <title>Epic 3 S3 slot states, v3</title>
+  <rect width="1100" height="420" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E3-S3 slot states</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">A slot moves from free to written to published to read, then back to free.</text>
+
+  <rect x="40" y="140" width="180" height="90" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="130" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Free</text>
+
+  <rect x="280" y="140" width="180" height="90" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="370" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Written</text>
+
+  <rect x="520" y="140" width="180" height="90" rx="8" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="610" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#9a3412">Published</text>
+
+  <rect x="760" y="140" width="180" height="90" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="850" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#166534">Read</text>
+
+  <line x1="220" y1="185" x2="280" y2="185" stroke="#1c1917" stroke-width="2"/>
+  <line x1="460" y1="185" x2="520" y2="185" stroke="#1c1917" stroke-width="2"/>
+  <line x1="700" y1="185" x2="760" y2="185" stroke="#1c1917" stroke-width="2"/>
+  <line x1="850" y1="230" x2="850" y2="280" stroke="#1c1917" stroke-width="2"/>
+  <line x1="850" y1="280" x2="130" y2="280" stroke="#1c1917" stroke-width="2"/>
+  <line x1="130" y1="280" x2="130" y2="230" stroke="#1c1917" stroke-width="2"/>
+
+  <text x="40" y="340" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The queue is empty when every published slot has been read.</text>
+  <text x="40" y="368" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The queue is full when the next producer slot is still published and unread.</text>
+</svg>

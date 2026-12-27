@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="480" viewBox="0 0 1100 480">
+  <title>Epic 3 S3 worked trace, v3</title>
+  <rect width="1100" height="480" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E3-S3 worked trace</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Queue capacity 4. One producer and one consumer. No book command is applied in this trace.</text>
+
+  <text x="40" y="120" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">1. The consumer finds the queue empty and takes nothing.</text>
+  <text x="40" y="156" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">2. The producer writes an add for buy #1 at 100 for 10. The consumer takes that add.</text>
+  <text x="40" y="192" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">3. The producer writes a cancel of #1. The consumer takes that cancel.</text>
+  <text x="40" y="228" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">4. Four writes fill the queue. A fifth write waits.</text>
+  <text x="40" y="264" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">5. The consumer takes one command. The waiting write then completes.</text>
+  <text x="40" y="300" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">6. Capacity 3 creates no queue, because 3 is not a power of two.</text>
+
+  <rect x="40" y="340" width="1020" height="100" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="380" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">No command is dropped. The wait ends only after the consumer frees a slot.</text>
+  <text x="60" y="412" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">S4 is the story that applies the taken command on the matcher thread.</text>
+</svg>
