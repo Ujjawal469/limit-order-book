@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="520" viewBox="0 0 1100 520">
+  <title>Epic 3 S2 packet layout, v2</title>
+  <rect width="1100" height="520" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E3-S2 MoldUDP64 packet layout</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Header integers and each message length are big-endian. The ITCH bytes keep the S1 type-length framing.</text>
+
+  <rect x="40" y="110" width="220" height="80" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="150" y="145" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">Session</text>
+  <text x="150" y="170" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e40af">10 bytes, offset 0</text>
+
+  <rect x="260" y="110" width="220" height="80" fill="#dcfce7" stroke="#166534"/>
+  <text x="370" y="145" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#166534">Sequence</text>
+  <text x="370" y="170" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#166534">8 bytes, offset 10</text>
+
+  <rect x="480" y="110" width="180" height="80" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="570" y="145" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#9a3412">Count</text>
+  <text x="570" y="170" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">2 bytes, offset 18</text>
+
+  <rect x="660" y="110" width="160" height="80" fill="#ffffff" stroke="#1c1917"/>
+  <text x="740" y="145" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">Length</text>
+  <text x="740" y="170" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">2 bytes</text>
+
+  <rect x="820" y="110" width="240" height="80" fill="#ffffff" stroke="#1c1917"/>
+  <text x="940" y="145" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">ITCH message</text>
+  <text x="940" y="170" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Length bytes</text>
+
+  <text x="40" y="240" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">The length and ITCH message repeat once for each count.</text>
+  <text x="40" y="272" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">A packet shorter than 20 bytes is BadPacket.</text>
+  <text x="40" y="304" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">A length that runs past the packet is BadPacket.</text>
+  <text x="40" y="336" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">The session is read and is not used to filter messages in this prototype.</text>
+  <text x="40" y="368" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">The symbol filter stays on the ITCH stock field inside ItchDecoder.</text>
+  <text x="40" y="420" font-family="Segoe UI, sans-serif" font-size="13" fill="#57534e">This layout is the user choice for the prototype. The external ITCH PDF was not read.</text>
+</svg>

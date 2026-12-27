@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640">
+  <title>Epic 3 S2 worked trace, v2</title>
+  <rect width="1100" height="640" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E3-S2 worked trace</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Book create(4, 5, 90, 110, Direct). Symbol S. The trace starts at MoldUDP64 sequence 1.</text>
+
+  <text x="40" y="110" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">1. Sequence 1 applies buy #1 at 100 for 10. Next expected sequence is 2.</text>
+  <text x="40" y="146" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">2. Sequence 3 applies sell #2 at 101 for 8. Gap is recorded for missing sequence 2.</text>
+  <text x="40" y="182" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">3. A second packet with sequence 3 is skipped. The book is unchanged.</text>
+  <text x="40" y="218" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">4. Sequence 1 arrives again and is skipped as older. The book is unchanged.</text>
+  <text x="40" y="254" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">5. A header shorter than 20 bytes is BadPacket. The book is unchanged.</text>
+  <text x="40" y="290" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">6. After the gap, a delete of a missing order still reaches the book reject.</text>
+  <text x="40" y="326" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">7. A live datagram uses the same rules after group, port, and interface are set.</text>
+
+  <rect x="40" y="370" width="1020" height="200" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="60" y="410" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">What the trace keeps</text>
+  <text x="60" y="446" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The gap does not stop the later sell. The duplicate and the older sequence do not apply again.</text>
+  <text x="60" y="478" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">BadPacket does not change the book and does not advance the expected sequence.</text>
+  <text x="60" y="510" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">S1 decoder reasons stay decoder reasons. Gap and BadPacket are the S2 packet results.</text>
+  <text x="60" y="542" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">The SPSC ring and the second thread are not part of this trace.</text>
+</svg>
