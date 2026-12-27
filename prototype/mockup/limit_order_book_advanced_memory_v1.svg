@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="680" viewBox="0 0 1100 680">
+  <title>Epic 4 S1 iceberg memory, v1</title>
+  <rect width="1100" height="680" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S1 layout — visible display and hidden reserve</text>
+  <rect x="60" y="100" width="460" height="280" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="290" y="140" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">Resting iceberg</text>
+  <text x="90" y="180" font-family="Segoe UI, sans-serif" font-size="14">order id, side, price</text>
+  <text x="90" y="210" font-family="Segoe UI, sans-serif" font-size="14">display quantity — visible</text>
+  <text x="90" y="240" font-family="Segoe UI, sans-serif" font-size="14">hidden reserve — not in depth or find_order</text>
+  <text x="90" y="270" font-family="Segoe UI, sans-serif" font-size="14">original total quantity</text>
+  <text x="90" y="310" font-family="Segoe UI, sans-serif" font-size="14">price level FIFO holds the display slice</text>
+  <rect x="580" y="100" width="460" height="280" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="810" y="140" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">Queries</text>
+  <text x="610" y="190" font-family="Segoe UI, sans-serif" font-size="14">depth quantity = sum of display slices</text>
+  <text x="610" y="220" font-family="Segoe UI, sans-serif" font-size="14">find_order remaining = display quantity</text>
+  <text x="610" y="250" font-family="Segoe UI, sans-serif" font-size="14">cancel reports display + hidden reserve</text>
+  <text x="610" y="290" font-family="Segoe UI, sans-serif" font-size="14">Price stays int64 ticks. Quantity stays uint64.</text>
+
+</svg>

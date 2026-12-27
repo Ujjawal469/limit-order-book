@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="680" viewBox="0 0 1100 680">
+  <title>Epic 4 S1 iceberg flow, v1</title>
+  <rect width="1100" height="680" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S1 flow — add, match, replenish, cancel</text>
+  <rect x="40" y="80" width="200" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="140" y="120" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">add_iceberg</text>
+  <rect x="300" y="80" width="220" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="410" y="112" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Quantity checks</text>
+  <text x="410" y="134" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12">display 0, total 0, display &gt; total</text>
+  <rect x="580" y="80" width="220" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="690" y="120" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Match full total</text>
+  <rect x="860" y="80" width="200" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="960" y="112" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">GTC remainder</text>
+  <text x="960" y="134" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12">rest display only</text>
+  <rect x="300" y="220" width="220" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="410" y="255" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Reject</text>
+  <text x="410" y="278" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12">book unchanged</text>
+  <rect x="580" y="220" width="220" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="690" y="255" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Display fully filled</text>
+  <text x="690" y="278" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12">replenish and join tail</text>
+  <rect x="860" y="220" width="200" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="960" y="255" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Cancel</text>
+  <text x="960" y="278" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12">full remaining quantity</text>
+  <text x="40" y="370" font-family="Segoe UI, sans-serif" font-size="14">depth and find_order show the display quantity only. IOC and FOK use the total quantity and do not rest a reserve. A crossing PostOnly iceberg is rejected.</text>
+
+</svg>
