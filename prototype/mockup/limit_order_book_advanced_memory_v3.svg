@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420">
+  <title>E4-S3 participant layout</title>
+  <rect width="1100" height="420" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S3 participant layout</text>
+  <rect x="40" y="80" width="480" height="220" fill="#fff" stroke="#1c1917"/>
+  <text x="60" y="115" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">Resting or armed order</text>
+  <text x="60" y="150" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">id, side, price, quantity</text>
+  <text x="60" y="180" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">optional participant_id : uint64_t</text>
+  <text x="60" y="210" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">iceberg display and hidden, if any</text>
+  <text x="60" y="240" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">armed stop keeps the same participant id</text>
+  <text x="60" y="270" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">depth does not show participant_id</text>
+  <rect x="560" y="80" width="480" height="220" fill="#fff" stroke="#1c1917"/>
+  <text x="580" y="115" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">No participant id</text>
+  <text x="580" y="150" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">entered through the earlier signature</text>
+  <text x="580" y="180" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">does not cancel a resting order</text>
+  <text x="580" y="210" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">is not cancelled for self-trade</text>
+  <text x="580" y="240" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">still matches by price and time</text>
+</svg>

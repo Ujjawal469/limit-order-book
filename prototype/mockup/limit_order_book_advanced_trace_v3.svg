@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="480" viewBox="0 0 1100 480">
+  <title>E4-S3 worked trace</title>
+  <rect width="1100" height="480" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S3 worked trace</text>
+  <text x="40" y="85" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">1. Sell #1 at 100 for 5, participant 7, rests.</text>
+  <text x="40" y="120" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">2. Sell #2 at 100 for 3, participant 8, rests behind #1. Ask depth 8.</text>
+  <text x="40" y="155" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">3. Buy #3 at 100 for 4, participant 7.</text>
+  <text x="40" y="190" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">4. #1 is the same participant, so #1 is cancelled for 5.</text>
+  <text x="40" y="225" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">5. Buy #3 trades 3 with #2. Remainder 1 rests as a buy at 100.</text>
+  <text x="40" y="260" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">6. An order with no participant id still matches normally.</text>
+  <text x="40" y="295" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">7. A same-participant iceberg cancel removes display plus hidden.</text>
+  <text x="40" y="330" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">8. A triggered stop with a participant id uses the same rule.</text>
+  <text x="40" y="380" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Book: create(4, 8, 90, 110, Direct).</text>
+</svg>
