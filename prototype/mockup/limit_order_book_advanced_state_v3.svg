@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420">
+  <title>E4-S3 self-trade states</title>
+  <rect width="1100" height="420" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S3 self-trade states</text>
+  <rect x="40" y="80" width="200" height="70" fill="#fff" stroke="#1c1917"/>
+  <text x="70" y="122" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Resting</text>
+  <rect x="320" y="80" width="240" height="70" fill="#fff" stroke="#1c1917"/>
+  <text x="345" y="122" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Same participant</text>
+  <rect x="640" y="80" width="280" height="70" fill="#fff" stroke="#1c1917"/>
+  <text x="665" y="122" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Cancelled in full</text>
+  <rect x="320" y="200" width="240" height="70" fill="#fff" stroke="#1c1917"/>
+  <text x="345" y="242" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Other participant</text>
+  <rect x="640" y="200" width="280" height="70" fill="#fff" stroke="#1c1917"/>
+  <text x="690" y="242" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Normal match</text>
+  <rect x="320" y="310" width="240" height="70" fill="#fff" stroke="#1c1917"/>
+  <text x="340" y="352" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Missing participant</text>
+  <text x="40" y="400" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Incoming order continues after a self-trade cancel.</text>
+</svg>

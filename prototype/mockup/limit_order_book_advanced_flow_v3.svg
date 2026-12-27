@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="520" viewBox="0 0 1100 520">
+  <title>E4-S3 self-trade flow</title>
+  <rect width="1100" height="520" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S3 self-trade flow</text>
+  <text x="40" y="85" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">1. Incoming order would trade with the best resting order.</text>
+  <text x="40" y="120" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">2. If either order has no participant id, match as before.</text>
+  <text x="40" y="155" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">3. If the participant ids differ, match as before.</text>
+  <text x="40" y="190" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">4. If the participant ids are equal, cancel the resting order in full.</text>
+  <text x="40" y="225" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">5. An iceberg cancel removes display plus hidden reserve.</text>
+  <text x="40" y="260" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">6. The incoming order continues to the next resting order.</text>
+  <text x="40" y="295" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">7. A triggered stop or stop-limit follows the same steps.</text>
+  <text x="40" y="345" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">The incoming order is not rejected by self-trade prevention.</text>
+  <text x="40" y="380" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">After the self-trade cancel, time-in-force rules still apply to any remainder.</text>
+</svg>
