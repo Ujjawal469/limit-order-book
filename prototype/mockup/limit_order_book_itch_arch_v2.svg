@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640">
+  <title>Epic 3 S2 architecture, v2</title>
+  <rect width="1100" height="640" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E3-S2 architecture — MoldUDP64 receiver and ItchDecoder</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">One caller thread. File, buffer, or live UDP multicast. OrderBook stays the oracle and is not changed.</text>
+
+  <rect x="40" y="100" width="240" height="230" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="160" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Caller</text>
+  <text x="160" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Packet file or buffer</text>
+  <text x="160" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Group, port, and interface</text>
+  <text x="160" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Reads gap and decode results</text>
+  <text x="160" y="252" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">No SPSC queue in S2.</text>
+  <text x="160" y="274" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">No second thread in S2.</text>
+
+  <rect x="340" y="100" width="400" height="230" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="540" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">MoldUDP64 receiver</text>
+  <text x="540" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Reads session, sequence, and count.</text>
+  <text x="540" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Records Gap and continues.</text>
+  <text x="540" y="212" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Skips a duplicate or an older sequence.</text>
+  <text x="540" y="244" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">A bad packet is BadPacket.</text>
+  <text x="540" y="266" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Each ITCH message goes to ItchDecoder.</text>
+
+  <rect x="800" y="100" width="260" height="230" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="930" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">OrderBook oracle</text>
+  <text x="930" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Unchanged.</text>
+  <text x="930" y="188" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Not fed by the receiver.</text>
+  <text x="930" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">S2 does not compare</text>
+  <text x="930" y="240" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">results yet. That is S5.</text>
+
+  <rect x="80" y="380" width="420" height="180" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="290" y="414" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">ItchDecoder</text>
+  <text x="290" y="446" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">S1 type-length framing stays.</text>
+  <text x="290" y="470" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Symbol filter and command mapping stay.</text>
+  <text x="290" y="502" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">A later message after a gap is still decoded.</text>
+
+  <rect x="580" y="380" width="420" height="180" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="790" y="414" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">PooledOrderBook</text>
+  <text x="790" y="446" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">add, cancel, and modify.</text>
+  <text x="790" y="470" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">A missing order keeps the book reject.</text>
+  <text x="790" y="502" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e40af">Existing book rejects stay book rejects.</text>
+
+  <line x1="280" y1="210" x2="340" y2="210" stroke="#1c1917" stroke-width="2"/>
+  <line x1="740" y1="210" x2="800" y2="210" stroke="#1c1917" stroke-width="2"/>
+  <line x1="540" y1="330" x2="290" y2="380" stroke="#1c1917" stroke-width="2"/>
+  <line x1="500" y1="470" x2="580" y2="470" stroke="#1c1917" stroke-width="2"/>
+</svg>

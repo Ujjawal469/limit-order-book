@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560">
+  <title>Epic 3 S2 sequence states, v2</title>
+  <rect width="1100" height="560" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E3-S2 sequence states</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">The first accepted packet sets the expected sequence. Later packets are classified against that value.</text>
+
+  <rect x="40" y="120" width="200" height="90" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="140" y="160" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">No sequence yet</text>
+  <text x="140" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">First valid packet is accepted</text>
+
+  <rect x="320" y="120" width="200" height="90" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="420" y="160" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#166534">Expected</text>
+  <text x="420" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#166534">Apply messages, then advance</text>
+
+  <rect x="600" y="120" width="200" height="90" rx="8" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="700" y="160" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#9a3412">Gap</text>
+  <text x="700" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#9a3412">Record Gap and apply later</text>
+
+  <rect x="860" y="120" width="200" height="90" rx="8" fill="#fef3c7" stroke="#92400e"/>
+  <text x="960" y="160" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#92400e">Duplicate or older</text>
+  <text x="960" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#92400e">Skip. Book unchanged</text>
+
+  <rect x="320" y="300" width="200" height="90" rx="8" fill="#fee2e2" stroke="#991b1b"/>
+  <text x="420" y="340" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#991b1b">BadPacket</text>
+  <text x="420" y="366" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#991b1b">Do not apply. Book unchanged</text>
+
+  <rect x="600" y="300" width="280" height="90" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="740" y="340" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">Next expected sequence</text>
+  <text x="740" y="366" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#1e40af">Packet sequence plus message count</text>
+
+  <line x1="240" y1="165" x2="320" y2="165" stroke="#1c1917" stroke-width="2"/>
+  <line x1="520" y1="165" x2="600" y2="165" stroke="#1c1917" stroke-width="2"/>
+  <line x1="800" y1="165" x2="860" y2="165" stroke="#1c1917" stroke-width="2"/>
+  <line x1="420" y1="210" x2="420" y2="300" stroke="#1c1917" stroke-width="2"/>
+  <line x1="520" y1="345" x2="600" y2="345" stroke="#1c1917" stroke-width="2"/>
+
+  <text x="40" y="460" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A gap does not stop the stream. The missing sequence is recorded, and the later packet is applied.</text>
+  <text x="40" y="488" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">A bad packet does not advance the expected sequence.</text>
+  <text x="40" y="516" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Stopping until the missing sequence arrives was not chosen.</text>
+</svg>
