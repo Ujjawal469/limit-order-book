@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="480" viewBox="0 0 1100 480">
+  <title>Epic 3 S4 pipeline states, v4</title>
+  <rect width="1100" height="480" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E3-S4 pipeline states</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Idle, running, stopping, joined. Exactly two threads while running.</text>
+
+  <rect x="60" y="140" width="180" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="150" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Idle</text>
+
+  <rect x="320" y="140" width="180" height="80" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="410" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" fill="#1e3a8a">Running</text>
+
+  <rect x="580" y="140" width="180" height="80" rx="8" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="670" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" fill="#9a3412">Stopping</text>
+
+  <rect x="840" y="140" width="180" height="80" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="930" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" fill="#166534">Joined</text>
+
+  <line x1="240" y1="180" x2="320" y2="180" stroke="#1c1917" stroke-width="2"/>
+  <line x1="500" y1="180" x2="580" y2="180" stroke="#1c1917" stroke-width="2"/>
+  <line x1="760" y1="180" x2="840" y2="180" stroke="#1c1917" stroke-width="2"/>
+
+  <text x="250" y="168" font-family="Segoe UI, sans-serif" font-size="12" fill="#44403c">start</text>
+  <text x="510" y="168" font-family="Segoe UI, sans-serif" font-size="12" fill="#44403c">stop</text>
+  <text x="770" y="168" font-family="Segoe UI, sans-serif" font-size="12" fill="#44403c">join</text>
+
+  <rect x="200" y="280" width="700" height="140" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="550" y="320" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1c1917">While running</text>
+  <text x="550" y="352" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Ingress reads, translates, and offers. A full queue waits.</text>
+  <text x="550" y="380" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">The matcher takes and applies. After stop, the matcher drains.</text>
+</svg>
