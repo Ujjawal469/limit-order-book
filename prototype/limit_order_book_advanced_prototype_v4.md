@@ -1,7 +1,9 @@
 # Prototype v4: E4-S4 Opening and Closing Auction Uncrossing
 
 ## Status
-Submitted for raw-design review. This version covers **Epic 4 S4 only**. It does not replace prototype v1, v2, or v3.
+Accepted. Pull request 28 merged to `main` at `88cf539`. This version covers **Epic 4 S4 only**. It does not replace prototype v1, v2, or v3.
+
+Pull request: https://github.com/Ujjawal469/limit-order-book/pull/28
 
 ## Epic Reference
 `pre-prototype/limit_order_book_advanced_epic.md`
