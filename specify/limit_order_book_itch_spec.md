@@ -1,9 +1,9 @@
-# Specification: E3-S1 ITCH Decoder, E3-S2 MoldUDP64 Sequence and Gaps, and E3-S3 Lock-Free SPSC
+# Specification: E3-S1 ITCH Decoder, E3-S2 MoldUDP64 Sequence and Gaps, E3-S3 Lock-Free SPSC, E3-S4 Core-Pinned Pipeline, and E3-S5 Tests
 
 ## Status
 APPROVED
 
-The user approved this specification. The approval message was "ok approv". R1–R40 and AC1–AC43 are the approved text. R1–R28 and AC1–AC31 stay the previously approved text. Requirement text was not changed when the status moved from `DRAFT` to `APPROVED`.
+The user approved this specification. The approval message was "consider it approve from my side everything". R1–R64 and AC1–AC68 are the approved text. R1–R40 and AC1–AC43 stay the previously approved text. Requirement text was not changed when the status moved from `DRAFT` to `APPROVED`.
 
 ## Intent
 Decode the ITCH messages named for Epic 3 S1 and apply each translated command to `PooledOrderBook`. The caller supplies a file path or a byte buffer and one symbol. A named message for that symbol becomes one existing add, cancel, or modify. The matcher runs under the existing book rules. A message for another symbol, or a standard ITCH type outside the named set, is skipped. A truncated message, an unknown type byte, or an invalid side is a decoder failure, is not applied, and leaves the book unchanged. Decoding then continues where the next boundary is known. `OrderBook` stays the unchanged oracle.
@@ -18,10 +18,20 @@ Accepted S3 design: `prototype/limit_order_book_itch_prototype_v3.md`, merged in
 
 S3 intent: a lock-free single-producer single-consumer ring hands one translated add, cancel, or modify from the producer to the consumer. The caller chooses a power-of-two capacity. A full queue makes the producer wait and drops nothing. Publication uses `release`. Observation uses `acquire`. S3 does not start the ingress thread or the matcher thread, does not pin a core, and does not apply the command to the book.
 
+Accepted S4 design: `prototype/limit_order_book_itch_prototype_v4.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/23 at `990caf6`.
+
+Accepted S5 design: `prototype/limit_order_book_itch_prototype_v5.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/24 at `30742e9`.
+
+S5 intent: GoogleTest uses crafted binary messages, gap cases, and bad-message cases. A gap is recorded and later messages continue. A bad message is reported, is not applied, and leaves the book unchanged. The Debug build and the existing sanitizer builds both run these tests. No benchmark is added. Historical ITCH replay stays in Epic 5. E3-S1 R9 and AC7 stay `UNVERIFIED`.
+
+S4 intent: two threads run the pipeline. The ingress thread reads bytes, applies MoldUDP64 sequence and gap tracking, and translates ITCH. The matcher thread applies the translated commands on `PooledOrderBook`. One SPSC queue joins the threads. Each thread is pinned to a caller-chosen core. Exactly two threads run. `OrderBook` stays the unchanged oracle.
+
 ## Story Coverage
 - **S1 (ITCH decoder):** R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16
 - **S2 (MoldUDP64 sequence and gaps):** R17, R18, R19, R20, R21, R22, R23, R24, R25, R26, R27, R28
 - **S3 (Lock-free SPSC):** R29, R30, R31, R32, R33, R34, R35, R36, R37, R38, R39, R40
+- **S4 (Core-pinned pipeline):** R41, R42, R43, R44, R45, R46, R47, R48, R49, R50, R51, R52, R53, R54
+- **S5 (Tests):** R55, R56, R57, R58, R59, R60, R61, R62, R63, R64
 
 ## Requirements
 
@@ -380,24 +390,207 @@ The S1 and S2 tests still pass after S3.
 Requirements: R40
 A new capacity `4` queue reports empty and not full. After the four AC38 offers it reports full and not empty. After one take it reports neither empty nor full. After the remaining commands are taken, including the fifth offer, the queue reports empty.
 
+
+### R41 - ItchPipeline owns the two threads
+`ItchPipeline` is constructed with a caller-owned `PooledOrderBook`, one symbol, a queue capacity, an ingress core, and a matcher core. The type name is a `[Domain Best-Practice Default]` because the accepted prototype named `ItchPipeline` and left the C++ type name open. The pipeline does not create a second book. `OrderBook` is not modified.
+
+### R42 - Capacity and cores
+The queue capacity must be a power of two and greater than zero. The caller chooses the ingress core and the matcher core. A capacity of `0`, a capacity that is not a power of two, or a core that cannot be pinned starts no pipeline and leaves the book unchanged.
+
+### R43 - Buffer, file, or live UDP
+The caller selects one input: a MoldUDP64 packet buffer, a packet file, or live UDP multicast. Live receive uses the S2 group, port, and interface. A missing or unreadable file is `IoError` and does not change the book. An empty buffer returns no packet results and does not change the book.
+
+### R44 - Ingress translates and does not write the book
+The ingress thread reads the selected input, applies the S2 sequence, gap, skip, and bad-packet rules, and translates each named ITCH message. Ingress does not call `add`, `cancel`, or `modify`. `[Domain Best-Practice Default]`
+
+### R45 - Matcher applies the commands
+The matcher thread takes each queued command and applies it to `PooledOrderBook`. The matcher is the only book writer on the pipeline path. An add, cancel, or modify uses the existing book rules.
+
+### R46 - Reduce stays on the matcher
+`A` and `F` become add. `D` becomes cancel. `U` becomes modify. `E`, `C`, and `X` cross the queue as a reduce of the named shares. The matcher looks up the resting order and applies modify of the remaining quantity down, or cancel if nothing remains. A missing order keeps the existing book reject. `[Domain Best-Practice Default]`
+
+### R47 - Gap records and continues
+When a packet sequence is ahead of the expected sequence, the pipeline records `Gap` and still applies the later messages.
+
+### R48 - Bad message leaves the book unchanged
+A bad packet, a truncated message, an unknown type, or an invalid side is reported, is not applied, and leaves the book unchanged. A bad packet does not advance the expected sequence.
+
+### R49 - Start, drain, and join
+`start` launches exactly two threads. `stop` ends input, lets the matcher drain the queue, and joins both threads. After `stop`, the caller can read the book. A joined pipeline leaves no pipeline thread running.
+
+### R50 - Each thread is pinned
+Each pipeline thread is pinned with `pthread_setaffinity_np` to its caller-chosen core. `[Domain Best-Practice Default]`
+
+### R51 - Exactly two threads
+The pipeline starts the ingress thread and the matcher thread only. It starts no third pipeline thread.
+
+### R52 - OrderBook stays the oracle
+The S4 sources do not call `OrderBook`. `include/lob/order_book.hpp` and `src/order_book.cpp` stay unchanged by S4. `PooledOrderBook` matching rules stay unchanged.
+
+### R53 - Earlier rules stay
+S4 does not change the S1 mapping, the S2 sequence rules, or the S3 queue rules. The S1, S2, and S3 tests still pass.
+
+### R54 - Worked trace
+The S4 trace uses `create(4, 5, 90, 110, Direct)`, symbol `S`, capacity `4`, ingress core `0`, and matcher core `1`. The observable steps are AC58.
+
+### AC44 - Bad capacity starts no pipeline
+Requirements: R41, R42
+Capacity `3` starts no pipeline. The book stays empty. The first later book command is sequence `1`.
+
+### AC45 - Buffer add rests through the pipeline
+Requirements: R43, R44, R45, R49
+A packet buffer at sequence `1` carries `A` for symbol `S`, buy `#1`, shares `10`, price `100`. After `start` and `stop`, `#1` rests with remaining `10`.
+
+### AC46 - File packets match buffer packets
+Requirements: R43
+The AC45 packet written to a file produces the same resting book as the buffer path. A missing file is `IoError` and leaves the book unchanged.
+
+### AC47 - Gap records and still applies the later packet
+Requirements: R47
+After the AC45 packet, a packet at sequence `3` carries `A` for buy `#2`, shares `10`, price `101`. The pipeline records `Gap`. After `stop`, `#1` and `#2` both rest.
+
+### AC48 - Short packet is BadPacket
+Requirements: R48
+A packet shorter than the 20-byte header is `BadPacket`. The book stays unchanged.
+
+### AC49 - Execute reduces on the matcher
+Requirements: R46
+After AC45, an `E` for `#1` with executed shares `4` leaves `#1` resting with remaining `6`.
+
+### AC50 - Each thread is pinned to its core
+Requirements: R50, R51
+After `start` with ingress core `0` and matcher core `1`, the ingress thread runs only on core `0` and the matcher thread runs only on core `1`.
+
+### AC51 - Stop joins both threads
+Requirements: R49
+After `stop`, both pipeline threads have joined. A later book read sees the applied commands.
+
+### AC52 - Live datagram uses the pipeline rules
+Requirements: R43, R45
+A live datagram carrying the AC45 packet, received on group `239.255.42.99` and interface `127.0.0.1`, rests `#1` with remaining `10` after `stop`.
+
+### AC53 - OrderBook is unchanged by S4
+Requirements: R52
+The S4 sources do not call `OrderBook`. `include/lob/order_book.hpp` and `src/order_book.cpp` stay unchanged by S4.
+
+### AC54 - Earlier tests still pass
+Requirements: R53
+The S1, S2, and S3 tests still pass after S4.
+
+### AC55 - Invalid side is not applied
+Requirements: R48
+An `A` whose side is not `B` or `S` is reported and does not rest an order.
+
+### AC56 - Empty buffer leaves the book
+Requirements: R43
+An empty packet buffer returns no packet results. The book stays empty.
+
+### AC57 - A full queue drops nothing
+Requirements: R45, R49
+On capacity `4`, four adds for buy `#1`, `#2`, `#3`, and `#4` all rest after `stop`. No translated add is dropped.
+
+### AC58 - Worked trace
+Requirements: R49, R50, R54
+On the R54 book, symbol, capacity, and cores:
+1. `start` pins the ingress thread to core `0` and the matcher thread to core `1`. Exactly two threads run.
+2. A packet at sequence `1` carries `A` for buy `#1`, shares `10`, price `100`. After `stop`, `#1` rests with remaining `10`.
+3. A later packet at sequence `3` records a gap and still applies its `A` for `#2`.
+4. A short packet is `BadPacket` and leaves the book unchanged.
+5. `stop` joins both threads. `OrderBook` is not called.
+
+
+### R55 - Crafted pipeline suite
+S5 adds a GoogleTest suite that feeds crafted MoldUDP64 packets through `ItchPipeline`. The type and the suite file are a `[Domain Best-Practice Default]` because the accepted prototype left the suite shape open.
+
+### R56 - Gap continues in the suite
+A gap case records `Gap` and still applies the later message.
+
+### R57 - Bad message stays unapplied
+A bad-message case reports the error, does not apply that message, and leaves the book unchanged.
+
+### R58 - Debug build runs the suite
+The Debug build runs the S5 suite and the earlier Epic 3 tests.
+
+### R59 - Sanitizer build runs the suite
+The existing sanitizer build runs the S5 suite and the earlier Epic 3 tests.
+
+### R60 - Earlier tests stay
+S5 does not change the S1, S2, S3, or S4 rules. Those tests still pass.
+
+### R61 - No benchmark
+S5 adds no benchmark. Historical ITCH replay stays in Epic 5.
+
+### R62 - OrderBook stays the oracle
+The S5 tests do not modify `OrderBook`. `include/lob/order_book.hpp` and `src/order_book.cpp` stay unchanged by S5.
+
+### R63 - AC7 is not weakened
+S5 does not rewrite AC7. E3-S1 R9 and AC7 stay `UNVERIFIED` when the truncated buffer cannot also hold a later complete message.
+
+### R64 - Worked trace
+The S5 trace uses `create(4, 5, 90, 110, Direct)`, symbol `S`, capacity `4`, ingress core `0`, and matcher core `1`. The observable steps are AC68.
+
+### AC59 - Suite rests a crafted add
+Requirements: R55
+A packet at sequence `1` carries `A` for buy `#1`, shares `10`, price `100`. After the pipeline stops, `#1` rests with remaining `10`.
+
+### AC60 - Suite gap continues
+Requirements: R56
+After that add, a packet at sequence `3` records `Gap` and still rests `#2`.
+
+### AC61 - Suite bad packet leaves the book
+Requirements: R57
+A short packet is `BadPacket` and leaves the book unchanged.
+
+### AC62 - Debug build runs the S5 suite
+Requirements: R58
+The Debug `e3_st13_suite` binary passes the S5 cases.
+
+### AC63 - Sanitizer build runs the S5 suite
+Requirements: R59
+The sanitizer `e3_st13_suite` binary passes the S5 cases and prints no sanitizer report.
+
+### AC64 - Earlier Epic 3 tests still pass
+Requirements: R60
+The S1 through S4 tests still pass after S5.
+
+### AC65 - No benchmark is added
+Requirements: R61
+S5 adds no benchmark target.
+
+### AC66 - OrderBook is unchanged by S5
+Requirements: R62
+The S5 test does not call `OrderBook`. `include/lob/order_book.hpp` and `src/order_book.cpp` stay unchanged by S5.
+
+### AC67 - AC7 stays the approved text
+Requirements: R63
+The S1 AC7 test still uses a truncated `A` buffer and does not append a later complete message. E3-S1 R9 and AC7 stay `UNVERIFIED`.
+
+### AC68 - Worked trace
+Requirements: R64
+On the R64 book, symbol, capacity, and cores:
+1. The Debug build runs a pipeline case whose sequence `1` packet rests buy `#1`.
+2. A later packet at sequence `3` records a gap and still rests `#2`.
+3. A short packet is reported and leaves that book unchanged.
+4. The sanitizer build runs the same three cases and prints no sanitizer report.
+5. The earlier Epic 3 tests still run. AC7 is not rewritten. E3-S1 stays `UNVERIFIED`.
+
 ## Constraints
 - ISO C++20, the existing CMake layout, and the existing warning flags.
 - Integer prices and quantities only.
-- S1 reads a file or a buffer. S2 also reads MoldUDP64 packets and live UDP multicast. S3 hands one translated command across a lock-free SPSC ring.
+- S1 reads a file or a buffer. S2 also reads MoldUDP64 packets and live UDP multicast. S3 hands one translated command across a lock-free SPSC ring. S4 runs two pinned threads joined by that queue.
 - Tests use crafted binary messages. Historical ITCH replay stays in Epic 5.
 - `OrderBook` and `PooledOrderBook` matching rules stay unchanged.
 - The external ITCH PDF was not read.
 
 ## Out of Scope
-- Core pinning, and starting the ingress thread or the matcher thread.
-- Applying a taken command to `PooledOrderBook`. That stays in S4.
 - SBE and FIX.
 - Changing `OrderBook` or `PooledOrderBook` matching rules.
-- Changing the approved S1 requirements R1–R16 and AC1–AC18, or the approved S2 requirements R17–R28 and AC19–AC31.
+- Changing the approved S1 requirements R1–R16 and AC1–AC18, the approved S2 requirements R17–R28 and AC19–AC31, or the approved S3 requirements R29–R40 and AC32–AC43.
 - Historical ITCH replay and benchmarks.
-- S4 and S5 of this epic.
+- More than two threads.
 - Dropping a command when the queue is full.
 - A latency or throughput target.
+- Marking E3-S1 verification `PASS`.
 
 ## Unresolved Ambiguities (if any)
-- None that block this draft. Capacity, the full-queue wait, and the slot payload are locked above from the user choices.
+- None that block this specification. The S4 type name, pinning API, matcher-only book writes, the E/C/X reduce handoff, and the S5 suite shape are locked above as domain defaults because the user left them open and approved the epic to proceed.

@@ -189,3 +189,13 @@ On 27 Dec 2026 `/prototype` E3-S4 wrote `prototype/limit_order_book_itch_prototy
 Pull request 23 merged to `main` at `990caf6`, so Epic 3 S4 prototype v4 is accepted. Accepted design is `prototype/limit_order_book_itch_prototype_v4.md` and `prototype/mockup/limit_order_book_itch_{arch,flow,state,memory,trace}_v4.svg`.
 
 On 27 Dec 2026 `/prototype` E3-S5 wrote `prototype/limit_order_book_itch_prototype_v5.md` and five v5 diagrams. The suite shape, the Debug and sanitizer re-run, and leaving E3-S1 R9 and AC7 UNVERIFIED are `[Domain Best-Practice Default]` because the user left the suite shape open and asked the epic to proceed. The E3-S5 prototype is submitted as pull request 24: https://github.com/Ujjawal469/limit-order-book/pull/24. Prototype commit `96994a3` contains the v5 walkthrough and diagrams, and it records prototype v4 as accepted. `/specify` E3-S5 does not start before that pull request merges to `main`. This prototype run does not change implementation, tests, spec, or plan. E3-S1 verification stays `UNVERIFIED`. Epic 1 S5 stays UNVERIFIED.
+
+Pull request 24 merged to `main` at `30742e9`, so Epic 3 S5 prototype v5 is accepted.
+
+On 27 Dec 2026 the user approved the E3-S4 and E3-S5 specifications with the message "consider it approve from my side everything". `specify/limit_order_book_itch_spec.md` is `APPROVED`. R1–R64 and AC1–AC68 are the approved text. S4 adds R41–R54 and AC44–AC58. ST10 starts, pins, and joins the two threads. ST11 translates on ingress and applies on the matcher. ST12 is live UDP and the S4 boundary. S5 adds R55–R64 and AC59–AC68. ST13 is the crafted pipeline suite. ST14 is the Debug and sanitizer builds.
+
+On 27 Dec 2026 E3-S4 was planned, implemented, and verified. `ItchPipeline` is `include/lob/itch_pipeline.hpp` and `src/itch_pipeline.cpp`. Tests are `tests/e3_st10_pin.cpp`, `tests/e3_st11_apply.cpp`, and `tests/e3_st12_live.cpp`. `/verify` ST10, ST11, and ST12 passed R41 through R54 and AC44 through AC58. The E3-S4 story status is PASS.
+
+On 27 Dec 2026 E3-S5 was planned, implemented, and verified. The S5 test is `tests/e3_st13_suite.cpp`, ctest `e3_st13`. Debug `./build/e3_st13_suite` passed 4 tests. Sanitizer `./build-san/e3_st13_suite` passed 4 tests with no sanitizer report. Debug and sanitizer ctest of the Epic 3 tests passed 12 of 12. `/verify` ST13 and ST14 passed R55 through R64 and AC59 through AC68. The E3-S5 story status is PASS.
+
+The combined ITCH verification record stays `UNVERIFIED` because E3-S1 R9 and AC7 remain UNVERIFIED. The S4 and S5 passes do not mark E3-S1 PASS. Epic 1 S5 stays UNVERIFIED. The user asked to commit E3-S4 and E3-S5 together and then stop.

@@ -68,3 +68,39 @@
 - **Linked Acceptance Criteria:** AC40, AC41, AC42
 - **Deliverable Summary:** `OrderBook` is not fed and is not modified. S3 starts no pipeline thread and pins no core. The S1 and S2 tests still pass.
 - **Dependencies:** ST8
+
+### ST10 - Start, pin, and join the two threads
+- **Parent Story:** S4
+- **Grouped Requirements:** R41, R42, R49, R50, R51
+- **Linked Acceptance Criteria:** AC44, AC50, AC51
+- **Deliverable Summary:** `ItchPipeline` starts exactly two threads, pins each to the caller-chosen core, and joins both on stop. A bad capacity starts no pipeline.
+- **Dependencies:** ST9
+
+### ST11 - Translate on ingress and apply on the matcher
+- **Parent Story:** S4
+- **Grouped Requirements:** R43, R44, R45, R46, R47, R48, R54
+- **Linked Acceptance Criteria:** AC45, AC46, AC47, AC48, AC49, AC55, AC56, AC57, AC58
+- **Deliverable Summary:** Ingress reads a buffer or a file, applies the packet rules, and offers translated commands. The matcher applies them. A gap continues. A bad message leaves the book unchanged.
+- **Dependencies:** ST10
+
+### ST12 - Live UDP, oracle boundary, and the S4 boundary
+- **Parent Story:** S4
+- **Grouped Requirements:** R43, R52, R53
+- **Linked Acceptance Criteria:** AC52, AC53, AC54
+- **Deliverable Summary:** Live UDP uses the pipeline rules. `OrderBook` is not fed. The earlier Epic 3 tests still pass.
+- **Dependencies:** ST11
+
+### ST13 - Crafted pipeline gap and bad-message cases
+- **Parent Story:** S5
+- **Grouped Requirements:** R55, R56, R57, R64
+- **Linked Acceptance Criteria:** AC59, AC60, AC61, AC68
+- **Deliverable Summary:** The S5 suite crafts a pipeline add, a gap that continues, and a bad packet that leaves the book unchanged.
+- **Dependencies:** ST12
+
+### ST14 - Debug and sanitizer builds, and the S5 boundary
+- **Parent Story:** S5
+- **Grouped Requirements:** R58, R59, R60, R61, R62, R63
+- **Linked Acceptance Criteria:** AC62, AC63, AC64, AC65, AC66, AC67
+- **Deliverable Summary:** Debug and sanitizer builds both run the S5 suite and the earlier Epic 3 tests. No benchmark is added. AC7 is not weakened. `OrderBook` is not modified.
+- **Dependencies:** ST13
+

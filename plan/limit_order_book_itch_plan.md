@@ -1,4 +1,4 @@
-# Implementation Plan: E3-S1 ITCH Decoder, E3-S2 MoldUDP64 Sequence and Gaps, and E3-S3 Lock-Free SPSC
+# Implementation Plan: E3-S1 ITCH Decoder, E3-S2 MoldUDP64 Sequence and Gaps, E3-S3 Lock-Free SPSC, E3-S4 Core-Pinned Pipeline, and E3-S5 Tests
 
 ## Scope
 - Specification: `specify/limit_order_book_itch_spec.md` (`APPROVED`)
@@ -817,3 +817,389 @@
 - `./build/e3_st8_wait`
 - `ctest --test-dir build -R 'e3_st1|e3_st2|e3_st3|e3_st4|e3_st5|e3_st6|e3_st7|e3_st8'`
 - Re-run `./build/st2_rest`.
+
+## S4 scope
+On 27 Dec 2026 the user asked for E3-S4 planning, implementation, and verification. This update plans ST10, ST11, and ST12. R1–R40 stay the earlier plan. S4 is R41–R54 and AC44–AC58. The specification is `APPROVED`.
+- `ItchPipeline` is a new type. It holds the caller book, the symbol, the queue, and the two cores.
+- Ingress parses MoldUDP64 packets with the S2 rules and translates named ITCH messages. It does not call `add`, `cancel`, or `modify`.
+- `E`, `C`, and `X` cross the queue as `Reduce`. The matcher looks up remaining quantity and modifies or cancels.
+- Each thread pins with `pthread_setaffinity_np`.
+- `start` launches exactly two threads. `stop` ends input, drains the queue, and joins both threads.
+- Live UDP uses the S2 group, port, and interface.
+- `OrderBook` and `PooledOrderBook` sources stay unchanged.
+- Compile in the open project folder. Patch each `CMakeLists.txt` in place.
+
+## R41 - ItchPipeline owns the two threads (Sub-Task: ST10)
+
+### Files
+- `include/lob/itch_pipeline.hpp`
+- `src/itch_pipeline.cpp`
+- `tests/e3_st10_pin.cpp`
+- `CMakeLists.txt`
+
+### Changes
+- Add `ItchPipeline`. The constructor stores the book reference, the symbol, the capacity, and the two cores. It does not start a thread.
+
+### Tests
+- `tests/e3_st10_pin.cpp` constructs the pipeline with `create(4, 5, 90, 110, Direct)`, symbol `S`, capacity `4`, and cores `0` and `1`.
+
+### Verification
+- Build and run `e3_st10_pin`.
+
+## R42 - Capacity and cores (Sub-Task: ST10)
+
+### Files
+- `src/itch_pipeline.cpp`
+- `tests/e3_st10_pin.cpp`
+
+### Changes
+- Capacity `0` or a non-power-of-two capacity starts no pipeline. A core that cannot be pinned starts no pipeline.
+
+### Tests
+- AC44 uses capacity `3`.
+
+### Verification
+- `./build/e3_st10_pin`
+
+## R49 - Start, drain, and join (Sub-Task: ST10)
+
+### Files
+- `src/itch_pipeline.cpp`
+- `tests/e3_st10_pin.cpp`
+
+### Changes
+- `start` launches the ingress thread and the matcher thread. `stop` ends input, drains the queue, and joins both threads.
+
+### Tests
+- AC51 stops the pipeline and then reads the book.
+
+### Verification
+- `./build/e3_st10_pin`
+
+## R50 - Each thread is pinned (Sub-Task: ST10)
+
+### Files
+- `src/itch_pipeline.cpp`
+- `tests/e3_st10_pin.cpp`
+
+### Changes
+- Each thread calls `pthread_setaffinity_np` for its caller-chosen core and records the affinity it observed.
+
+### Tests
+- AC50 checks that ingress ran only on core `0` and the matcher ran only on core `1`.
+
+### Verification
+- `./build/e3_st10_pin`
+
+## R51 - Exactly two threads (Sub-Task: ST10)
+
+### Files
+- `src/itch_pipeline.cpp`
+
+### Changes
+- The pipeline starts only the ingress thread and the matcher thread.
+
+### Tests
+- AC50 runs with those two pinned threads.
+
+### Verification
+- Source inspection and `./build/e3_st10_pin`.
+
+## R43 - Buffer, file, or live UDP (Sub-Task: ST11)
+
+### Files
+- `src/itch_pipeline.cpp`
+- `tests/e3_st11_apply.cpp`
+- `tests/e3_st12_live.cpp`
+
+### Changes
+- The caller selects a packet buffer, a packet file, or live UDP. A missing file is `IoError`. An empty buffer returns no packet results.
+
+### Tests
+- AC45, AC46, AC52, and AC56.
+
+### Verification
+- `./build/e3_st11_apply` and `./build/e3_st12_live`
+
+## R44 - Ingress translates and does not write the book (Sub-Task: ST11)
+
+### Files
+- `src/itch_pipeline.cpp`
+
+### Changes
+- Ingress offers translated commands. It does not call `add`, `cancel`, or `modify`.
+
+### Tests
+- AC45 rests `#1` only after the matcher applies the add.
+
+### Verification
+- Source inspection and `./build/e3_st11_apply`
+
+## R45 - Matcher applies the commands (Sub-Task: ST11)
+
+### Files
+- `src/itch_pipeline.cpp`
+- `tests/e3_st11_apply.cpp`
+
+### Changes
+- The matcher takes each command and applies it to `PooledOrderBook`.
+
+### Tests
+- AC45 and AC57.
+
+### Verification
+- `./build/e3_st11_apply`
+
+## R46 - Reduce stays on the matcher (Sub-Task: ST11)
+
+### Files
+- `include/lob/spsc_queue.hpp`
+- `src/itch_pipeline.cpp`
+- `tests/e3_st11_apply.cpp`
+
+### Changes
+- Add `QueueCommandKind::Reduce`. The matcher looks up the resting order and modifies remaining down, or cancels if nothing remains.
+
+### Tests
+- AC49.
+
+### Verification
+- `./build/e3_st11_apply`
+
+## R47 - Gap records and continues (Sub-Task: ST11)
+
+### Files
+- `src/itch_pipeline.cpp`
+- `tests/e3_st11_apply.cpp`
+
+### Changes
+- A sequence ahead of the expected sequence records `Gap` and still offers the later messages.
+
+### Tests
+- AC47.
+
+### Verification
+- `./build/e3_st11_apply`
+
+## R48 - Bad message leaves the book unchanged (Sub-Task: ST11)
+
+### Files
+- `src/itch_pipeline.cpp`
+- `tests/e3_st11_apply.cpp`
+
+### Changes
+- A bad packet or a bad ITCH message is reported and is not offered as a book command.
+
+### Tests
+- AC48 and AC55.
+
+### Verification
+- `./build/e3_st11_apply`
+
+## R54 - Worked trace (Sub-Task: ST11)
+
+### Files
+- `tests/e3_st11_apply.cpp`
+
+### Changes
+- No extra engine change beyond ST10 and ST11.
+
+### Tests
+- AC58 runs the five worked-trace steps.
+
+### Verification
+- `./build/e3_st11_apply`
+
+## R52 - OrderBook stays the oracle (Sub-Task: ST12)
+
+### Files
+- `include/lob/itch_pipeline.hpp`
+- `src/itch_pipeline.cpp`
+
+### Changes
+- The pipeline sources do not call `OrderBook`. Book sources stay unchanged.
+
+### Tests
+- AC53 is source inspection.
+
+### Verification
+- Source inspection.
+
+## R53 - Earlier rules stay (Sub-Task: ST12)
+
+### Files
+- `src/itch_decoder.cpp`
+- `src/mold_udp64_receiver.cpp`
+- `src/spsc_queue.cpp`
+
+### Changes
+- S4 does not change the S1 mapping or the S2 sequence rules. The queue gains the reduce kind and keeps the S3 offer and take rules.
+
+### Tests
+- AC54 re-runs the S1, S2, and S3 tests.
+
+### Verification
+- `ctest --test-dir build -R 'e3_st1|e3_st2|e3_st3|e3_st4|e3_st5|e3_st6|e3_st7|e3_st8'`
+
+## ST12 Final Verification
+- Build the E3 tests in the open project folder.
+- `./build/e3_st10_pin`
+- `./build/e3_st11_apply`
+- `./build/e3_st12_live`
+- `ctest --test-dir build -R 'e3_st1|e3_st2|e3_st3|e3_st4|e3_st5|e3_st6|e3_st7|e3_st8|e3_st10|e3_st11|e3_st12'`
+- Re-run `./build/st2_rest`.
+
+## S5 scope
+On 27 Dec 2026 the user asked for E3-S5 planning, implementation, and verification. This update plans ST13 and ST14. S5 is R55–R64 and AC59–AC68. The specification is `APPROVED`.
+- The S5 test is `tests/e3_st13_suite.cpp`, ctest `e3_st13`.
+- The suite crafts a pipeline add, a gap that continues, and a bad packet that leaves the book unchanged.
+- Debug and sanitizer builds both run that suite and the earlier Epic 3 tests.
+- S5 adds no benchmark and does not rewrite AC7.
+- Compile in the open project folder. Patch each `CMakeLists.txt` in place.
+
+## R55 - Crafted pipeline suite (Sub-Task: ST13)
+
+### Files
+- `tests/e3_st13_suite.cpp`
+- `CMakeLists.txt`
+
+### Changes
+- Add the S5 GoogleTest suite. It feeds crafted packets through `ItchPipeline`.
+
+### Tests
+- AC59.
+
+### Verification
+- `./build/e3_st13_suite`
+
+## R56 - Gap continues in the suite (Sub-Task: ST13)
+
+### Files
+- `tests/e3_st13_suite.cpp`
+
+### Changes
+- No engine change. The suite records the gap and checks the later rest.
+
+### Tests
+- AC60.
+
+### Verification
+- `./build/e3_st13_suite`
+
+## R57 - Bad message stays unapplied (Sub-Task: ST13)
+
+### Files
+- `tests/e3_st13_suite.cpp`
+
+### Changes
+- No engine change. The suite checks that a short packet leaves the book unchanged.
+
+### Tests
+- AC61.
+
+### Verification
+- `./build/e3_st13_suite`
+
+## R64 - Worked trace (Sub-Task: ST13)
+
+### Files
+- `tests/e3_st13_suite.cpp`
+
+### Changes
+- No extra engine change.
+
+### Tests
+- AC68 runs the crafted add, the gap, and the bad packet.
+
+### Verification
+- `./build/e3_st13_suite` and `./build-san/e3_st13_suite`
+
+## R58 - Debug build runs the suite (Sub-Task: ST14)
+
+### Files
+- `CMakeLists.txt`
+
+### Changes
+- Register ctest `e3_st13`.
+
+### Tests
+- AC62.
+
+### Verification
+- Debug build of `e3_st13_suite`.
+
+## R59 - Sanitizer build runs the suite (Sub-Task: ST14)
+
+### Files
+- `CMakeLists.txt`
+
+### Changes
+- The S5 target calls `lob_apply_sanitizers`.
+
+### Tests
+- AC63.
+
+### Verification
+- Sanitizer build of `e3_st13_suite`.
+
+## R60 - Earlier tests stay (Sub-Task: ST14)
+
+### Files
+- existing Epic 3 tests
+
+### Changes
+- S5 does not change the earlier rules.
+
+### Tests
+- AC64.
+
+### Verification
+- Re-run the S1 through S4 tests on Debug and sanitizer builds.
+
+## R61 - No benchmark (Sub-Task: ST14)
+
+### Files
+- `CMakeLists.txt`
+
+### Changes
+- Add no benchmark target.
+
+### Tests
+- AC65 is source inspection.
+
+### Verification
+- Source inspection.
+
+## R62 - OrderBook stays the oracle (Sub-Task: ST14)
+
+### Files
+- `tests/e3_st13_suite.cpp`
+
+### Changes
+- The S5 test does not call `OrderBook`.
+
+### Tests
+- AC66.
+
+### Verification
+- Source inspection.
+
+## R63 - AC7 is not weakened (Sub-Task: ST14)
+
+### Files
+- `tests/e3_st1_frame.cpp`
+
+### Changes
+- Leave the AC7 test unchanged.
+
+### Tests
+- AC67.
+
+### Verification
+- Re-run `./build/e3_st1_frame` and inspect `Ac7TruncatedStopsTheBuffer`.
+
+## ST14 Final Verification
+- Debug and sanitizer builds in the open project folder.
+- `./build/e3_st13_suite`
+- `./build-san/e3_st13_suite`
+- Re-run the earlier Epic 3 tests on both builds.

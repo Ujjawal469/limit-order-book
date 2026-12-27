@@ -1,4 +1,4 @@
-# Verification: E3-S1 ITCH Decoder, E3-S2 MoldUDP64 Sequence and Gaps, and E3-S3 Lock-Free SPSC
+# Verification: E3-S1 ITCH Decoder, E3-S2 MoldUDP64 Sequence and Gaps, E3-S3 Lock-Free SPSC, E3-S4 Core-Pinned Pipeline, and E3-S5 Tests
 
 This record includes `/verify` ST1, `/verify` ST2, and `/verify` ST3 on 26 Dec 2026. ST1, ST2, and ST3 are implemented. The commands below ran in the open project folder after the ST1 sources there matched the session sources. The specification stayed `APPROVED` and was not edited.
 
@@ -606,6 +606,332 @@ PASS
 
 R29 through R40 passed. AC32 through AC43 passed. No executed S3 check failed.
 
+
+## E3-S4 verification on 27 Dec 2026
+
+This section records `/verify` ST10, `/verify` ST11, and `/verify` ST12. ST10, ST11, and ST12 are implemented. The commands below ran in the open project folder after the S4 sources there matched the session sources. The specification stayed `APPROVED` and was not edited. E3-S1 R9 and AC7 stay UNVERIFIED.
+
+Commands on 27 Dec 2026, in the open project folder:
+
+- `cmake --build build` of `e3_st10_pin`, `e3_st11_apply`, `e3_st12_live`, `e3_st1_frame`, `e3_st2_map`, `e3_st3_file`, `e3_st4_mold`, `e3_st5_gap`, `e3_st6_udp`, `e3_st7_queue`, `e3_st8_wait`, `st2_rest`, and `lob`. `lob` compiled with `-g -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Werror` and no `-fsanitize`. `LOB_SANITIZE=OFF`.
+- `./build/e3_st10_pin` passed 3 tests: `Ac44BadCapacityStartsNoPipeline`, `Ac50EachThreadIsPinnedToItsCore`, and `Ac51StopJoinsBothThreads`.
+- `./build/e3_st11_apply` passed 9 tests: `Ac45BufferAddRestsThroughThePipeline`, `Ac46FilePacketsMatchBufferPackets`, `Ac47GapRecordsAndStillAppliesTheLaterPacket`, `Ac48ShortPacketIsBadPacket`, `Ac49ExecuteReducesOnTheMatcher`, `Ac55InvalidSideIsNotApplied`, `Ac56EmptyBufferLeavesTheBook`, `Ac57FullQueueDropsNothing`, and `Ac58WorkedTrace`.
+- `./build/e3_st12_live` passed 1 test: `Ac52LiveDatagramUsesThePipelineRules`.
+- `./build/e3_st1_frame` passed 8 tests. `./build/e3_st2_map` passed 9 tests. `./build/e3_st3_file` passed 1 test. `./build/e3_st4_mold` passed 5 tests. `./build/e3_st5_gap` passed 5 tests. `./build/e3_st6_udp` passed 1 test. `./build/e3_st7_queue` passed 6 tests. `./build/e3_st8_wait` passed 3 tests. `./build/st2_rest` passed 5 tests.
+- `ctest --test-dir build -R 'e3_st1|e3_st2|e3_st3|e3_st4|e3_st5|e3_st6|e3_st7|e3_st8|e3_st10|e3_st11|e3_st12'` passed 11 of 11.
+- `src/itch_pipeline.cpp` calls `pthread_setaffinity_np` and starts the matcher thread and the ingress thread.
+- `include/lob/itch_pipeline.hpp` and `src/itch_pipeline.cpp` contain no `OrderBook` name.
+- `include/lob/order_book.hpp`, `src/order_book.cpp`, `include/lob/pooled_order_book.hpp`, and `src/pooled_order_book.cpp` have no diff.
+- The session worktree has no `build/` directory.
+
+## R41 - ItchPipeline owns the two threads (Sub-Task: ST10)
+Status: PASS
+
+### Implementation
+- `include/lob/itch_pipeline.hpp`
+- `src/itch_pipeline.cpp`
+- `ItchPipeline` stores the caller book, the symbol, the capacity, and the two cores.
+
+### Evidence
+- `Ac44BadCapacityStartsNoPipeline` constructed the pipeline with `create(4, 5, 90, 110, Direct)` and symbol `S`.
+
+### Acceptance Criteria
+- AC44: PASS
+
+## R42 - Capacity and cores (Sub-Task: ST10)
+Status: PASS
+
+### Implementation
+- Capacity `3` creates no queue, so `start_buffer` returns false.
+
+### Evidence
+- `Ac44BadCapacityStartsNoPipeline` left the book empty, and the next book add used sequence `1`.
+
+### Acceptance Criteria
+- AC44: PASS
+
+## R43 - Buffer, file, or live UDP (Sub-Task: ST11)
+Status: PASS
+
+### Implementation
+- The pipeline accepts a packet buffer, a packet file, or live UDP after `bind_multicast`.
+
+### Evidence
+- `Ac45BufferAddRestsThroughThePipeline` rested `#1`.
+- `Ac46FilePacketsMatchBufferPackets` matched the file and buffer books, and a missing file returned `IoError`.
+- `Ac52LiveDatagramUsesThePipelineRules` rested `#1` from group `239.255.42.99` on `127.0.0.1`.
+- `Ac56EmptyBufferLeavesTheBook` returned no packet results.
+
+### Acceptance Criteria
+- AC45: PASS
+- AC46: PASS
+- AC52: PASS
+- AC56: PASS
+
+## R44 - Ingress translates and does not write the book (Sub-Task: ST11)
+Status: PASS
+
+### Implementation
+- Ingress offers translated commands. Book writes are in `apply_command`, which the matcher thread calls.
+
+### Evidence
+- `Ac45BufferAddRestsThroughThePipeline` observed `#1` resting with remaining `10` after `stop`.
+
+### Acceptance Criteria
+- AC45: PASS
+
+## R45 - Matcher applies the commands (Sub-Task: ST11)
+Status: PASS
+
+### Implementation
+- The matcher applies add, cancel, modify, and reduce on `PooledOrderBook`.
+
+### Evidence
+- `Ac45BufferAddRestsThroughThePipeline` and `Ac57FullQueueDropsNothing` observed the resting orders after `stop`.
+
+### Acceptance Criteria
+- AC45: PASS
+- AC57: PASS
+
+## R46 - Reduce stays on the matcher (Sub-Task: ST11)
+Status: PASS
+
+### Implementation
+- `E`, `C`, and `X` cross the queue as `Reduce`. The matcher looks up remaining quantity.
+
+### Evidence
+- `Ac49ExecuteReducesOnTheMatcher` left `#1` resting with remaining `6` after executed shares `4`.
+
+### Acceptance Criteria
+- AC49: PASS
+
+## R47 - Gap records and continues (Sub-Task: ST11)
+Status: PASS
+
+### Implementation
+- A sequence ahead of the expected sequence records `Gap` and still offers the later messages.
+
+### Evidence
+- `Ac47GapRecordsAndStillAppliesTheLaterPacket` recorded `Gap` and rested `#1` and `#2`.
+
+### Acceptance Criteria
+- AC47: PASS
+
+## R48 - Bad message leaves the book unchanged (Sub-Task: ST11)
+Status: PASS
+
+### Implementation
+- A short packet is `BadPacket`. An invalid side is `Failed` `InvalidSide` and is not offered.
+
+### Evidence
+- `Ac48ShortPacketIsBadPacket` left the book empty.
+- `Ac55InvalidSideIsNotApplied` left the book empty and reported `InvalidSide`.
+
+### Acceptance Criteria
+- AC48: PASS
+- AC55: PASS
+
+## R49 - Start, drain, and join (Sub-Task: ST10)
+Status: PASS
+
+### Implementation
+- `start` launches the ingress thread and the matcher thread. `stop` joins both.
+
+### Evidence
+- `Ac51StopJoinsBothThreads` observed `joined()` after `stop`.
+- `Ac45BufferAddRestsThroughThePipeline` read the book after `stop`.
+
+### Acceptance Criteria
+- AC45: PASS
+- AC51: PASS
+
+## R50 - Each thread is pinned (Sub-Task: ST10)
+Status: PASS
+
+### Implementation
+- Each thread calls `pthread_setaffinity_np` and records the affinity it observed.
+
+### Evidence
+- `Ac50EachThreadIsPinnedToItsCore` observed ingress only on core `0` and the matcher only on core `1`.
+
+### Acceptance Criteria
+- AC50: PASS
+
+## R51 - Exactly two threads (Sub-Task: ST10)
+Status: PASS
+
+### Implementation
+- `start_threads` starts only the matcher thread and the ingress thread.
+
+### Evidence
+- Source inspection found those two `std::thread` members.
+- `Ac50EachThreadIsPinnedToItsCore` ran with both threads pinned.
+
+### Acceptance Criteria
+- AC50: PASS
+
+## R52 - OrderBook stays the oracle (Sub-Task: ST12)
+Status: PASS
+
+### Implementation
+- The pipeline sources do not call `OrderBook`.
+
+### Evidence
+- `include/lob/itch_pipeline.hpp` and `src/itch_pipeline.cpp` contain no `OrderBook` name.
+- `include/lob/order_book.hpp` and `src/order_book.cpp` have no diff.
+
+### Acceptance Criteria
+- AC53: PASS
+
+## R53 - Earlier rules stay (Sub-Task: ST12)
+Status: PASS
+
+### Implementation
+- S4 did not change the decoder or the MoldUDP64 receiver sources.
+
+### Evidence
+- The S1, S2, and S3 tests passed in the S4 verify run.
+
+### Acceptance Criteria
+- AC54: PASS
+
+## R54 - Worked trace (Sub-Task: ST11)
+Status: PASS
+
+### Implementation
+- The worked trace uses the R54 book, symbol, capacity, and cores.
+
+### Evidence
+- `Ac58WorkedTrace` pinned both threads, rested `#1`, recorded the gap and rested `#2`, rejected the short packet, and joined both threads.
+
+### Acceptance Criteria
+- AC58: PASS
+
+## E3-S4 story status
+PASS
+
+R41 through R54 passed. AC44 through AC58 passed. No executed S4 check failed.
+
+
+## E3-S5 verification on 27 Dec 2026
+
+This section records `/verify` ST13 and `/verify` ST14. ST13 and ST14 are implemented. The commands below ran in the open project folder. The specification stayed `APPROVED` and was not edited. E3-S1 R9 and AC7 stay UNVERIFIED.
+
+Commands on 27 Dec 2026, in the open project folder:
+
+- The Debug rebuild used `LOB_SANITIZE=OFF`. `lob` compiled with `-g -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Werror` and no `-fsanitize`.
+- `./build/e3_st13_suite` passed 4 tests: `Ac59SuiteRestsACraftedAdd`, `Ac60SuiteGapContinues`, `Ac61SuiteBadPacketLeavesTheBook`, and `Ac68WorkedTrace`.
+- Debug `ctest --test-dir build -R 'e3_st1|e3_st2|e3_st3|e3_st4|e3_st5|e3_st6|e3_st7|e3_st8|e3_st10|e3_st11|e3_st12|e3_st13'` passed 12 of 12.
+- The sanitizer rebuild in `build-san/` used `LOB_SANITIZE=ON` and `-fsanitize=address,undefined -fno-sanitize-recover=undefined`.
+- `./build-san/e3_st13_suite` passed 4 tests and printed no sanitizer report.
+- Sanitizer `ctest --test-dir build-san -R 'e3_st1|e3_st2|e3_st3|e3_st4|e3_st5|e3_st6|e3_st7|e3_st8|e3_st10|e3_st11|e3_st12|e3_st13'` passed 12 of 12, with no sanitizer report.
+- `./build/e3_st1_frame --gtest_filter=E3St1Frame.Ac7TruncatedStopsTheBuffer` passed. `tests/e3_st1_frame.cpp` still resizes the `A` message to 20 bytes and does not append a later complete message.
+- `CMakeLists.txt` contains no benchmark target.
+- `tests/e3_st13_suite.cpp` uses `PooledOrderBook` and does not name `OrderBook`.
+- The session worktree has no `build/` directory.
+
+## R55 - Crafted pipeline suite (Sub-Task: ST13)
+Status: PASS
+
+### Implementation
+- `tests/e3_st13_suite.cpp`
+- The suite feeds crafted packets through `ItchPipeline`.
+
+### Evidence
+- `Ac59SuiteRestsACraftedAdd` rested `#1` with remaining `10`.
+
+### Acceptance Criteria
+- AC59: PASS
+
+## R56 - Gap continues in the suite (Sub-Task: ST13)
+Status: PASS
+
+### Evidence
+- `Ac60SuiteGapContinues` recorded `Gap` and rested `#1` and `#2`.
+
+### Acceptance Criteria
+- AC60: PASS
+
+## R57 - Bad message stays unapplied (Sub-Task: ST13)
+Status: PASS
+
+### Evidence
+- `Ac61SuiteBadPacketLeavesTheBook` reported `Failed` and left the book empty.
+
+### Acceptance Criteria
+- AC61: PASS
+
+## R58 - Debug build runs the suite (Sub-Task: ST14)
+Status: PASS
+
+### Evidence
+- `./build/e3_st13_suite` passed 4 tests.
+
+### Acceptance Criteria
+- AC62: PASS
+
+## R59 - Sanitizer build runs the suite (Sub-Task: ST14)
+Status: PASS
+
+### Evidence
+- `./build-san/e3_st13_suite` passed 4 tests and printed no sanitizer report.
+
+### Acceptance Criteria
+- AC63: PASS
+
+## R60 - Earlier tests stay (Sub-Task: ST14)
+Status: PASS
+
+### Evidence
+- Debug and sanitizer ctest of the Epic 3 tests passed 12 of 12.
+
+### Acceptance Criteria
+- AC64: PASS
+
+## R61 - No benchmark (Sub-Task: ST14)
+Status: PASS
+
+### Evidence
+- `CMakeLists.txt` contains no benchmark target.
+
+### Acceptance Criteria
+- AC65: PASS
+
+## R62 - OrderBook stays the oracle (Sub-Task: ST14)
+Status: PASS
+
+### Evidence
+- `tests/e3_st13_suite.cpp` does not name `OrderBook`.
+- `include/lob/order_book.hpp` and `src/order_book.cpp` have no S5 diff.
+
+### Acceptance Criteria
+- AC66: PASS
+
+## R63 - AC7 is not weakened (Sub-Task: ST14)
+Status: PASS
+
+### Evidence
+- `Ac7TruncatedStopsTheBuffer` still resizes the `A` message to 20 bytes and does not append a later complete message.
+- E3-S1 R9 and AC7 stay UNVERIFIED. That leftover does not fail this S5 requirement.
+
+### Acceptance Criteria
+- AC67: PASS
+
+## R64 - Worked trace (Sub-Task: ST13)
+Status: PASS
+
+### Evidence
+- `Ac68WorkedTrace` rested `#1`, recorded the gap and rested `#2`, and left the bad-packet book unchanged.
+- The sanitizer build ran the same cases.
+
+### Acceptance Criteria
+- AC68: PASS
+
+## E3-S5 story status
+PASS
+
+R55 through R64 passed. AC59 through AC68 passed. No executed S5 check failed. E3-S1 R9 and AC7 stay UNVERIFIED.
+
 # Final Status
 UNVERIFIED
 
@@ -617,6 +943,8 @@ UNVERIFIED
 - On 27 Dec 2026 the user asked to close E3-S1 and to start E3-S2 and E3-S3. That close-out publishes the implemented decoder. It does not change this record from UNVERIFIED, and it does not mark AC7 or R9 PASS.
 - On 27 Dec 2026 `/verify` ST4, ST5, and ST6 passed R17 through R28 and AC19 through AC31. The combined specification record stays UNVERIFIED because E3-S1 R9 and AC7 remain UNVERIFIED. That S2 pass does not mark E3-S1 PASS.
 - On 27 Dec 2026 `/verify` ST7, ST8, and ST9 passed R29 through R40 and AC32 through AC43. The combined specification record stays UNVERIFIED because E3-S1 R9 and AC7 remain UNVERIFIED. That S3 pass does not mark E3-S1 PASS.
+- On 27 Dec 2026 `/verify` ST10, ST11, and ST12 passed R41 through R54 and AC44 through AC58. The combined specification record stays UNVERIFIED because E3-S1 R9 and AC7 remain UNVERIFIED. That S4 pass does not mark E3-S1 PASS.
+- On 27 Dec 2026 `/verify` ST13 and ST14 passed R55 through R64 and AC59 through AC68. The E3-S5 story status is PASS. The combined specification record stays UNVERIFIED because E3-S1 R9 and AC7 remain UNVERIFIED. That S5 pass does not mark E3-S1 PASS.
 
 ## Traceability
 - R1 -> ST1 -> plan R1 -> `ItchDecoder` -> `Ac1EmptyBufferLeavesSequenceOne` -> AC1 -> PASS

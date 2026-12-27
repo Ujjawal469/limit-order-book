@@ -10,7 +10,7 @@
 
 namespace lob {
 
-enum class QueueCommandKind : std::uint8_t { Add, Cancel, Modify };
+enum class QueueCommandKind : std::uint8_t { Add, Cancel, Modify, Reduce };
 
 struct QueueCommand {
   QueueCommandKind kind{QueueCommandKind::Add};
