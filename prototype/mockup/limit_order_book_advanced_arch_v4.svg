@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420">
+  <title>E4-S4 architecture — auction state on PooledOrderBook</title>
+  <rect width="1100" height="420" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S4 architecture — auction state on PooledOrderBook</text>
+  <text x="40" y="90" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Caller starts an opening or closing auction with a reference price.</text>
+  <text x="40" y="120" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">PooledOrderBook holds the open auction and the resting orders.</text>
+  <text x="40" y="150" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">uncross chooses the maximum-volume price and prints trades.</text>
+  <text x="40" y="180" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">OrderBook stays unchanged.</text>
+  <text x="40" y="230" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">S1 iceberg, S2 stop, and S3 participant ids stay on the same book.</text>
+  <text x="40" y="260" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Routing and risk limits stay out of this version.</text>
+</svg>

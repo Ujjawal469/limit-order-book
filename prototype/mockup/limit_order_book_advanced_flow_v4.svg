@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="460" viewBox="0 0 1100 460">
+  <title>E4-S4 auction flow</title>
+  <rect width="1100" height="460" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S4 auction flow</text>
+  <text x="40" y="90" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">1. start_auction(kind, reference_price) opens the auction.</text>
+  <text x="40" y="125" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">2. Incoming orders rest and do not match.</text>
+  <text x="40" y="160" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">3. uncross scores each candidate price by executable quantity.</text>
+  <text x="40" y="195" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">4. A tie uses the price closest to the reference, then the higher price.</text>
+  <text x="40" y="230" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">5. Trades print at the uncross price.</text>
+  <text x="40" y="265" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">6. A same-participant pair is skipped and the next eligible orders continue.</text>
+  <text x="40" y="300" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">7. Unmatched quantity stays resting. Continuous matching resumes.</text>
+</svg>

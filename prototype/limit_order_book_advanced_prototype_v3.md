@@ -1,7 +1,9 @@
 # Prototype v3: E4-S3 Self-Trade Prevention
 
 ## Status
-Submitted for raw-design review. This version covers **Epic 4 S3 only**. It does not replace prototype v1 or v2.
+Accepted. Pull request 27 merged to `main` at `d4683e0`. This version covers **Epic 4 S3 only**. It does not replace prototype v1 or v2.
+
+Pull request: https://github.com/Ujjawal469/limit-order-book/pull/27
 
 ## Epic Reference
 `pre-prototype/limit_order_book_advanced_epic.md`
