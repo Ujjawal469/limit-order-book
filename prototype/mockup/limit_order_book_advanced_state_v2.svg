@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420">
+  <title>E4-S2 states — armed, cancelled, triggered</title>
+  <rect width="1100" height="420" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S2 states — armed, cancelled, triggered</text>
+  <text x="40" y="80" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Submitted, then rejected or armed.</text>
+  <text x="40" y="108" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Armed stop can be cancelled for its full quantity.</text>
+  <text x="40" y="136" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">A qualifying trade moves the stop to triggered.</text>
+  <text x="40" y="164" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Triggered stop ends filled or cancelled. Triggered GTC stop-limit may rest.</text>
+</svg>

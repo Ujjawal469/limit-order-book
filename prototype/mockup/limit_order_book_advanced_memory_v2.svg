@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420">
+  <title>E4-S2 layout — armed stop record</title>
+  <rect width="1100" height="420" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S2 layout — armed stop record</text>
+  <text x="40" y="80" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">id, side, stop price, quantity.</text>
+  <text x="40" y="108" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Stop-limit also stores limit price and time in force.</text>
+  <text x="40" y="136" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Armed stops are not in the price-level FIFO.</text>
+  <text x="40" y="164" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Visible depth stays the resting display or limit quantity.</text>
+</svg>
