@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="360" viewBox="0 0 1100 360">
+  <title>E4-S4 auction states</title>
+  <rect width="1100" height="360" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S4 auction states</text>
+  <rect x="40" y="90" width="220" height="70" fill="#fff" stroke="#1c1917"/>
+  <text x="70" y="132" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Continuous</text>
+  <rect x="340" y="90" width="220" height="70" fill="#fff" stroke="#1c1917"/>
+  <text x="385" y="132" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Auction open</text>
+  <rect x="640" y="90" width="220" height="70" fill="#fff" stroke="#1c1917"/>
+  <text x="700" y="132" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Uncross</text>
+  <rect x="340" y="220" width="220" height="70" fill="#fff" stroke="#1c1917"/>
+  <text x="365" y="262" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Continuous again</text>
+  <text x="40" y="330" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Opening and closing auctions use the same states.</text>
+</svg>

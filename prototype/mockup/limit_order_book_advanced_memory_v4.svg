@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="380" viewBox="0 0 1100 380">
+  <title>E4-S4 auction layout</title>
+  <rect width="1100" height="380" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S4 auction layout</text>
+  <rect x="40" y="80" width="480" height="220" fill="#fff" stroke="#1c1917"/>
+  <text x="60" y="120" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">Book auction state</text>
+  <text x="60" y="155" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">auction open or continuous</text>
+  <text x="60" y="185" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">kind: Opening or Closing</text>
+  <text x="60" y="215" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">reference price from the caller</text>
+  <text x="60" y="245" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">chosen uncross price after scoring</text>
+  <rect x="560" y="80" width="480" height="220" fill="#fff" stroke="#1c1917"/>
+  <text x="580" y="120" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">Resting order</text>
+  <text x="580" y="155" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">id, side, price, quantity</text>
+  <text x="580" y="185" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">optional participant id</text>
+  <text x="580" y="215" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">iceberg display and hidden, if any</text>
+  <text x="580" y="245" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">stays on the book during the auction</text>
+</svg>
