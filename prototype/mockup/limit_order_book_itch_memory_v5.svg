@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="460" viewBox="0 0 1100 460">
+  <title>Epic 3 S5 build layout, v5</title>
+  <rect width="1100" height="460" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E3-S5 build layout</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Crafted bytes stay in the test. No historical replay file is required.</text>
+
+  <rect x="60" y="120" width="300" height="180" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="210" y="160" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Crafted input</text>
+  <text x="210" y="196" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Binary messages</text>
+  <text x="210" y="224" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Gap packets</text>
+  <text x="210" y="252" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Bad packets</text>
+
+  <rect x="400" y="120" width="300" height="180" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="550" y="160" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Debug build/</text>
+  <text x="550" y="196" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">LOB_SANITIZE=OFF</text>
+  <text x="550" y="224" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">No -fsanitize</text>
+  <text x="550" y="252" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">S5 and earlier tests</text>
+
+  <rect x="740" y="120" width="300" height="180" rx="10" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="890" y="160" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#9a3412">Sanitizer build-san/</text>
+  <text x="890" y="196" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">LOB_SANITIZE=ON</text>
+  <text x="890" y="224" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">ASan and UBSan</text>
+  <text x="890" y="252" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#9a3412">Same S5 cases</text>
+
+  <rect x="180" y="340" width="740" height="80" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="550" y="386" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">No benchmark counter. OrderBook is not modified.</text>
+</svg>
