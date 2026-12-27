@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420">
+  <title>Epic 3 S5 suite states, v5</title>
+  <rect width="1100" height="420" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E3-S5 suite states</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">A case is crafted, run, and observed. Its precondition stays intact.</text>
+
+  <rect x="60" y="140" width="180" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="150" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Crafted</text>
+
+  <rect x="320" y="140" width="180" height="80" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="410" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" fill="#1e3a8a">Running</text>
+
+  <rect x="580" y="140" width="180" height="80" rx="8" fill="#dcfce7" stroke="#166534"/>
+  <text x="670" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" fill="#166534">Observed</text>
+
+  <rect x="840" y="140" width="180" height="80" rx="8" fill="#ffedd5" stroke="#9a3412"/>
+  <text x="930" y="176" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" fill="#9a3412">Unverified</text>
+  <text x="930" y="200" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#9a3412">if evidence is missing</text>
+
+  <line x1="240" y1="180" x2="320" y2="180" stroke="#1c1917" stroke-width="2"/>
+  <line x1="500" y1="180" x2="580" y2="180" stroke="#1c1917" stroke-width="2"/>
+  <line x1="760" y1="180" x2="840" y2="180" stroke="#1c1917" stroke-width="2"/>
+
+  <rect x="200" y="280" width="700" height="90" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="550" y="320" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">AC7 stays UNVERIFIED when the truncated buffer cannot hold a later message.</text>
+  <text x="550" y="348" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">S5 does not mark E3-S1 PASS.</text>
+</svg>

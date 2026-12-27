@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="520" viewBox="0 0 1100 520">
+  <title>Epic 3 S5 architecture, v5</title>
+  <rect width="1100" height="520" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E3-S5 architecture — GoogleTest suite</text>
+  <text x="40" y="66" font-family="Segoe UI, sans-serif" font-size="14" fill="#57534e">Crafted messages, gap cases, and bad-message cases. Debug and sanitizer builds.</text>
+
+  <rect x="40" y="120" width="300" height="200" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="190" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">S5 suite</text>
+  <text x="190" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Crafted binary messages</text>
+  <text x="190" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Gap continues</text>
+  <text x="190" y="248" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Bad message unchanged</text>
+  <text x="190" y="284" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">Does not weaken AC7</text>
+
+  <rect x="400" y="120" width="300" height="200" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>
+  <text x="550" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">ItchPipeline</text>
+  <text x="550" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">Two pinned threads</text>
+  <text x="550" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">SpscQueue handoff</text>
+  <text x="550" y="248" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">PooledOrderBook</text>
+  <text x="550" y="284" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">OrderBook stays the oracle</text>
+
+  <rect x="760" y="120" width="300" height="200" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="910" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Earlier tests</text>
+  <text x="910" y="192" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">S1 decoder</text>
+  <text x="910" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">S2 MoldUDP64</text>
+  <text x="910" y="248" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#44403c">S3 SPSC</text>
+  <text x="910" y="284" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#57534e">S4 pipeline</text>
+
+  <rect x="180" y="370" width="740" height="100" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="550" y="414" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e3a8a">Builds</text>
+  <text x="550" y="446" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#1e3a8a">Debug in build/. Sanitizer in build-san/. No benchmark.</text>
+</svg>
