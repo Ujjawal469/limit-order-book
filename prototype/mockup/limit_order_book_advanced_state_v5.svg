@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="360" viewBox="0 0 1100 360">
+  <title>E4-S5 routing states</title>
+  <rect width="1100" height="360" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S5 routing states</text>
+  <rect x="40" y="90" width="280" height="70" fill="#fff" stroke="#1c1917"/>
+  <text x="70" y="132" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Instrument 1 book</text>
+  <rect x="400" y="90" width="280" height="70" fill="#fff" stroke="#1c1917"/>
+  <text x="430" y="132" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Instrument 2 book</text>
+  <rect x="220" y="220" width="280" height="70" fill="#fff" stroke="#1c1917"/>
+  <text x="250" y="262" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Unknown instrument reject</text>
+  <text x="40" y="330" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Each book keeps its own continuous or auction state.</text>
+</svg>
