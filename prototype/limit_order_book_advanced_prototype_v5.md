@@ -1,7 +1,9 @@
 # Prototype v5: E4-S5 Multi-Instrument Routing
 
 ## Status
-In review. This version covers **Epic 4 S5 only**. It does not replace prototype v1, v2, v3, or v4.
+Accepted. Pull request 29 merged to `main` at `4a42296`. This version covers **Epic 4 S5 only**. It does not replace prototype v1, v2, v3, or v4.
+
+Pull request: https://github.com/Ujjawal469/limit-order-book/pull/29
 
 ## Epic Reference
 `pre-prototype/limit_order_book_advanced_epic.md`
