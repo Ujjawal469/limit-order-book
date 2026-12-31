@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="520" viewBox="0 0 1100 520">
+  <title>Epic 5 S2 worked trace, v2</title>
+  <rect width="1100" height="520" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E5-S2 worked trace — replay</text>
+  <text x="40" y="80" font-family="Segoe UI, sans-serif" font-size="14">1. Book create(64, 128, 90, 110, Direct). Symbol S.</text>
+  <text x="40" y="110" font-family="Segoe UI, sans-serif" font-size="14">2. replay --synthetic 1 builds 32 named messages.</text>
+  <text x="40" y="140" font-family="Segoe UI, sans-serif" font-size="14">3. A buy order 1 at 100 for 5 is applied as a GTC add.</text>
+  <text x="40" y="170" font-family="Segoe UI, sans-serif" font-size="14">4. A sell order 2 at 101 for 3 rests.</text>
+  <text x="40" y="200" font-family="Segoe UI, sans-serif" font-size="14">5. Later E, C, X, D, or U uses the existing decoder mapping.</text>
+  <text x="40" y="230" font-family="Segoe UI, sans-serif" font-size="14">6. Queries show the book produced by the applied messages.</text>
+  <text x="40" y="260" font-family="Segoe UI, sans-serif" font-size="14">7. A missing file reports IoError and leaves a fresh book unchanged.</text>
+  <text x="40" y="290" font-family="Segoe UI, sans-serif" font-size="14">8. The same seed produces the same 32 messages.</text>
+</svg>

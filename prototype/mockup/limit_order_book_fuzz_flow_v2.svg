@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560">
+  <title>Epic 5 S2 flow, v2</title>
+  <rect width="1100" height="560" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E5-S2 flow — synthetic or file replay</text>
+  <rect x="40" y="90" width="220" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="150" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Seed or file path</text>
+  <rect x="320" y="90" width="220" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="430" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Existing decoder</text>
+  <rect x="600" y="90" width="220" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="710" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">PooledOrderBook</text>
+  <rect x="880" y="90" width="180" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="970" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Print queries</text>
+  <rect x="320" y="220" width="460" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="550" y="255" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Missing file: report IoError</text>
+  <text x="550" y="280" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Apply nothing. Book stays unchanged.</text>
+  <text x="40" y="360" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Synthetic messages: A/F, E/C, X, D, and U for one symbol.</text>
+  <text x="40" y="390" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">The Epic 3 pipeline is not used.</text>
+</svg>

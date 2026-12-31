@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="480" viewBox="0 0 1100 480">
+  <title>Epic 5 S2 inputs, v2</title>
+  <rect width="1100" height="480" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E5-S2 replay inputs</text>
+  <rect x="40" y="90" width="480" height="240" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="280" y="125" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">Synthetic stream</text>
+  <text x="70" y="165" font-family="Segoe UI, sans-serif" font-size="14">seed: uint64_t</text>
+  <text x="70" y="195" font-family="Segoe UI, sans-serif" font-size="14">32 named messages</text>
+  <text x="70" y="225" font-family="Segoe UI, sans-serif" font-size="14">symbol S by default</text>
+  <text x="70" y="255" font-family="Segoe UI, sans-serif" font-size="14">prices inside 90 through 110</text>
+  <rect x="560" y="90" width="480" height="240" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="800" y="125" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">Caller file</text>
+  <text x="590" y="165" font-family="Segoe UI, sans-serif" font-size="14">path supplied by the caller</text>
+  <text x="590" y="195" font-family="Segoe UI, sans-serif" font-size="14">no historical file is stored in the repo</text>
+  <text x="590" y="225" font-family="Segoe UI, sans-serif" font-size="14">missing path reports IoError</text>
+  <text x="590" y="255" font-family="Segoe UI, sans-serif" font-size="14">book stays unchanged</text>
+  <text x="40" y="390" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Book: create(64, 128, 90, 110, Direct).</text>
+</svg>
