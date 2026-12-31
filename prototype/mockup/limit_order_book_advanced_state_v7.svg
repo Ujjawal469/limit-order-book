@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="360" viewBox="0 0 1100 360">
+  <title>E4-S7 test states</title>
+  <rect width="1100" height="360" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S7 test states</text>
+  <rect x="40" y="90" width="240" height="70" fill="#fff" stroke="#1c1917"/>
+  <text x="70" y="132" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Fresh book or router</text>
+  <rect x="360" y="90" width="240" height="70" fill="#fff" stroke="#1c1917"/>
+  <text x="390" y="132" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Crafted case runs</text>
+  <rect x="680" y="90" width="240" height="70" fill="#fff" stroke="#1c1917"/>
+  <text x="710" y="132" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Pass or fail</text>
+  <text x="40" y="330" font-family="Segoe UI, sans-serif" font-size="14" fill="#44403c">Book state is not kept across cases.</text>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420">
+  <title>E4-S7 architecture — tests only</title>
+  <rect width="1100" height="420" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S7 architecture — tests only</text>
+  <text x="40" y="90" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Existing e4_st1 through e4_st6 binaries stay.</text>
+  <text x="40" y="120" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">e4_st7_suite re-runs crafted cases for all six capabilities.</text>
+  <text x="40" y="150" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">Debug and sanitizer builds both run the Epic 4 tests.</text>
+  <text x="40" y="180" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">No new product behavior is added.</text>
+  <text x="40" y="230" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">OrderBook stays unchanged.</text>
+</svg>
