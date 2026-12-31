@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="380" viewBox="0 0 1100 380">
+  <title>E4-S6 risk layout</title>
+  <rect width="1100" height="380" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S6 risk layout</text>
+  <rect x="40" y="80" width="480" height="220" fill="#fff" stroke="#1c1917"/>
+  <text x="60" y="120" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">Each PooledOrderBook</text>
+  <text x="60" y="155" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">max_quantity</text>
+  <text x="60" y="185" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">max_notional</text>
+  <text x="60" y="215" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">price_collar</text>
+  <text x="60" y="245" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">last trade price</text>
+  <rect x="560" y="80" width="480" height="220" fill="#fff" stroke="#1c1917"/>
+  <text x="580" y="120" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">InstrumentRouter</text>
+  <text x="580" y="155" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">forwards set_risk_limits</text>
+  <text x="580" y="185" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">does not store a second copy</text>
+  <text x="580" y="215" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">unknown id is UnknownInstrument</text>
+  <text x="580" y="245" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">each book keeps its own limits</text>
+</svg>
