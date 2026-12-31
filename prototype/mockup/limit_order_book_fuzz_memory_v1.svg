@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560">
+  <title>Epic 5 S1 compared results, v1</title>
+  <rect width="1100" height="560" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E5-S1 compared results</text>
+  <rect x="40" y="90" width="480" height="280" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="280" y="125" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">Command record</text>
+  <text x="70" y="165" font-family="Segoe UI, sans-serif" font-size="14">seed: uint64_t</text>
+  <text x="70" y="195" font-family="Segoe UI, sans-serif" font-size="14">kind: add, cancel, or modify</text>
+  <text x="70" y="225" font-family="Segoe UI, sans-serif" font-size="14">OrderId, Side, Price, Quantity</text>
+  <text x="70" y="255" font-family="Segoe UI, sans-serif" font-size="14">TimeInForce, new price, new quantity</text>
+  <text x="70" y="295" font-family="Segoe UI, sans-serif" font-size="14">Valid price window: 90 through 110</text>
+  <text x="70" y="325" font-family="Segoe UI, sans-serif" font-size="14">Ids stay within the accepted-id bound</text>
+  <rect x="560" y="90" width="480" height="280" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="800" y="125" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">Compared result</text>
+  <text x="590" y="165" font-family="Segoe UI, sans-serif" font-size="14">CommandResult.sequence</text>
+  <text x="590" y="195" font-family="Segoe UI, sans-serif" font-size="14">Event list, in order</text>
+  <text x="590" y="225" font-family="Segoe UI, sans-serif" font-size="14">Best bid, best ask, spread</text>
+  <text x="590" y="255" font-family="Segoe UI, sans-serif" font-size="14">Resting count and level counts</text>
+  <text x="590" y="285" font-family="Segoe UI, sans-serif" font-size="14">Depth on both sides</text>
+  <text x="590" y="315" font-family="Segoe UI, sans-serif" font-size="14">find_order for each used id</text>
+  <text x="40" y="430" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Pooled book: 64 resting orders, 128 accepted ids, Direct ladder, window 90 through 110.</text>
+  <text x="40" y="460" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">A disagreement keeps the seed and every command in that sequence.</text>
+</svg>
