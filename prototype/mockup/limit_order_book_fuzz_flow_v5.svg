@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="620" viewBox="0 0 1100 620">
+  <title>Epic 5 S5 flow, v5</title>
+  <rect width="1100" height="620" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E5-S5 flow — Debug checks, then sanitizer checks</text>
+  <rect x="40" y="90" width="180" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="130" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Debug build</text>
+  <rect x="250" y="90" width="180" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="340" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">e5_st1 and e5_st2</text>
+  <rect x="460" y="90" width="200" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="560" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">e5_st5_suite</text>
+  <rect x="690" y="90" width="360" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="870" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">replay, bench, counters</text>
+  <rect x="40" y="210" width="500" height="90" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="290" y="248" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Sanitizer build runs the GoogleTest checks.</text>
+  <text x="290" y="274" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">A sanitizer report fails the run.</text>
+  <rect x="570" y="210" width="480" height="90" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="810" y="248" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">bench and counters stay Debug runs.</text>
+  <text x="810" y="274" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">They are not the sanitizer measurement.</text>
+  <rect x="40" y="340" width="1010" height="90" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="545" y="378" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">If counters cannot be collected, print that fact and no invented values.</text>
+  <text x="545" y="404" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">The perf stat check stays UNVERIFIED. S4 is not marked PASS.</text>
+  <text x="40" y="490" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">A weakened assertion is not allowed.</text>
+  <text x="40" y="520" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">E3-S1 R9 and AC7 stay UNVERIFIED. Epic 1 S5 stays UNVERIFIED.</text>
+</svg>

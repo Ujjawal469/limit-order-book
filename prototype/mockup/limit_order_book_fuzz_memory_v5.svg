@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="500" viewBox="0 0 1100 500">
+  <title>Epic 5 S5 layout, v5</title>
+  <rect width="1100" height="500" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E5-S5 test layout</text>
+  <rect x="40" y="90" width="480" height="250" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="280" y="125" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">Kept checks</text>
+  <text x="70" y="165" font-family="Segoe UI, sans-serif" font-size="14">S1 seeds 1 through 32, 64 commands</text>
+  <text x="70" y="195" font-family="Segoe UI, sans-serif" font-size="14">sequence, events, and named queries</text>
+  <text x="70" y="225" font-family="Segoe UI, sans-serif" font-size="14">S2 synthetic stream and caller file</text>
+  <text x="70" y="255" font-family="Segoe UI, sans-serif" font-size="14">missing file leaves the book unchanged</text>
+  <text x="70" y="285" font-family="Segoe UI, sans-serif" font-size="14">create(64, 128, 90, 110, Direct)</text>
+  <rect x="560" y="90" width="480" height="250" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="800" y="125" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">Harness results</text>
+  <text x="590" y="165" font-family="Segoe UI, sans-serif" font-size="14">replay --synthetic 1</text>
+  <text x="590" y="195" font-family="Segoe UI, sans-serif" font-size="14">bench p50, p99, p99.9</text>
+  <text x="590" y="225" font-family="Segoe UI, sans-serif" font-size="14">counters four events, or unavailable</text>
+  <text x="590" y="255" font-family="Segoe UI, sans-serif" font-size="14">no latency bound</text>
+  <text x="590" y="285" font-family="Segoe UI, sans-serif" font-size="14">no invented counter values</text>
+  <text x="40" y="400" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">S5 adds no product fields. OrderBook sources stay unchanged.</text>
+</svg>
