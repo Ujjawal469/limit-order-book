@@ -14,7 +14,7 @@ function(lob_apply_sanitizers target)
   endif()
 endfunction()
 
-add_library(lob src/order_book.cpp src/pooled_order_book.cpp src/instrument_router.cpp src/itch_decoder.cpp src/itch_replay.cpp src/mold_udp64_receiver.cpp src/spsc_queue.cpp src/itch_pipeline.cpp)
+add_library(lob src/order_book.cpp src/pooled_order_book.cpp src/instrument_router.cpp src/itch_decoder.cpp src/itch_replay.cpp src/rdtscp_bench.cpp src/mold_udp64_receiver.cpp src/spsc_queue.cpp src/itch_pipeline.cpp)
 target_include_directories(lob PUBLIC include)
 target_compile_options(lob PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
 lob_apply_sanitizers(lob)
@@ -323,3 +323,8 @@ target_compile_definitions(e5_st2_replay PRIVATE LOB_REPLAY_BIN="$<TARGET_FILE:r
 lob_apply_sanitizers(e5_st2_replay)
 add_test(NAME e5_st2 COMMAND e5_st2_replay)
 add_dependencies(e5_st2_replay replay)
+
+add_executable(bench src/bench_main.cpp)
+target_link_libraries(bench PRIVATE lob)
+target_compile_options(bench PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
+lob_apply_sanitizers(bench)
