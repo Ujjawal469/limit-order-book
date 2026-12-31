@@ -1,7 +1,7 @@
 # Prototype v1: E5-S1 Differential Fuzzer
 
 ## Status
-In review. This version covers **Epic 5 S1 only**. It does not replace Epic 1 prototype v1 through v5, Epic 2 prototype v1 through v6, Epic 3 prototype v1 through v5, or Epic 4 prototype v1 through v7.
+In review. Pull request 33 is open: https://github.com/Ujjawal469/limit-order-book/pull/33. This version covers **Epic 5 S1 only**. It does not replace Epic 1 prototype v1 through v5, Epic 2 prototype v1 through v6, Epic 3 prototype v1 through v5, or Epic 4 prototype v1 through v7.
 
 ## Epic Reference
 `pre-prototype/limit_order_book_fuzz_epic.md`
