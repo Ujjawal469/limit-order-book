@@ -1,4 +1,4 @@
-# Sub-Tasks: E5-S1 Differential Fuzzer and E5-S2 ITCH Replay
+# Sub-Tasks: E5-S1 Differential Fuzzer, E5-S2 ITCH Replay, and E5-S3 rdtscp Benchmarks
 
 ## Epic & Spec Reference
 - Epic: `pre-prototype/limit_order_book_fuzz_epic.md`
@@ -33,3 +33,17 @@
 - **Linked Acceptance Criteria:** AC18, AC19, AC20, AC21, AC22, AC23, AC24
 - **Deliverable Summary:** A missing file reports `IoError` and leaves the book unchanged. Existing decoder failures and skips stay. Both builds run the S2 tests. S1 still passes. `OrderBook` stays unchanged.
 - **Dependencies:** ST3
+
+### ST5 - Fence, samples, and percentile report
+- **Parent Story:** S3
+- **Grouped Requirements:** R25, R26, R27, R28, R29
+- **Linked Acceptance Criteria:** AC25, AC26, AC27, AC28, AC29
+- **Deliverable Summary:** `bench` measures add, cancel, and modify on the S1 book shape. Each timed command uses the `rdtscp` fence. Each operation discards 1,000 warmup commands and reports p50, p99, and p99.9 from 10,000 samples. No latency bound is applied.
+- **Dependencies:** ST4
+
+### ST6 - Command line, timer failure, and the S3 boundary
+- **Parent Story:** S3
+- **Grouped Requirements:** R30, R31, R32, R33, R34, R35
+- **Linked Acceptance Criteria:** AC30, AC31, AC32, AC33, AC34, AC35
+- **Deliverable Summary:** `bench` exits `0` after the report. A missing timer or an unknown argument exits `1`. The recorded measurement is the Debug build. `OrderBook` stays unchanged. S1 and S2 still pass. `perf stat` stays later.
+- **Dependencies:** ST5

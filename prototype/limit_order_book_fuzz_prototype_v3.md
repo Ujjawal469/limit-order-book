@@ -1,7 +1,7 @@
 # Prototype v3: E5-S3 rdtscp Benchmarks
 
 ## Status
-In review. Pull request 37: https://github.com/Ujjawal469/limit-order-book/pull/37. This version covers **Epic 5 S3 only**. Prototype v1 remains the accepted S1 design. Prototype v2 remains the accepted S2 design.
+Accepted. Pull request 37 merged to `main` at `c7dbb01`: https://github.com/Ujjawal469/limit-order-book/pull/37. This version covers **Epic 5 S3 only**. Prototype v1 remains the accepted S1 design. Prototype v2 remains the accepted S2 design.
 
 ## Epic Reference
 `pre-prototype/limit_order_book_fuzz_epic.md`

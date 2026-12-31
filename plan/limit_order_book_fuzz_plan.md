@@ -1,10 +1,10 @@
-# Implementation Plan: E5-S1 Differential Fuzzer and E5-S2 ITCH Replay
+# Implementation Plan: E5-S1 Differential Fuzzer, E5-S2 ITCH Replay, and E5-S3 rdtscp Benchmarks
 
 ## Scope
 - Specification: `specify/limit_order_book_fuzz_spec.md`
 - Sub-Tasks: `specify/limit_order_book_fuzz_subtasks.md`
-- Approved text: R1–R24 and AC1–AC24
-- S1 plan stays. S2 covers R13–R24 and ST3–ST4.
+- Approved text: R1–R35 and AC1–AC35
+- S1 plan stays. S2 covers R13–R24 and ST3–ST4. S3 covers R25–R35 and ST5–ST6.
 
 ## R1 - Books under comparison (Sub-Task: ST1)
 
@@ -394,4 +394,201 @@
 - `./build/e5_st1_fuzz`
 - `ctest --test-dir build -R e5_st2`
 - Sanitizer rebuild and the same S2 binary and ctest.
+- `git diff` for `OrderBook` sources.
+
+## R25 - Benchmark book (Sub-Task: ST5)
+
+### Files
+- `include/lob/rdtscp_bench.hpp`
+- `src/rdtscp_bench.cpp`
+
+### Changes
+- The benchmark creates `PooledOrderBook::create(64, 128, 90, 110, Direct)`.
+- It does not construct `OrderBook`.
+
+### Tests
+- AC25. Source inspection and the `bench` run.
+
+### Verification
+- Read `src/rdtscp_bench.cpp` and run `./build/bench`.
+
+## R26 - Fence around each timed command (Sub-Task: ST5)
+
+### Files
+- `src/rdtscp_bench.cpp`
+
+### Changes
+- Each timed command starts with `lfence`, then `rdtscp`.
+- The closing sample is `rdtscp`, then `lfence`.
+- The sample is the closing timestamp minus the opening timestamp.
+
+### Tests
+- AC26.
+
+### Verification
+- Read the timed path in `src/rdtscp_bench.cpp`.
+- Disassemble `./build/bench` and confirm `lfence` and `rdtscp` are present.
+
+## R27 - Warmup and measured samples (Sub-Task: ST5)
+
+### Files
+- `src/rdtscp_bench.cpp`
+
+### Changes
+- Add, cancel, and modify are measured separately.
+- Each operation discards 1,000 warmup samples and keeps 10,000 measured samples.
+
+### Tests
+- AC27.
+
+### Verification
+- Read the warmup and sample counts in `src/rdtscp_bench.cpp`.
+- Run `./build/bench` and confirm it completes the report.
+
+## R28 - Timed command shapes (Sub-Task: ST5)
+
+### Files
+- `src/rdtscp_bench.cpp`
+
+### Changes
+- A timed add is a `Gtc` buy of a fresh id, quantity `1`, at price `100`, followed by an untimed cancel.
+- A cancel sample adds that shape untimed, then times the cancel.
+- A modify sample adds quantity `2` at price `100` untimed, times a same-price modify to quantity `1`, and restores quantity `2` untimed.
+- Before an add that would need a 129th accepted id, the harness creates a fresh book of the same shape. That create is not timed.
+
+### Tests
+- AC28.
+
+### Verification
+- Read the command shapes in `src/rdtscp_bench.cpp`.
+- `bench` exits `1` if a timed command returns `CapacityExhausted` or `PriceOutsideWindow`.
+- A successful `./build/bench` run is evidence those rejects did not occur.
+- A probe applies the same shapes and prints the command results.
+
+## R29 - Percentiles and no latency bound (Sub-Task: ST5)
+
+### Files
+- `src/rdtscp_bench.cpp`
+- `src/bench_main.cpp`
+
+### Changes
+- Sort each operation's 10,000 samples ascending.
+- p50 is sample 5,000, p99 is sample 9,900, and p99.9 is sample 9,990.
+- Print one line each for add, cancel, and modify, with those cycle counts.
+- Do not fail the run because of a cycle count.
+
+### Tests
+- AC29.
+
+### Verification
+- Run `./build/bench` and read the three lines.
+- Recompute the nearest-rank indexes from the printed sample rule in source.
+
+## R30 - bench command (Sub-Task: ST6)
+
+### Files
+- `src/bench_main.cpp`
+- `CMakeLists.txt`
+
+### Changes
+- Add executable `bench`.
+- `bench` with no extra argument prints the report and exits `0`.
+- The warmup count and the sample count are fixed in the harness.
+
+### Tests
+- AC30.
+
+### Verification
+- `./build/bench` and record the exit code.
+
+## R31 - Missing timer and unknown argument (Sub-Task: ST6)
+
+### Files
+- `src/bench_main.cpp`
+- `src/rdtscp_bench.cpp`
+
+### Changes
+- If `rdtscp` cannot be used, `bench` prints that the timer is unavailable, prints no percentiles, and exits `1`.
+- An unknown argument exits `1` and prints no percentile report.
+
+### Tests
+- AC31.
+
+### Verification
+- Run `./build/bench unexpected` and record the exit code and output.
+- Record whether this host exposes `rdtscp`.
+- If the timer is available, also execute the unavailable branch with a verification probe compiled from the same sources, and read that branch in `src/bench_main.cpp`.
+
+## R32 - Debug measurement (Sub-Task: ST6)
+
+### Files
+- `CMakeLists.txt`
+
+### Changes
+- The recorded `bench` run uses the open-folder Debug build with `LOB_SANITIZE=OFF` and no `-fsanitize`.
+- The sanitizer build is not the measurement run.
+
+### Tests
+- AC32.
+
+### Verification
+- Read the Debug compile flags for `bench`.
+- Run `./build/bench`.
+
+## R33 - OrderBook stays unchanged (Sub-Task: ST6)
+
+### Files
+- `include/lob/order_book.hpp`
+- `src/order_book.cpp`
+
+### Changes
+- S3 does not edit those files.
+
+### Tests
+- AC33.
+
+### Verification
+- `git diff` for the `OrderBook` sources.
+
+## R34 - Earlier checks stay, and perf stat stays later (Sub-Task: ST6)
+
+### Files
+- `CMakeLists.txt`
+- `tests/e5_st1_fuzz.cpp`
+- `tests/e5_st2_replay.cpp`
+
+### Changes
+- S3 does not change the S1 or S2 tests.
+- S3 adds no `perf stat` step.
+
+### Tests
+- AC34.
+
+### Verification
+- `./build/e5_st1_fuzz`
+- `./build/e5_st2_replay`
+- Read `CMakeLists.txt` and confirm there is no `perf` step.
+
+## R35 - Earlier unverified records (Sub-Task: ST6)
+
+### Files
+- `verify/limit_order_book_fuzz_verification.md`
+
+### Changes
+- The S3 verification record leaves E3-S1 R9, E3-S1 AC7, and Epic 1 S5 `UNVERIFIED`.
+
+### Tests
+- AC35.
+
+### Verification
+- Read the earlier verification files.
+
+## Final Verification
+- Open-folder Debug rebuild with `LOB_SANITIZE=OFF`.
+- `./build/bench`
+- `./build/bench unexpected`
+- `./build/e5_st1_fuzz`
+- `./build/e5_st2_replay`
+- `ctest --test-dir build -R 'e5_st1|e5_st2'`
+- Debug compile flags for `bench`, with no `-fsanitize`.
 - `git diff` for `OrderBook` sources.

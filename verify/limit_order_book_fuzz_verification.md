@@ -1,6 +1,6 @@
-# Verification: E5-S1 Differential Fuzzer and E5-S2 ITCH Replay
+# Verification: E5-S1 Differential Fuzzer, E5-S2 ITCH Replay, and E5-S3 rdtscp Benchmarks
 
-S1 `/verify` on 31 Dec 2026 stays `PASS`. This file also records `/verify` E5-S2 on 31 Dec 2026. The specification stayed `APPROVED` and was not edited. Commands ran in the open project folder. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`.
+S1 `/verify` on 31 Dec 2026 stays `PASS`. S2 `/verify` on 31 Dec 2026 stays `PASS`. This file also records `/verify` E5-S3 on 31 Dec 2026. The specification stayed `APPROVED` and was not edited. Commands ran in the open project folder. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`.
 
 ## R1 - Books under comparison (Sub-Task: ST1)
 Status: PASS
@@ -314,13 +314,171 @@ Status: PASS
 ### Acceptance Criteria
 - AC24: PASS
 
+## R25 - Benchmark book (Sub-Task: ST5)
+Status: PASS
+
+### Implementation
+- `src/rdtscp_bench.cpp` creates `PooledOrderBook::create(64, 128, 90, 110, Direct)` and does not construct `OrderBook`.
+
+### Evidence
+- Open-folder Debug rebuild used `LOB_SANITIZE=OFF`, `-g -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Werror`, and no `-fsanitize`.
+- `./build/bench` printed the three operation lines and exited `0`.
+- Source line `PooledOrderBook::create(64, 128, 90, 110, PooledOrderBook::LadderKind::Direct)` is the book constructor.
+
+### Acceptance Criteria
+- AC25: PASS
+
+## R26 - Fence around each timed command (Sub-Task: ST5)
+Status: PASS
+
+### Implementation
+- `StartSample` runs `_mm_lfence` and then `__rdtscp`.
+- `EndSample` runs `__rdtscp` and then `_mm_lfence`.
+
+### Evidence
+- `objdump -d build/bench` showed `lfence`, then `rdtscp`, and later `rdtscp`, then `lfence`.
+- The timed add, cancel, and modify calls sit between `StartSample` and `EndSample`.
+
+### Acceptance Criteria
+- AC26: PASS
+
+## R27 - Warmup and measured samples (Sub-Task: ST5)
+Status: PASS
+
+### Implementation
+- `kWarmup` is `1000` and `kSamples` is `10000`.
+- Warmup cycles are discarded. Only the measured loop stores samples.
+
+### Evidence
+- Source inspection of those constants and both loops.
+- `./build/bench` completed add, cancel, and modify and exited `0`.
+
+### Acceptance Criteria
+- AC27: PASS
+
+## R28 - Timed command shapes (Sub-Task: ST5)
+Status: PASS
+
+### Implementation
+- A timed add is a `Gtc` buy, quantity `1`, price `100`, followed by an untimed cancel.
+- A cancel sample adds that shape untimed, then times the cancel.
+- A modify sample times a same-price modify from quantity `2` to quantity `1`, then restores quantity `2`.
+- The book is recreated when accepted ids reach `128`.
+
+### Evidence
+- Source inspection of those shapes and the accepted-id limit.
+- A probe of the same shapes printed `SHAPE_OK`. Add, cancel, modify, and restore were not rejected.
+- `bench` exits `1` if a timed command is rejected. The Debug run exited `0`.
+
+### Acceptance Criteria
+- AC28: PASS
+
+## R29 - Percentiles and no latency bound (Sub-Task: ST5)
+Status: PASS
+
+### Implementation
+- Samples are sorted ascending. p50, p99, and p99.9 are indexes `4999`, `9899`, and `9989`.
+
+### Evidence
+- `./build/bench` printed:
+  - `add p50 1702 p99 4186 p99.9 8073`
+  - `cancel p50 1219 p99 1403 p99.9 1863`
+  - `modify p50 828 p99 1702 p99.9 2254`
+- The process exited `0`. No cycle count failed the run.
+
+### Acceptance Criteria
+- AC29: PASS
+
+## R30 - bench command (Sub-Task: ST6)
+Status: PASS
+
+### Implementation
+- Executable `bench` takes no sample-count flags.
+
+### Evidence
+- `./build/bench` printed the three lines and exited `0`.
+
+### Acceptance Criteria
+- AC30: PASS
+
+## R31 - Missing timer and unknown argument (Sub-Task: ST6)
+Status: PASS
+
+### Implementation
+- `bench` exits `1` for an unknown argument.
+- If `rdtscp` cannot be used, `bench` prints `rdtscp unavailable` and exits `1`.
+
+### Evidence
+- This host exposes `rdtscp` in `/proc/cpuinfo`.
+- `./build/bench unexpected` printed `usage: bench`, printed no percentile line, and exited `1`.
+- A verification probe compiled from the same `bench` sources with the timer forced unavailable printed `rdtscp unavailable`, printed no percentile line, and exited `1`.
+
+### Acceptance Criteria
+- AC31: PASS
+
+## R32 - Debug measurement (Sub-Task: ST6)
+Status: PASS
+
+### Implementation
+- The recorded measurement is the open-folder Debug `bench`.
+
+### Evidence
+- Debug `bench` flags were `-g -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Werror`, with no `-fsanitize`.
+- `./build/bench` was the recorded run.
+- The sanitizer `bench` was built separately and was not the measurement run. Its flags included `-fsanitize=address,undefined -fno-sanitize-recover=undefined`.
+
+### Acceptance Criteria
+- AC32: PASS
+
+## R33 - OrderBook stays unchanged (Sub-Task: ST6)
+Status: PASS
+
+### Implementation
+- S3 did not edit `OrderBook` sources.
+
+### Evidence
+- `git diff -- include/lob/order_book.hpp src/order_book.cpp` was empty.
+
+### Acceptance Criteria
+- AC33: PASS
+
+## R34 - Earlier checks stay, and perf stat stays later (Sub-Task: ST6)
+Status: PASS
+
+### Implementation
+- S3 adds executable `bench` and no `perf stat` step.
+
+### Evidence
+- `./build/e5_st1_fuzz` passed 2 tests.
+- `./build/e5_st2_replay` passed 5 tests.
+- Debug `ctest --test-dir build -R 'e5_st1|e5_st2'` passed 2 of 2.
+- `CMakeLists.txt`, `src/rdtscp_bench.cpp`, and `src/bench_main.cpp` contain no `perf` step.
+
+### Acceptance Criteria
+- AC34: PASS
+
+## R35 - Earlier unverified records (Sub-Task: ST6)
+Status: PASS
+
+### Implementation
+- The S3 record does not change the earlier unverified records.
+
+### Evidence
+- `verify/limit_order_book_itch_verification.md` final status stays `UNVERIFIED`. R9 and AC7 stay `UNVERIFIED`.
+- `verify/limit_order_book_verification.md` final status stays `UNVERIFIED`.
+
+### Acceptance Criteria
+- AC35: PASS
+
 # Final Status
 PASS
 
 ## Issues
-- None. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`.
+- None for R1–R35 and AC1–AC35. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`.
 
 ## Traceability
 - R1–R12 -> ST1–ST2 -> S1 plan -> S1 suite -> AC1–AC12 -> PASS
 - R13–R17 -> ST3 -> S2 plan -> replay library, CLI, and S2 suite -> AC13–AC17 -> PASS
 - R18–R24 -> ST4 -> S2 plan -> missing-file, decoder, and build checks -> AC18–AC24 -> PASS
+- R25–R29 -> ST5 -> S3 plan -> `bench` fence, samples, and percentiles -> AC25–AC29 -> PASS
+- R30–R35 -> ST6 -> S3 plan -> command line, Debug measurement, and S3 boundary -> AC30–AC35 -> PASS
