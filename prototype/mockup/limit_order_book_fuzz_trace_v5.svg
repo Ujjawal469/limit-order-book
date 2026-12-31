@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="520" viewBox="0 0 1100 520">
+  <title>Epic 5 S5 worked trace, v5</title>
+  <rect width="1100" height="520" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E5-S5 worked trace — combined checks</text>
+  <text x="40" y="80" font-family="Segoe UI, sans-serif" font-size="14">1. Debug build runs e5_st1_fuzz and e5_st2_replay.</text>
+  <text x="40" y="110" font-family="Segoe UI, sans-serif" font-size="14">2. e5_st5_suite re-runs the fuzzer checks and the replay checks.</text>
+  <text x="40" y="140" font-family="Segoe UI, sans-serif" font-size="14">3. The suite launches replay --synthetic 1, bench, and counters.</text>
+  <text x="40" y="170" font-family="Segoe UI, sans-serif" font-size="14">4. The same three programs are also run directly.</text>
+  <text x="40" y="200" font-family="Segoe UI, sans-serif" font-size="14">5. Sanitizer build runs the GoogleTest checks.</text>
+  <text x="40" y="230" font-family="Segoe UI, sans-serif" font-size="14">6. bench and counters stay Debug runs.</text>
+  <text x="40" y="260" font-family="Segoe UI, sans-serif" font-size="14">7. Missing perf counters stay UNVERIFIED. OrderBook stays unchanged.</text>
+</svg>

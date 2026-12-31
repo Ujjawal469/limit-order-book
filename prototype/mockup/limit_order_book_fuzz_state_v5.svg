@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="460" viewBox="0 0 1100 460">
+  <title>Epic 5 S5 states, v5</title>
+  <rect width="1100" height="460" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E5-S5 states — one combined run</text>
+  <rect x="40" y="110" width="160" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="120" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Fresh books</text>
+  <rect x="240" y="110" width="200" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="340" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Fuzzer checks</text>
+  <rect x="480" y="110" width="200" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="580" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Replay checks</text>
+  <rect x="720" y="110" width="160" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="800" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Harness runs</text>
+  <rect x="920" y="110" width="140" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="990" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Pass or fail</text>
+  <rect x="240" y="250" width="280" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="380" y="296" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Counters collected</text>
+  <rect x="580" y="250" width="320" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="740" y="296" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Counters unavailable</text>
+  <text x="40" y="390" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Unavailable prints no invented values. That check stays UNVERIFIED.</text>
+</svg>
