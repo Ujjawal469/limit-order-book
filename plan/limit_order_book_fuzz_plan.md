@@ -1,10 +1,10 @@
-# Implementation Plan: E5-S1 Differential Fuzzer
+# Implementation Plan: E5-S1 Differential Fuzzer and E5-S2 ITCH Replay
 
 ## Scope
 - Specification: `specify/limit_order_book_fuzz_spec.md`
 - Sub-Tasks: `specify/limit_order_book_fuzz_subtasks.md`
-- Approved text: R1–R12 and AC1–AC12
-- Story: S1 only
+- Approved text: R1–R24 and AC1–AC24
+- S1 plan stays. S2 covers R13–R24 and ST3–ST4.
 
 ## R1 - Books under comparison (Sub-Task: ST1)
 
@@ -197,3 +197,201 @@
 - `./build-san/e5_st1_fuzz`
 - `ctest --test-dir build-san -R e5_st1`
 - `git diff` for `include/lob/order_book.hpp` and `src/order_book.cpp`
+
+## R13 - Replay book (Sub-Task: ST3)
+
+### Files
+- `src/itch_replay.cpp`
+- `tests/e5_st2_replay.cpp`
+
+### Changes
+- Replay creates `PooledOrderBook::create(64, 128, 90, 110, Direct)`.
+- S2 tests do not construct `OrderBook`.
+
+### Tests
+- AC13.
+
+### Verification
+- `./build/e5_st2_replay`.
+
+## R14 - Existing decoder (Sub-Task: ST3)
+
+### Files
+- `include/lob/itch_replay.hpp`
+- `src/itch_replay.cpp`
+
+### Changes
+- Synthetic replay calls `decode_buffer`.
+- File replay calls `decode_file`.
+- Do not change `src/itch_decoder.cpp`.
+
+### Tests
+- AC14 checks an `A` buy is applied as a `GTC` add.
+
+### Verification
+- `./build/e5_st2_replay`.
+
+## R15 - Synthetic stream (Sub-Task: ST3)
+
+### Files
+- `src/itch_replay.cpp`
+
+### Changes
+- `MakeSyntheticStream(seed, symbol)` uses `uint64_t` and emits 32 messages.
+- The stream includes `A`, `F`, `E`, `C`, `X`, `D`, and `U`.
+- Prices stay inside `90` through `110`.
+- The same seed produces the same bytes.
+
+### Tests
+- AC15.
+
+### Verification
+- `./build/e5_st2_replay`.
+
+## R16 - Command line (Sub-Task: ST3)
+
+### Files
+- `src/replay_main.cpp`
+- `CMakeLists.txt`
+
+### Changes
+- Add executable `replay`.
+- Accept `--synthetic SEED`, `--file PATH`, and `--symbol`.
+- Default symbol is `S`.
+
+### Tests
+- AC16 runs the `replay` binary.
+
+### Verification
+- `./build/replay --synthetic 1`.
+
+## R17 - Applied replay (Sub-Task: ST3)
+
+### Files
+- `src/itch_replay.cpp`
+- `src/replay_main.cpp`
+
+### Changes
+- After replay, report decoder results, `best_bid`, `best_ask`, and `find_order` for ids used by applied adds.
+
+### Tests
+- AC17 compares the harness report with a fresh decode of the same bytes.
+
+### Verification
+- `./build/e5_st2_replay` and `./build/replay --synthetic 1`.
+
+## R18 - Missing file (Sub-Task: ST4)
+
+### Files
+- `src/itch_replay.cpp`
+- `src/replay_main.cpp`
+- `tests/e5_st2_replay.cpp`
+
+### Changes
+- A missing path reports `IoError`, applies nothing, and leaves the fresh book unchanged.
+
+### Tests
+- AC18.
+
+### Verification
+- `./build/replay --file` of a missing path, and the S2 suite.
+
+## R19 - Existing decoder failures (Sub-Task: ST4)
+
+### Files
+- `tests/e5_st2_replay.cpp`
+
+### Changes
+- A truncated replay message returns `Truncated` and is not applied.
+- A message for another symbol is skipped.
+
+### Tests
+- AC19.
+
+### Verification
+- `./build/e5_st2_replay`.
+
+## R20 - S2 builds (Sub-Task: ST4)
+
+### Files
+- `CMakeLists.txt`
+- `tests/e5_st2_replay.cpp`
+
+### Changes
+- Add executable `e5_st2_replay` and ctest `e5_st2`.
+- Patch each `CMakeLists.txt` in place.
+- Run Debug and sanitizer builds.
+
+### Tests
+- AC20.
+
+### Verification
+- Debug and sanitizer `e5_st2_replay` and ctest `e5_st2`.
+
+## R21 - S1 stays (Sub-Task: ST4)
+
+### Files
+- `tests/e5_st1_fuzz.cpp`
+
+### Changes
+- Do not change the S1 test.
+
+### Tests
+- AC21 re-runs `./build/e5_st1_fuzz`.
+
+### Verification
+- `./build/e5_st1_fuzz`.
+
+## R22 - OrderBook stays unchanged (Sub-Task: ST4)
+
+### Files
+- `include/lob/order_book.hpp`
+- `src/order_book.cpp`
+
+### Changes
+- Do not edit these files.
+
+### Tests
+- AC22.
+
+### Verification
+- `git diff` for the two `OrderBook` files is empty.
+
+## R23 - S2 boundary (Sub-Task: ST4)
+
+### Files
+- `CMakeLists.txt`
+- `src/replay_main.cpp`
+
+### Changes
+- Add no `rdtscp` target and no `perf` step.
+- Do not start `ItchPipeline`.
+
+### Tests
+- AC23.
+
+### Verification
+- Read `CMakeLists.txt` and `src/replay_main.cpp`.
+
+## R24 - Earlier unverified records (Sub-Task: ST4)
+
+### Files
+- `verify/limit_order_book_fuzz_verification.md`
+
+### Changes
+- The S2 verification record leaves E3-S1 R9, E3-S1 AC7, and Epic 1 S5 `UNVERIFIED`.
+
+### Tests
+- AC24.
+
+### Verification
+- Read the earlier verification files.
+
+## Final Verification
+- Open-folder Debug rebuild with `LOB_SANITIZE=OFF`.
+- `./build/e5_st2_replay`
+- `./build/replay --synthetic 1`
+- `./build/e5_st1_fuzz`
+- `ctest --test-dir build -R e5_st2`
+- Sanitizer rebuild and the same S2 binary and ctest.
+- `git diff` for `OrderBook` sources.

@@ -1,17 +1,22 @@
-# Specification: E5-S1 Differential Fuzzer
+# Specification: E5-S1 Differential Fuzzer and E5-S2 ITCH Replay
 
 ## Status
 APPROVED
 
-On 31 Dec 2026 the user approved this text with the message "ok approve continue".
+S1 stays the previously approved text. R1–R12 and AC1–AC12 are unchanged. S2 adds R13–R24 and AC13–AC24. On 31 Dec 2026 the user approved the S2 text with the message "ok approve continue". R1–R24 and AC1–AC24 are the approved text.
 
 ## Intent
 S1 compares `PooledOrderBook` with the Epic 1 `OrderBook` oracle on add, cancel, and modify. A seeded generator produces 32 sequences of 64 commands. After each command, the sequence number, the events, and the chosen query results must match. A disagreement prints the seed and the full command sequence, then fails. `OrderBook` stays unchanged.
 
 Accepted S1 design: `prototype/limit_order_book_fuzz_prototype_v1.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/33 at `a60f5c0`.
 
+S2 intent: replay synthetic ITCH streams and a caller-supplied ITCH file through the existing decoder onto `PooledOrderBook`. A missing file is reported, applies nothing, and leaves the book unchanged.
+
+Accepted S2 design: `prototype/limit_order_book_fuzz_prototype_v2.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/35 at `849610b`.
+
 ## Story Coverage
 - **S1 (Differential fuzzer):** R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12
+- **S2 (ITCH replay):** R13, R14, R15, R16, R17, R18, R19, R20, R21, R22, R23, R24
 
 ## Requirements
 
@@ -50,6 +55,43 @@ S1 adds no command-line harness, no ITCH replay, no `rdtscp` measurement, and no
 
 ### R12 - Earlier unverified records
 S1 does not mark E3-S1 R9, E3-S1 AC7, or Epic 1 S5 as `PASS`.
+
+
+### R13 - Replay book
+S2 replay uses `PooledOrderBook::create(64, 128, 90, 110, Direct)`. The replay does not compare the book with `OrderBook`.
+
+### R14 - Existing decoder
+Synthetic bytes are passed to `ItchDecoder::decode_buffer`. A caller-supplied path is passed to `ItchDecoder::decode_file`. The existing ITCH mapping, symbol filter, skip rules, and decoder reasons stay unchanged.
+
+### R15 - Synthetic stream
+A synthetic seed is `uint64_t`. The same seed produces the same stream. One seed emits 32 messages. The stream contains the named messages `A`/`F`, `E`/`C`, `X`, `D`, and `U` for the configured symbol. Synthetic prices stay inside `90` through `110`.
+
+### R16 - Command line
+The replay harness accepts `replay --synthetic SEED` and `replay --file PATH`. `[Domain Best-Practice Default]` `--symbol` selects the decoder symbol, and the default symbol is `S`.
+
+### R17 - Applied replay
+An applied named message updates `PooledOrderBook` through the existing decoder. After a finished replay, the harness reports decoder results and the book queries `best_bid`, `best_ask`, and `find_order` for each order id used by an applied add.
+
+### R18 - Missing file
+A missing caller-supplied file reports `IoError`, applies nothing, and leaves a fresh book unchanged.
+
+### R19 - Existing decoder failures
+A truncated message, an unknown type, or an invalid side keeps the existing decoder failure, is not applied, and leaves the book unchanged by that message. A message for another symbol keeps the existing skip.
+
+### R20 - S2 builds
+GoogleTest covers synthetic replay, file replay, and the missing-file case. The Debug build and the existing sanitizer build both run those tests. A sanitizer report fails the sanitizer run.
+
+### R21 - S1 stays
+S2 does not change the S1 fuzzer results.
+
+### R22 - OrderBook stays unchanged
+S2 does not modify `OrderBook` sources.
+
+### R23 - S2 boundary
+S2 adds no `rdtscp` measurement and no `perf stat` collection. S2 does not use the Epic 3 pipeline.
+
+### R24 - Earlier unverified records
+S2 does not mark E3-S1 R9, E3-S1 AC7, or Epic 1 S5 as `PASS`.
 
 ## Acceptance Criteria
 
@@ -101,6 +143,55 @@ S1 adds no replay command, no `rdtscp` benchmark target, and no `perf stat` step
 Requirements: R12
 The S1 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`.
 
+
+### AC13 - Replay book is the S1 shape
+Requirements: R13
+S2 creates `PooledOrderBook::create(64, 128, 90, 110, Direct)`. The S2 tests do not construct `OrderBook`.
+
+### AC14 - Decoder entry points
+Requirements: R14
+A synthetic replay calls `decode_buffer`. A file replay calls `decode_file`. An `A` buy for the configured symbol is applied as a `GTC` add.
+
+### AC15 - Same seed, same 32 messages
+Requirements: R15
+Seed `1` produces 32 messages. A second generation of seed `1` produces the same bytes. The stream includes `A` or `F`, `E` or `C`, `X`, `D`, and `U`.
+
+### AC16 - Command line flags
+Requirements: R16
+`replay --synthetic 1` runs the synthetic replay. `replay --file PATH` runs the file replay. With no `--symbol`, the decoder symbol is `S`.
+
+### AC17 - Queries after replay
+Requirements: R17
+After synthetic seed `1`, the reported `best_bid`, `best_ask`, and `find_order` results match the book after the same bytes are decoded in the test.
+
+### AC18 - Missing file leaves the book unchanged
+Requirements: R18
+`replay --file` of a path that does not exist reports `IoError`. A fresh book's `total_resting_orders` stays `0`, and the next book sequence stays unused.
+
+### AC19 - Existing failure and skip stay
+Requirements: R19
+A truncated message in a replay returns `Truncated` and does not apply that message. A message for another symbol is skipped.
+
+### AC20 - Debug and sanitizer replay tests
+Requirements: R20
+The Debug build runs the S2 GoogleTest suite and it passes. The sanitizer build runs the same suite, it passes, and it prints no sanitizer report.
+
+### AC21 - S1 suite still passes
+Requirements: R21
+`./build/e5_st1_fuzz` still passes after S2.
+
+### AC22 - OrderBook sources stay unchanged
+Requirements: R22
+`include/lob/order_book.hpp` and `src/order_book.cpp` are unchanged by S2.
+
+### AC23 - No benchmark in S2
+Requirements: R23
+S2 adds no `rdtscp` target and no `perf stat` step. The replay does not start `ItchPipeline`.
+
+### AC24 - Earlier unverified records stay unverified
+Requirements: R24
+The S2 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`.
+
 ## Constraints
 - ISO C++20, the existing CMake layout, and the existing warning flags.
 - `Price` stays `int64_t`. `Quantity` stays `uint64_t`. `OrderId` stays `uint64_t`. The seed stays `uint64_t`.
@@ -108,12 +199,11 @@ The S1 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`.
 - `OrderBook` stays the unchanged oracle.
 
 ## Out of Scope
-- ITCH replay, `rdtscp` benchmarks, and `perf stat`.
-- A command-line harness.
+- `rdtscp` benchmarks and `perf stat`.
 - `Ring`.
 - Epic 4 commands.
 - Changing matching rules.
 - A latency bound.
 
 ## Unresolved Ambiguities (if any)
-- None. The generator's internal method of staying inside capacity and the window is an implementation choice, as long as R5 and AC5 hold.
+- None for S1. S2 `--symbol` default `S`, seed type `uint64_t`, and 32 synthetic messages are `[Domain Best-Practice Default]` from the accepted prototype.

@@ -1,6 +1,6 @@
-# Verification: E5-S1 Differential Fuzzer
+# Verification: E5-S1 Differential Fuzzer and E5-S2 ITCH Replay
 
-This run is `/verify` E5-S1 on 31 Dec 2026. The specification stayed `APPROVED` and was not edited. Commands ran in the open project folder. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`.
+S1 `/verify` on 31 Dec 2026 stays `PASS`. This file also records `/verify` E5-S2 on 31 Dec 2026. The specification stayed `APPROVED` and was not edited. Commands ran in the open project folder. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`.
 
 ## R1 - Books under comparison (Sub-Task: ST1)
 Status: PASS
@@ -158,6 +158,162 @@ Status: PASS
 ### Acceptance Criteria
 - AC12: PASS
 
+## R13 - Replay book (Sub-Task: ST3)
+Status: PASS
+
+### Implementation
+- `MakeReplayBook` calls `PooledOrderBook::create(64, 128, 90, 110, Direct)`.
+- `tests/e5_st2_replay.cpp` does not include `OrderBook`.
+
+### Evidence
+- `./build/e5_st2_replay` passed 5 tests.
+- The S2 test source does not construct `OrderBook`.
+
+### Acceptance Criteria
+- AC13: PASS
+
+## R14 - Existing decoder (Sub-Task: ST3)
+Status: PASS
+
+### Implementation
+- `ReplaySynthetic` calls `decode_buffer`.
+- `ReplayFile` calls `decode_file`.
+- `src/itch_decoder.cpp` was not edited.
+
+### Evidence
+- `E5St2Replay.SyntheticReplayAppliesGtcAddAndQueries` passed. The first synthetic result is `Applied`, and the first event is `Accepted` with time in force `GTC` and order id `1`.
+- `E5St2Replay.FileReplayAndMissingFile` passed and decoded 32 file results.
+
+### Acceptance Criteria
+- AC14: PASS
+
+## R15 - Synthetic stream (Sub-Task: ST3)
+Status: PASS
+
+### Implementation
+- `MakeSyntheticStream` emits 32 messages and includes `A`, `F`, `E`, `C`, `X`, `D`, and `U`.
+
+### Evidence
+- `E5St2Replay.SyntheticSeedIsStableAndNamed` passed. Seed `1` produced the same bytes twice, 32 messages, and those named types.
+
+### Acceptance Criteria
+- AC15: PASS
+
+## R16 - Command line (Sub-Task: ST3)
+Status: PASS
+
+### Implementation
+- Executable `replay` accepts `--synthetic`, `--file`, and `--symbol`. The default symbol is `S`.
+
+### Evidence
+- `E5St2Replay.CommandLineFlags` passed. It ran `replay --synthetic 1` and `replay --file` with no `--symbol`.
+- The synthetic command printed `best_bid=` and `find_order` and exited 0.
+
+### Acceptance Criteria
+- AC16: PASS
+
+## R17 - Applied replay (Sub-Task: ST3)
+Status: PASS
+
+### Implementation
+- The replay report stores decoder results, `best_bid`, `best_ask`, and `find_order` for accepted ids.
+
+### Evidence
+- `E5St2Replay.SyntheticReplayAppliesGtcAddAndQueries` compared the report queries with a fresh decode of the same seed `1` bytes. The test passed.
+
+### Acceptance Criteria
+- AC17: PASS
+
+## R18 - Missing file (Sub-Task: ST4)
+Status: PASS
+
+### Implementation
+- A missing path returns the decoder `IoError` and does not apply a command.
+
+### Evidence
+- `E5St2Replay.FileReplayAndMissingFile` passed. The missing path returned `IoError`, `total_resting_orders` stayed `0`, and the next add returned sequence `1`.
+- `./build/replay --file /tmp/e5_no_such_replay.itch` printed `IoError` and exited 1.
+
+### Acceptance Criteria
+- AC18: PASS
+
+## R19 - Existing decoder failures (Sub-Task: ST4)
+Status: PASS
+
+### Implementation
+- S2 uses the existing decoder failure and skip results.
+
+### Evidence
+- `E5St2Replay.TruncatedAndOtherSymbol` passed. A truncated trailing `A` returned `Truncated`. A message for symbol `T` decoded with symbol `S` returned `Skipped`, and the book stayed empty.
+
+### Acceptance Criteria
+- AC19: PASS
+
+## R20 - S2 builds (Sub-Task: ST4)
+Status: PASS
+
+### Implementation
+- `CMakeLists.txt` adds `e5_st2_replay`, ctest `e5_st2`, and executable `replay`.
+
+### Evidence
+- Debug flags: `-g -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Werror`, with no `-fsanitize`.
+- Debug `./build/e5_st2_replay` passed 5 tests. Debug ctest `e5_st2` passed 1 of 1.
+- Sanitizer flags include `-fsanitize=address,undefined -fno-sanitize-recover=undefined`.
+- Sanitizer `./build-san/e5_st2_replay` passed 5 tests. Sanitizer ctest `e5_st2` passed 1 of 1.
+- The sanitizer output contained no sanitizer report.
+
+### Acceptance Criteria
+- AC20: PASS
+
+## R21 - S1 stays (Sub-Task: ST4)
+Status: PASS
+
+### Implementation
+- The S1 test was not changed for S2.
+
+### Evidence
+- `./build/e5_st1_fuzz` passed 2 tests. Debug ctest `e5_st1` passed.
+
+### Acceptance Criteria
+- AC21: PASS
+
+## R22 - OrderBook stays unchanged (Sub-Task: ST4)
+Status: PASS
+
+### Implementation
+- S2 did not edit `OrderBook` sources.
+
+### Evidence
+- `git diff -- include/lob/order_book.hpp src/order_book.cpp src/itch_decoder.cpp` produced no output.
+
+### Acceptance Criteria
+- AC22: PASS
+
+## R23 - S2 boundary (Sub-Task: ST4)
+Status: PASS
+
+### Implementation
+- Replay does not start `ItchPipeline`.
+
+### Evidence
+- `CMakeLists.txt`, `src/replay_main.cpp`, and `src/itch_replay.cpp` contain no `rdtscp`, no `perf`, and no `ItchPipeline`.
+
+### Acceptance Criteria
+- AC23: PASS
+
+## R24 - Earlier unverified records (Sub-Task: ST4)
+Status: PASS
+
+### Implementation
+- This record does not change earlier verification files.
+
+### Evidence
+- E3-S1 R9 and AC7 remain `UNVERIFIED` in `verify/limit_order_book_itch_verification.md`.
+- Epic 1 S5 remains `UNVERIFIED` in `verify/limit_order_book_verification.md`.
+
+### Acceptance Criteria
+- AC24: PASS
+
 # Final Status
 PASS
 
@@ -165,15 +321,6 @@ PASS
 - None. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`.
 
 ## Traceability
-- R1 -> ST1 -> plan -> `tests/e5_st1_fuzz.cpp` -> Debug and sanitizer suite -> AC1 -> PASS
-- R2 -> ST1 -> plan -> seeded generator -> AC2 -> PASS
-- R3 -> ST1 -> plan -> add, cancel, modify only -> AC3 -> PASS
-- R4 -> ST1 -> plan -> shared rejects -> AC4 -> PASS
-- R5 -> ST1 -> plan -> window and capacity checks -> AC5 -> PASS
-- R6 -> ST2 -> plan -> event comparison -> AC6 -> PASS
-- R7 -> ST2 -> plan -> query comparison -> AC7 -> PASS
-- R8 -> ST2 -> plan -> forced disagreement test -> AC8 -> PASS
-- R9 -> ST2 -> plan -> empty OrderBook diff -> AC9 -> PASS
-- R10 -> ST2 -> plan -> Debug and sanitizer builds -> AC10 -> PASS
-- R11 -> ST2 -> plan -> CMake boundary -> AC11 -> PASS
-- R12 -> ST2 -> plan -> earlier records unchanged -> AC12 -> PASS
+- R1–R12 -> ST1–ST2 -> S1 plan -> S1 suite -> AC1–AC12 -> PASS
+- R13–R17 -> ST3 -> S2 plan -> replay library, CLI, and S2 suite -> AC13–AC17 -> PASS
+- R18–R24 -> ST4 -> S2 plan -> missing-file, decoder, and build checks -> AC18–AC24 -> PASS
