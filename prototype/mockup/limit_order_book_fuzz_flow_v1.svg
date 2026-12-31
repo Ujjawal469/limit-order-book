@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720">
+  <title>Epic 5 S1 flow, v1</title>
+  <rect width="1100" height="720" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E5-S1 flow — one compared command</text>
+  <rect x="40" y="80" width="200" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="140" y="122" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Seed and command</text>
+  <rect x="300" y="80" width="220" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="410" y="122" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Apply to both books</text>
+  <rect x="580" y="80" width="220" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="690" y="112" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Compare sequence,</text>
+  <text x="690" y="134" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">events, and queries</text>
+  <rect x="860" y="80" width="200" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="960" y="122" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Next command</text>
+  <rect x="300" y="220" width="500" height="90" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="550" y="258" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Mismatch: print the seed and the full command sequence</text>
+  <text x="550" y="284" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Then fail the run</text>
+  <text x="40" y="370" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Generated commands</text>
+  <text x="40" y="400" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Valid add, cancel, and modify. Shared rejects: quantity 0, non-positive price, duplicate id, invalid time in force, FOK, PostOnly, unknown id.</text>
+  <text x="40" y="430" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Not generated: CapacityExhausted, and a positive price outside 90 through 110.</text>
+  <text x="40" y="480" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Queries compared after each command</text>
+  <text x="40" y="510" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">best_bid, best_ask, spread, total_resting_orders, bid_level_count, ask_level_count</text>
+  <text x="40" y="536" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">depth for both sides with max_levels 21, and find_order for each id used in the sequence</text>
+</svg>

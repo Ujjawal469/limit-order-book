@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640">
+  <title>Epic 5 S1 worked trace, v1</title>
+  <rect width="1100" height="640" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E5-S1 worked trace — both books</text>
+  <text x="40" y="80" font-family="Segoe UI, sans-serif" font-size="14">1. Seed 1. Both books start empty. Pooled book create(64, 128, 90, 110, Direct).</text>
+  <text x="40" y="110" font-family="Segoe UI, sans-serif" font-size="14">2. Buy #1 at 100 for 5, GTC. Sequence 1. Accepted. Best bid 100, quantity 5.</text>
+  <text x="40" y="140" font-family="Segoe UI, sans-serif" font-size="14">3. Sell #2 at 101 for 3, GTC. Sequence 2. Accepted. Best ask 101, quantity 3.</text>
+  <text x="40" y="170" font-family="Segoe UI, sans-serif" font-size="14">4. Sell #3 at 100 for 2, GTC. Trade 2 at maker price 100. #1 remains 3.</text>
+  <text x="40" y="200" font-family="Segoe UI, sans-serif" font-size="14">5. Cancel #1. Both books report the same cancelled quantity.</text>
+  <text x="40" y="230" font-family="Segoe UI, sans-serif" font-size="14">6. Modify unknown #9. Both books return UnknownOrderId.</text>
+  <text x="40" y="260" font-family="Segoe UI, sans-serif" font-size="14">7. Quantity 0 returns InvalidQuantity. Price 0 returns InvalidPrice.</text>
+  <text x="40" y="290" font-family="Segoe UI, sans-serif" font-size="14">8. A positive price outside 90 through 110 is not generated.</text>
+  <text x="40" y="320" font-family="Segoe UI, sans-serif" font-size="14">9. Queries match after every command.</text>
+  <text x="40" y="350" font-family="Segoe UI, sans-serif" font-size="14">10. Seeds 1 through 32 each run 64 commands.</text>
+  <text x="40" y="400" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">A mismatch prints the seed and the full command sequence, then fails.</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="520" viewBox="0 0 1100 520">
+  <title>Epic 5 S1 states, v1</title>
+  <rect width="1100" height="520" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E5-S1 states — one seed</text>
+  <rect x="40" y="120" width="180" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="130" y="166" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Empty books</text>
+  <rect x="280" y="120" width="180" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="370" y="166" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Command applied</text>
+  <rect x="520" y="120" width="180" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="610" y="166" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Results match</text>
+  <rect x="760" y="120" width="180" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="850" y="166" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Sequence done</text>
+  <rect x="520" y="280" width="220" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="630" y="326" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Failed, seed kept</text>
+  <text x="40" y="420" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">A match returns to the next command until 64 commands finish. A mismatch is terminal for the run.</text>
+  <text x="40" y="450" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">The next seed starts new empty books only after the current sequence matches.</text>
+</svg>
