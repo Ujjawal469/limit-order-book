@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420">
+  <title>E4-S7 test flow</title>
+  <rect width="1100" height="420" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S7 test flow</text>
+  <text x="40" y="90" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">1. Build Debug with LOB_SANITIZE=OFF.</text>
+  <text x="40" y="125" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">2. Run e4_st1 through e4_st7.</text>
+  <text x="40" y="160" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">3. Build sanitizer with LOB_SANITIZE=ON.</text>
+  <text x="40" y="195" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">4. Run the same Epic 4 tests.</text>
+  <text x="40" y="230" font-family="Segoe UI, sans-serif" font-size="15" fill="#1c1917">5. A failed check or sanitizer report fails the run.</text>
+</svg>

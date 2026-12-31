@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="380" viewBox="0 0 1100 380">
+  <title>E4-S7 test layout</title>
+  <rect width="1100" height="380" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E4-S7 test layout</text>
+  <rect x="40" y="80" width="480" height="220" fill="#fff" stroke="#1c1917"/>
+  <text x="60" y="120" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">Existing suites</text>
+  <text x="60" y="155" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">e4_st1 iceberg</text>
+  <text x="60" y="185" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">e4_st2 stop, e4_st3 self-trade</text>
+  <text x="60" y="215" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">e4_st4 auction, e4_st5 router</text>
+  <text x="60" y="245" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">e4_st6 risk</text>
+  <rect x="560" y="80" width="480" height="220" fill="#fff" stroke="#1c1917"/>
+  <text x="580" y="120" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1c1917">Combined suite</text>
+  <text x="580" y="155" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">tests/e4_st7_suite.cpp</text>
+  <text x="580" y="185" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">re-runs all six capabilities</text>
+  <text x="580" y="215" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Debug build and sanitizer build</text>
+  <text x="580" y="245" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">no new product fields</text>
+</svg>
