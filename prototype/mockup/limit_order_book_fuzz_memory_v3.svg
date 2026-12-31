@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="480" viewBox="0 0 1100 480">
+  <title>Epic 5 S3 samples, v3</title>
+  <rect width="1100" height="480" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E5-S3 sample layout</text>
+  <rect x="40" y="90" width="480" height="240" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="280" y="125" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">Book</text>
+  <text x="70" y="165" font-family="Segoe UI, sans-serif" font-size="14">create(64, 128, 90, 110, Direct)</text>
+  <text x="70" y="195" font-family="Segoe UI, sans-serif" font-size="14">timed price 100</text>
+  <text x="70" y="225" font-family="Segoe UI, sans-serif" font-size="14">accepted ids are never reused</text>
+  <text x="70" y="255" font-family="Segoe UI, sans-serif" font-size="14">recreate before a 129th accepted id</text>
+  <rect x="560" y="90" width="480" height="240" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="800" y="125" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">Samples</text>
+  <text x="590" y="165" font-family="Segoe UI, sans-serif" font-size="14">10000 cycle deltas per operation</text>
+  <text x="590" y="195" font-family="Segoe UI, sans-serif" font-size="14">sorted ascending</text>
+  <text x="590" y="225" font-family="Segoe UI, sans-serif" font-size="14">p50 sample 5000</text>
+  <text x="590" y="255" font-family="Segoe UI, sans-serif" font-size="14">p99 sample 9900, p99.9 sample 9990</text>
+  <text x="40" y="390" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Warmup samples are not stored in the percentile set.</text>
+</svg>
