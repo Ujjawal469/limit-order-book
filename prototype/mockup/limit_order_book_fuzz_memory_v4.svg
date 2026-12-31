@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="480" viewBox="0 0 1100 480">
+  <title>Epic 5 S4 inputs, v4</title>
+  <rect width="1100" height="480" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E5-S4 counter inputs</text>
+  <rect x="40" y="90" width="480" height="240" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="280" y="125" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">Book and commands</text>
+  <text x="70" y="165" font-family="Segoe UI, sans-serif" font-size="14">create(64, 128, 90, 110, Direct)</text>
+  <text x="70" y="195" font-family="Segoe UI, sans-serif" font-size="14">S3 add, cancel, and modify shapes</text>
+  <text x="70" y="225" font-family="Segoe UI, sans-serif" font-size="14">1000 warmup commands</text>
+  <text x="70" y="255" font-family="Segoe UI, sans-serif" font-size="14">10000 measured commands</text>
+  <rect x="560" y="90" width="480" height="240" rx="10" fill="#ffffff" stroke="#1c1917"/>
+  <text x="800" y="125" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">perf events</text>
+  <text x="590" y="165" font-family="Segoe UI, sans-serif" font-size="14">cycles</text>
+  <text x="590" y="195" font-family="Segoe UI, sans-serif" font-size="14">instructions</text>
+  <text x="590" y="225" font-family="Segoe UI, sans-serif" font-size="14">cache-misses</text>
+  <text x="590" y="255" font-family="Segoe UI, sans-serif" font-size="14">branch-misses</text>
+  <text x="40" y="390" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Invented counter values are not a pass.</text>
+</svg>

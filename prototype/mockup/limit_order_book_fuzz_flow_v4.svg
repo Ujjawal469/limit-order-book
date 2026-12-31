@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560">
+  <title>Epic 5 S4 flow, v4</title>
+  <rect width="1100" height="560" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E5-S4 flow — perf stat around the S3 commands</text>
+  <rect x="40" y="90" width="200" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="140" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">counters</text>
+  <rect x="280" y="90" width="240" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="400" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">S3 add, cancel, modify</text>
+  <rect x="560" y="90" width="220" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="670" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">perf stat</text>
+  <rect x="820" y="90" width="220" height="70" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="930" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Print four counters</text>
+  <rect x="200" y="230" width="700" height="90" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="550" y="265" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">If counters cannot be collected, print that fact.</text>
+  <text x="550" y="292" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Print no invented values. The check stays UNVERIFIED.</text>
+  <text x="40" y="390" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Events: cycles, instructions, cache-misses, branch-misses.</text>
+  <text x="40" y="420" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">This host currently cannot collect perf counters.</text>
+</svg>

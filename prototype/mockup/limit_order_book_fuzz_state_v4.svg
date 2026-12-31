@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420">
+  <title>Epic 5 S4 states, v4</title>
+  <rect width="1100" height="420" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E5-S4 states — one operation</text>
+  <rect x="40" y="120" width="160" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="120" y="166" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Idle book</text>
+  <rect x="240" y="120" width="180" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="330" y="166" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Warmup 1000</text>
+  <rect x="460" y="120" width="180" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="550" y="166" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Collect 10000</text>
+  <rect x="680" y="120" width="160" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="760" y="166" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Reported</text>
+  <rect x="880" y="120" width="180" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="970" y="166" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Unavailable</text>
+  <text x="40" y="270" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Add, then cancel, then modify.</text>
+  <text x="40" y="300" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">Unavailable prints no invented counter values.</text>
+</svg>
