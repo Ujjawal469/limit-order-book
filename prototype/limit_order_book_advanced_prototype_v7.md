@@ -1,7 +1,7 @@
 # Prototype v7: E4-S7 Tests
 
 ## Status
-Submitted for raw-design review. This version covers **Epic 4 S7 only**. It does not replace prototype v1 through v6.
+Accepted. Pull request 31 merged to `main` at `00d9f08`. This version covers **Epic 4 S7 only**. It does not replace prototype v1 through v6.
 
 Pull request: https://github.com/Ujjawal469/limit-order-book/pull/31
 

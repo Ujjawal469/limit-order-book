@@ -1,7 +1,7 @@
 # Prototype v2: E4-S2 Stop and Stop-Limit
 
 ## Status
-In review. This version covers **Epic 4 S2 only**. It does not replace prototype v1.
+Accepted. Pull request 26 merged to `main` at `cf146b8`. This version covers **Epic 4 S2 only**. It does not replace prototype v1.
 
 ## Epic Reference
 `pre-prototype/limit_order_book_advanced_epic.md`

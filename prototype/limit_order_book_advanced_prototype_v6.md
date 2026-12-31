@@ -1,7 +1,7 @@
 # Prototype v6: E4-S6 Pre-Trade Risk Limits
 
 ## Status
-Submitted for raw-design review. This version covers **Epic 4 S6 only**. It does not replace prototype v1, v2, v3, v4, or v5.
+Accepted. Pull request 30 merged to `main` at `9a14af4`. This version covers **Epic 4 S6 only**. It does not replace prototype v1, v2, v3, v4, or v5.
 
 Pull request: https://github.com/Ujjawal469/limit-order-book/pull/30
 
