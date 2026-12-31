@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420">
+  <title>Epic 5 S2 states, v2</title>
+  <rect width="1100" height="420" fill="#f7f6f3"/>
+  <text x="40" y="40" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c1917">E5-S2 states — one replay</text>
+  <rect x="40" y="120" width="180" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="130" y="166" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Idle book</text>
+  <rect x="280" y="120" width="180" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="370" y="166" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Decoding</text>
+  <rect x="520" y="120" width="180" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="610" y="166" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Applied</text>
+  <rect x="760" y="120" width="220" height="80" rx="8" fill="#ffffff" stroke="#1c1917"/>
+  <text x="870" y="166" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14">Missing file failed</text>
+  <text x="40" y="270" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">A missing file fails before any message is applied.</text>
+  <text x="40" y="300" font-family="Segoe UI, sans-serif" font-size="14" fill="#1c1917">A finished replay leaves the book produced by the applied messages.</text>
+</svg>
