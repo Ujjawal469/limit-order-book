@@ -1,7 +1,7 @@
 # Prototype v2: E5-S2 ITCH Replay
 
 ## Status
-In review. This version covers **Epic 5 S2 only**. Prototype v1 remains the accepted S1 design.
+Accepted. Pull request 35 merged to `main` at `849610b`: https://github.com/Ujjawal469/limit-order-book/pull/35. This version covers **Epic 5 S2 only**. Prototype v1 remains the accepted S1 design.
 
 ## Epic Reference
 `pre-prototype/limit_order_book_fuzz_epic.md`
