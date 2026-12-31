@@ -22,6 +22,12 @@ enum class RejectReason : std::uint8_t {
   InvalidTimeInForce,
   CapacityExhausted,
   PriceOutsideWindow,
+  AuctionAlreadyOpen,
+  NoAuctionOpen,
+  UnknownInstrument,
+  MaxQuantityExceeded,
+  MaxNotionalExceeded,
+  PriceOutsideCollar,
 };
 
 }  // namespace lob

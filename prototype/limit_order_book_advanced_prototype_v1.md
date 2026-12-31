@@ -1,7 +1,7 @@
 # Prototype v1: E4-S1 Iceberg and Reserve
 
 ## Status
-In review as pull request 25: https://github.com/Ujjawal469/limit-order-book/pull/25. This version covers **Epic 4 S1 only**. It does not replace Epic 1 prototype v1 through v5, Epic 2 prototype v1 through v6, or Epic 3 prototype v1 through v5.
+Accepted. Pull request 25 merged to `main` at `7b5d454`. This version covers **Epic 4 S1 only**. It does not replace Epic 1 prototype v1 through v5, Epic 2 prototype v1 through v6, or Epic 3 prototype v1 through v5.
 
 ## Epic Reference
 `pre-prototype/limit_order_book_advanced_epic.md`

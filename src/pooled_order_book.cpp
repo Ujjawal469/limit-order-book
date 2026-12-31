@@ -6,6 +6,7 @@
 #include <new>
 #include <stdexcept>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace lob {
@@ -345,6 +346,49 @@ Quantity PooledOrderBook::crossing_quantity(Side side, Price price) const {
   return crossing;
 }
 
+Quantity PooledOrderBook::fillable_quantity(Side side, Price price, bool has_participant,
+                                            std::uint64_t participant_id) const {
+  Quantity fillable = 0;
+  const Side opposite = side == Side::Buy ? Side::Sell : Side::Buy;
+  std::optional<std::size_t> index = best_index(opposite);
+  while (index.has_value()) {
+    const Price level_price = price_at(*index);
+    const bool crosses = side == Side::Buy ? level_price <= price : level_price >= price;
+    if (!crosses) {
+      break;
+    }
+    std::uint32_t slot = ladder_for(opposite)[*index].head;
+    while (slot != kEmptyLink) {
+      const Order& maker = resting_slots_[slot].order;
+      const bool blocked = has_participant && maker.has_participant &&
+                           maker.participant_id == participant_id;
+      if (!blocked) {
+        fillable += maker.remaining;
+      }
+      slot = resting_slots_[slot].next;
+    }
+    index = next_worse_index(opposite, *index);
+  }
+  return fillable;
+}
+
+bool PooledOrderBook::same_participant(const Order& taker, const Order& maker) const {
+  return taker.has_participant && maker.has_participant &&
+         taker.participant_id == maker.participant_id;
+}
+
+void PooledOrderBook::cancel_maker_self_trade(std::uint32_t maker_slot, std::vector<Event>& events) {
+  Order& maker = resting_slots_[maker_slot].order;
+  const Quantity cancelled_qty = maker.remaining + maker.hidden;
+  const OrderId maker_id = maker.id;
+  unlink(maker_slot);
+  maker.cancelled += cancelled_qty;
+  maker.remaining = 0;
+  maker.hidden = 0;
+  free_resting_slot(maker_slot);
+  events.push_back(Cancelled{maker_id, cancelled_qty});
+}
+
 void PooledOrderBook::match(Order& taker, std::vector<Event>& events) {
   while (taker.remaining > 0) {
     const Side opposite = taker.side == Side::Buy ? Side::Sell : Side::Buy;
@@ -362,6 +406,10 @@ void PooledOrderBook::match(Order& taker, std::vector<Event>& events) {
     Level& level = ladder_for(opposite)[*index];
     const std::uint32_t maker_slot = level.head;
     Order& maker = resting_slots_[maker_slot].order;
+    if (same_participant(taker, maker)) {
+      cancel_maker_self_trade(maker_slot, events);
+      continue;
+    }
     const Quantity traded = std::min(taker.remaining, maker.remaining);
     if (traded == 0) {
       break;
@@ -375,12 +423,28 @@ void PooledOrderBook::match(Order& taker, std::vector<Event>& events) {
 
     events.push_back(Trade{maker.id, taker.id, taker.side, maker.price, traded, maker.remaining,
                            taker.remaining});
+    note_trade(maker.price);
 
     if (maker.remaining == 0) {
-      unlink(maker_slot);
-      free_resting_slot(maker_slot);
+      if (maker.iceberg && maker.hidden > 0) {
+        unlink(maker_slot);
+        const Quantity replenished = std::min(maker.peak_display, maker.hidden);
+        maker.hidden -= replenished;
+        maker.remaining = replenished;
+        link_tail(maker_slot);
+      } else {
+        unlink(maker_slot);
+        free_resting_slot(maker_slot);
+      }
     }
   }
+}
+
+void PooledOrderBook::match_any(Order& taker, std::vector<Event>& events) {
+  const Price saved = taker.price;
+  taker.price = taker.side == Side::Buy ? std::numeric_limits<Price>::max() : 1;
+  match(taker, events);
+  taker.price = saved;
 }
 
 void PooledOrderBook::rest(const Order& order) {
@@ -444,6 +508,17 @@ void PooledOrderBook::unlink(std::uint32_t slot) {
 
 CommandResult PooledOrderBook::add(OrderId id, Side side, Price price, Quantity qty,
                                    TimeInForce tif) {
+  return add_order(id, side, price, qty, tif, false, 0);
+}
+
+CommandResult PooledOrderBook::add(OrderId id, Side side, Price price, Quantity qty, TimeInForce tif,
+                                   std::uint64_t participant_id) {
+  return add_order(id, side, price, qty, tif, true, participant_id);
+}
+
+CommandResult PooledOrderBook::add_order(OrderId id, Side side, Price price, Quantity qty,
+                                         TimeInForce tif, bool has_participant,
+                                         std::uint64_t participant_id) {
   const std::uint64_t sequence = next_sequence_;
   ++next_sequence_;
 
@@ -460,8 +535,12 @@ CommandResult PooledOrderBook::add(OrderId id, Side side, Price price, Quantity 
       tif != TimeInForce::PostOnly) {
     return RejectedResult(sequence, id, RejectReason::InvalidTimeInForce);
   }
+  if (auction_open_ && tif != TimeInForce::Gtc) {
+    return RejectedResult(sequence, id, RejectReason::InvalidTimeInForce);
+  }
 
-  if (tif == TimeInForce::Fok && crossing_quantity(side, price) < qty) {
+  if (tif == TimeInForce::Fok &&
+      fillable_quantity(side, price, has_participant, participant_id) < qty) {
     return RejectedResult(sequence, id, RejectReason::FokInsufficientLiquidity);
   }
 
@@ -476,13 +555,17 @@ CommandResult PooledOrderBook::add(OrderId id, Side side, Price price, Quantity 
     }
   }
 
+  if (const std::optional<RejectReason> reason = risk_reject(price, qty)) {
+    return RejectedResult(sequence, id, *reason);
+  }
+
   if (!price_in_window(price)) {
     return RejectedResult(sequence, id, RejectReason::PriceOutsideWindow);
   }
 
-  const Quantity filled = std::min(qty, crossing_quantity(side, price));
+  const Quantity filled = auction_open_ ? 0 : std::min(qty, crossing_quantity(side, price));
   const bool would_rest =
-      (tif == TimeInForce::Gtc || tif == TimeInForce::PostOnly) && filled < qty;
+      auction_open_ || ((tif == TimeInForce::Gtc || tif == TimeInForce::PostOnly) && filled < qty);
   if (!has_free_accepted() || (would_rest && !has_free_resting())) {
     return RejectedResult(sequence, id, RejectReason::CapacityExhausted);
   }
@@ -491,6 +574,12 @@ CommandResult PooledOrderBook::add(OrderId id, Side side, Price price, Quantity 
   std::vector<Event> events;
   events.push_back(Accepted{id, side, price, qty, tif});
   Order taker{id, side, price, qty, qty, 0, 0};
+  taker.has_participant = has_participant;
+  taker.participant_id = participant_id;
+  if (auction_open_) {
+    rest(taker);
+    return CommandResult{sequence, std::move(events)};
+  }
   match(taker, events);
   if (tif == TimeInForce::Ioc) {
     if (taker.remaining > 0) {
@@ -501,12 +590,195 @@ CommandResult PooledOrderBook::add(OrderId id, Side side, Price price, Quantity 
   } else if (tif != TimeInForce::Fok && taker.remaining > 0) {
     rest(taker);
   }
+  release_armed_stops(events);
   return CommandResult{sequence, std::move(events)};
+}
+
+CommandResult PooledOrderBook::add_iceberg(OrderId id, Side side, Price price, Quantity display_qty,
+                                          Quantity total_qty, TimeInForce tif) {
+  return add_iceberg_order(id, side, price, display_qty, total_qty, tif, false, 0);
+}
+
+CommandResult PooledOrderBook::add_iceberg(OrderId id, Side side, Price price, Quantity display_qty,
+                                          Quantity total_qty, TimeInForce tif,
+                                          std::uint64_t participant_id) {
+  return add_iceberg_order(id, side, price, display_qty, total_qty, tif, true, participant_id);
+}
+
+CommandResult PooledOrderBook::add_iceberg_order(OrderId id, Side side, Price price,
+                                                Quantity display_qty, Quantity total_qty,
+                                                TimeInForce tif, bool has_participant,
+                                                std::uint64_t participant_id) {
+  const std::uint64_t sequence = next_sequence_;
+  ++next_sequence_;
+
+  if (display_qty == 0 || total_qty == 0 || display_qty > total_qty) {
+    return RejectedResult(sequence, id, RejectReason::InvalidQuantity);
+  }
+  if (price <= 0) {
+    return RejectedResult(sequence, id, RejectReason::InvalidPrice);
+  }
+  if (id_accepted(id)) {
+    return RejectedResult(sequence, id, RejectReason::DuplicateOrderId);
+  }
+  if (tif != TimeInForce::Gtc && tif != TimeInForce::Ioc && tif != TimeInForce::Fok &&
+      tif != TimeInForce::PostOnly) {
+    return RejectedResult(sequence, id, RejectReason::InvalidTimeInForce);
+  }
+  if (auction_open_ && tif != TimeInForce::Gtc) {
+    return RejectedResult(sequence, id, RejectReason::InvalidTimeInForce);
+  }
+
+  if (tif == TimeInForce::Fok &&
+      fillable_quantity(side, price, has_participant, participant_id) < total_qty) {
+    return RejectedResult(sequence, id, RejectReason::FokInsufficientLiquidity);
+  }
+
+  if (tif == TimeInForce::PostOnly) {
+    const Side opposite = side == Side::Buy ? Side::Sell : Side::Buy;
+    const std::optional<std::size_t> best = best_index(opposite);
+    const bool would_trade =
+        best.has_value() &&
+        (side == Side::Buy ? price >= price_at(*best) : price <= price_at(*best));
+    if (would_trade) {
+      return RejectedResult(sequence, id, RejectReason::PostOnlyWouldCross);
+    }
+  }
+
+  if (const std::optional<RejectReason> reason = risk_reject(price, total_qty)) {
+    return RejectedResult(sequence, id, *reason);
+  }
+
+  if (!price_in_window(price)) {
+    return RejectedResult(sequence, id, RejectReason::PriceOutsideWindow);
+  }
+
+  const Quantity filled = auction_open_ ? 0 : std::min(total_qty, crossing_quantity(side, price));
+  const bool would_rest = auction_open_ || ((tif == TimeInForce::Gtc || tif == TimeInForce::PostOnly) &&
+                                            filled < total_qty);
+  if (!has_free_accepted() || (would_rest && !has_free_resting())) {
+    return RejectedResult(sequence, id, RejectReason::CapacityExhausted);
+  }
+
+  accept_id(id);
+  std::vector<Event> events;
+  events.push_back(Accepted{id, side, price, total_qty, tif});
+  Order taker{id, side, price, total_qty, total_qty, 0, 0};
+  taker.has_participant = has_participant;
+  taker.participant_id = participant_id;
+  if (auction_open_) {
+    Order resting = taker;
+    resting.iceberg = true;
+    resting.peak_display = display_qty;
+    resting.original = total_qty;
+    if (total_qty > display_qty) {
+      resting.remaining = display_qty;
+      resting.hidden = total_qty - display_qty;
+    }
+    rest(resting);
+    return CommandResult{sequence, std::move(events)};
+  }
+  match(taker, events);
+  if (tif == TimeInForce::Ioc) {
+    if (taker.remaining > 0) {
+      events.push_back(Cancelled{id, taker.remaining});
+      taker.cancelled = taker.remaining;
+      taker.remaining = 0;
+    }
+  } else if (tif != TimeInForce::Fok && taker.remaining > 0) {
+    Order resting = taker;
+    resting.iceberg = true;
+    resting.peak_display = display_qty;
+    resting.original = total_qty;
+    if (taker.remaining > display_qty) {
+      resting.remaining = display_qty;
+      resting.hidden = taker.remaining - display_qty;
+    } else {
+      resting.remaining = taker.remaining;
+      resting.hidden = 0;
+    }
+    rest(resting);
+  }
+  release_armed_stops(events);
+  return CommandResult{sequence, std::move(events)};
+}
+
+CommandResult PooledOrderBook::add_stop(OrderId id, Side side, Price stop_price, Quantity qty) {
+  const CommandResult armed = add_stop_limit(id, side, stop_price, stop_price, qty, TimeInForce::Gtc);
+  if (!armed_stops_.empty() && armed_stops_.back().id == id) {
+    armed_stops_.back().stop_limit = false;
+  }
+  return armed;
+}
+
+CommandResult PooledOrderBook::add_stop(OrderId id, Side side, Price stop_price, Quantity qty,
+                                        std::uint64_t participant_id) {
+  const CommandResult armed =
+      add_stop_limit(id, side, stop_price, stop_price, qty, TimeInForce::Gtc, participant_id);
+  if (!armed_stops_.empty() && armed_stops_.back().id == id) {
+    armed_stops_.back().stop_limit = false;
+  }
+  return armed;
+}
+
+CommandResult PooledOrderBook::add_stop_limit(OrderId id, Side side, Price stop_price,
+                                              Price limit_price, Quantity qty, TimeInForce tif) {
+  return add_stop_limit_order(id, side, stop_price, limit_price, qty, tif, false, 0);
+}
+
+CommandResult PooledOrderBook::add_stop_limit(OrderId id, Side side, Price stop_price,
+                                              Price limit_price, Quantity qty, TimeInForce tif,
+                                              std::uint64_t participant_id) {
+  return add_stop_limit_order(id, side, stop_price, limit_price, qty, tif, true, participant_id);
+}
+
+CommandResult PooledOrderBook::add_stop_limit_order(OrderId id, Side side, Price stop_price,
+                                                    Price limit_price, Quantity qty, TimeInForce tif,
+                                                    bool has_participant,
+                                                    std::uint64_t participant_id) {
+  const std::uint64_t sequence = next_sequence_;
+  ++next_sequence_;
+
+  if (qty == 0) {
+    return RejectedResult(sequence, id, RejectReason::InvalidQuantity);
+  }
+  if (stop_price <= 0 || limit_price <= 0) {
+    return RejectedResult(sequence, id, RejectReason::InvalidPrice);
+  }
+  if (id_accepted(id)) {
+    return RejectedResult(sequence, id, RejectReason::DuplicateOrderId);
+  }
+  if (tif != TimeInForce::Gtc && tif != TimeInForce::Ioc && tif != TimeInForce::Fok &&
+      tif != TimeInForce::PostOnly) {
+    return RejectedResult(sequence, id, RejectReason::InvalidTimeInForce);
+  }
+  if (const std::optional<RejectReason> reason = risk_reject(limit_price, qty)) {
+    return RejectedResult(sequence, id, *reason);
+  }
+  if (!price_in_window(stop_price) || !price_in_window(limit_price)) {
+    return RejectedResult(sequence, id, RejectReason::PriceOutsideWindow);
+  }
+  if (!has_free_accepted()) {
+    return RejectedResult(sequence, id, RejectReason::CapacityExhausted);
+  }
+
+  accept_id(id);
+  armed_stops_.push_back(ArmedStop{id, side, stop_price, limit_price, qty, tif, true, next_arrival_++,
+                                   has_participant, participant_id});
+  return CommandResult{sequence, {Accepted{id, side, stop_price, qty, tif}}};
 }
 
 CommandResult PooledOrderBook::cancel(OrderId id) {
   const std::uint64_t sequence = next_sequence_;
   ++next_sequence_;
+
+  for (std::size_t index = 0; index < armed_stops_.size(); ++index) {
+    if (armed_stops_[index].id == id) {
+      const Quantity cancelled_qty = armed_stops_[index].qty;
+      armed_stops_.erase(armed_stops_.begin() + static_cast<std::ptrdiff_t>(index));
+      return CommandResult{sequence, {Cancelled{id, cancelled_qty}}};
+    }
+  }
 
   const std::optional<std::uint32_t> found = find_resting_slot(id);
   if (!found.has_value()) {
@@ -515,10 +787,11 @@ CommandResult PooledOrderBook::cancel(OrderId id) {
 
   const std::uint32_t slot = *found;
   Order& order = resting_slots_[slot].order;
-  const Quantity cancelled_qty = order.remaining;
+  const Quantity cancelled_qty = order.remaining + order.hidden;
   unlink(slot);
   order.cancelled += cancelled_qty;
   order.remaining = 0;
+  order.hidden = 0;
   free_resting_slot(slot);
   return CommandResult{sequence, {Cancelled{id, cancelled_qty}}};
 }
@@ -535,6 +808,9 @@ CommandResult PooledOrderBook::modify(OrderId id, Price new_price, Quantity new_
   const std::optional<std::uint32_t> found = find_resting_slot(id);
   if (!found.has_value()) {
     return RejectedResult(sequence, id, RejectReason::UnknownOrderId);
+  }
+  if (const std::optional<RejectReason> reason = risk_reject(new_price, new_qty)) {
+    return RejectedResult(sequence, id, *reason);
   }
   if (!price_in_window(new_price)) {
     return RejectedResult(sequence, id, RejectReason::PriceOutsideWindow);
@@ -578,7 +854,7 @@ CommandResult PooledOrderBook::modify(OrderId id, Price new_price, Quantity new_
 
   std::vector<Event> events;
   events.push_back(Modified{id, old_price, new_price, old_remaining, new_qty, false});
-  if (would_trade) {
+  if (would_trade && !auction_open_) {
     match(amended, events);
   }
   if (amended.remaining > 0) {
@@ -587,6 +863,135 @@ CommandResult PooledOrderBook::modify(OrderId id, Price new_price, Quantity new_
   } else {
     free_resting_slot(slot);
   }
+  release_armed_stops(events);
+  return CommandResult{sequence, std::move(events)};
+}
+
+CommandResult PooledOrderBook::start_auction(AuctionKind kind, Price reference_price) {
+  const std::uint64_t sequence = next_sequence_;
+  ++next_sequence_;
+  if (reference_price <= 0) {
+    return RejectedResult(sequence, 0, RejectReason::InvalidPrice);
+  }
+  if (auction_open_) {
+    return RejectedResult(sequence, 0, RejectReason::AuctionAlreadyOpen);
+  }
+  auction_open_ = true;
+  auction_kind_ = kind;
+  auction_reference_ = reference_price;
+  return CommandResult{sequence, {}};
+}
+
+CommandResult PooledOrderBook::set_risk_limits(Quantity max_quantity, std::uint64_t max_notional,
+                                               std::uint64_t price_collar) {
+  const std::uint64_t sequence = next_sequence_;
+  ++next_sequence_;
+  max_quantity_ = max_quantity;
+  max_notional_ = max_notional;
+  price_collar_ = price_collar;
+  return CommandResult{sequence, {}};
+}
+
+CommandResult PooledOrderBook::uncross() {
+  const std::uint64_t sequence = next_sequence_;
+  ++next_sequence_;
+  if (!auction_open_) {
+    return RejectedResult(sequence, 0, RejectReason::NoAuctionOpen);
+  }
+
+  bool found = false;
+  Price chosen = min_price_;
+  Quantity best_executable = 0;
+  Price best_distance = 0;
+  for (Price candidate = min_price_; candidate <= max_price_; ++candidate) {
+    Quantity buy_qty = 0;
+    Quantity sell_qty = 0;
+    for (const RestingSlot& slot : resting_slots_) {
+      if (!slot.occupied) {
+        continue;
+      }
+      const Order& order = slot.order;
+      if (order.side == Side::Buy && order.price >= candidate) {
+        buy_qty += auction_quantity(order);
+      } else if (order.side == Side::Sell && order.price <= candidate) {
+        sell_qty += auction_quantity(order);
+      }
+    }
+    const Quantity executable = std::min(buy_qty, sell_qty);
+    if (executable == 0) {
+      continue;
+    }
+    const Price distance = candidate >= auction_reference_ ? candidate - auction_reference_
+                                                           : auction_reference_ - candidate;
+    const bool better =
+        !found || executable > best_executable ||
+        (executable == best_executable &&
+         (distance < best_distance || (distance == best_distance && candidate > chosen)));
+    if (better) {
+      found = true;
+      chosen = candidate;
+      best_executable = executable;
+      best_distance = distance;
+    }
+  }
+
+  std::vector<Event> events;
+  if (found) {
+    std::vector<std::uint32_t> buys;
+    std::vector<std::uint32_t> sells;
+    collect_auction_slots(Side::Buy, buys);
+    collect_auction_slots(Side::Sell, sells);
+    std::vector<Quantity> buy_left(buys.size(), 0);
+    std::vector<Quantity> sell_left(sells.size(), 0);
+    for (std::size_t i = 0; i < buys.size(); ++i) {
+      const Order& order = resting_slots_[buys[i]].order;
+      buy_left[i] = order.price >= chosen ? auction_quantity(order) : 0;
+    }
+    for (std::size_t i = 0; i < sells.size(); ++i) {
+      const Order& order = resting_slots_[sells[i]].order;
+      sell_left[i] = order.price <= chosen ? auction_quantity(order) : 0;
+    }
+
+    for (std::size_t bi = 0; bi < buys.size(); ++bi) {
+      if (buy_left[bi] == 0) {
+        continue;
+      }
+      const Order& buy = resting_slots_[buys[bi]].order;
+      for (std::size_t si = 0; si < sells.size() && buy_left[bi] > 0; ++si) {
+        if (sell_left[si] == 0) {
+          continue;
+        }
+        const Order& sell = resting_slots_[sells[si]].order;
+        if (same_participant(buy, sell)) {
+          continue;
+        }
+        const Quantity traded = std::min(buy_left[bi], sell_left[si]);
+        buy_left[bi] -= traded;
+        sell_left[si] -= traded;
+        events.push_back(Trade{sell.id, buy.id, Side::Buy, chosen, traded, sell_left[si],
+                               buy_left[bi]});
+        note_trade(chosen);
+      }
+    }
+
+    for (std::size_t i = 0; i < buys.size(); ++i) {
+      const Order& order = resting_slots_[buys[i]].order;
+      if (order.price >= chosen) {
+        apply_auction_leftover(buys[i], buy_left[i]);
+      }
+    }
+    for (std::size_t i = 0; i < sells.size(); ++i) {
+      if (!resting_slots_[sells[i]].occupied) {
+        continue;
+      }
+      const Order& order = resting_slots_[sells[i]].order;
+      if (order.price <= chosen) {
+        apply_auction_leftover(sells[i], sell_left[i]);
+      }
+    }
+  }
+
+  auction_open_ = false;
   return CommandResult{sequence, std::move(events)};
 }
 
@@ -664,6 +1069,171 @@ std::optional<PooledOrderBook::OrderDetail> PooledOrderBook::find_order(OrderId 
   }
   const Order& order = resting_slots_[*found].order;
   return OrderDetail{order.side, order.price, order.original, order.remaining, order.filled};
+}
+
+void PooledOrderBook::release_armed_stops(std::vector<Event>& events) {
+  bool progressed = true;
+  while (progressed) {
+    progressed = false;
+    std::size_t chosen = armed_stops_.size();
+    for (std::size_t index = 0; index < armed_stops_.size(); ++index) {
+      const ArmedStop& stop = armed_stops_[index];
+      bool hit = false;
+      for (const Event& event : events) {
+        const auto* trade = std::get_if<Trade>(&event);
+        if (trade == nullptr) {
+          continue;
+        }
+        if (stop.side == Side::Buy && trade->price >= stop.stop_price) {
+          hit = true;
+        }
+        if (stop.side == Side::Sell && trade->price <= stop.stop_price) {
+          hit = true;
+        }
+      }
+      if (!hit) {
+        continue;
+      }
+      if (chosen == armed_stops_.size() || stop.arrival < armed_stops_[chosen].arrival) {
+        chosen = index;
+      }
+    }
+    if (chosen == armed_stops_.size()) {
+      return;
+    }
+    enter_triggered_stop(chosen, events);
+    progressed = true;
+  }
+}
+
+void PooledOrderBook::enter_triggered_stop(std::size_t index, std::vector<Event>& events) {
+  const ArmedStop stop = armed_stops_[index];
+  armed_stops_.erase(armed_stops_.begin() + static_cast<std::ptrdiff_t>(index));
+  ++next_sequence_;
+
+  const Price entry_price = stop.stop_limit ? stop.limit_price : stop.stop_price;
+  if (const std::optional<RejectReason> reason = risk_reject(entry_price, stop.qty)) {
+    events.push_back(Rejected{stop.id, *reason});
+    return;
+  }
+  events.push_back(Accepted{stop.id, stop.side, entry_price, stop.qty, stop.tif});
+  Order taker{stop.id, stop.side, entry_price, stop.qty, stop.qty, 0, 0};
+  taker.has_participant = stop.has_participant;
+  taker.participant_id = stop.participant_id;
+
+  if (!stop.stop_limit) {
+    match_any(taker, events);
+    if (taker.remaining > 0) {
+      events.push_back(Cancelled{stop.id, taker.remaining});
+    }
+    return;
+  }
+
+  if (stop.tif == TimeInForce::Fok &&
+      fillable_quantity(stop.side, stop.limit_price, stop.has_participant, stop.participant_id) <
+          stop.qty) {
+    events.push_back(Rejected{stop.id, RejectReason::FokInsufficientLiquidity});
+    return;
+  }
+  if (stop.tif == TimeInForce::PostOnly) {
+    const Side opposite = stop.side == Side::Buy ? Side::Sell : Side::Buy;
+    const std::optional<std::size_t> best = best_index(opposite);
+    const bool would_trade =
+        best.has_value() && (stop.side == Side::Buy ? stop.limit_price >= price_at(*best)
+                                                    : stop.limit_price <= price_at(*best));
+    if (would_trade) {
+      events.push_back(Rejected{stop.id, RejectReason::PostOnlyWouldCross});
+      return;
+    }
+  }
+
+  match(taker, events);
+  if (stop.tif == TimeInForce::Ioc) {
+    if (taker.remaining > 0) {
+      events.push_back(Cancelled{stop.id, taker.remaining});
+    }
+    return;
+  }
+  if (stop.tif != TimeInForce::Fok && taker.remaining > 0 && has_free_resting()) {
+    rest(taker);
+  }
+}
+
+std::optional<RejectReason> PooledOrderBook::risk_reject(Price price, Quantity qty) const {
+  if (max_quantity_ != 0 && qty > max_quantity_) {
+    return RejectReason::MaxQuantityExceeded;
+  }
+  if (max_notional_ != 0) {
+    const std::uint64_t unit_price = static_cast<std::uint64_t>(price);
+    if (price <= 0 || qty > std::numeric_limits<std::uint64_t>::max() / unit_price ||
+        unit_price * qty > max_notional_) {
+      return RejectReason::MaxNotionalExceeded;
+    }
+  }
+  if (price_collar_ != 0 && has_last_trade_) {
+    const Price distance =
+        price >= last_trade_price_ ? price - last_trade_price_ : last_trade_price_ - price;
+    if (static_cast<std::uint64_t>(distance) > price_collar_) {
+      return RejectReason::PriceOutsideCollar;
+    }
+  }
+  return std::nullopt;
+}
+
+void PooledOrderBook::note_trade(Price price) {
+  has_last_trade_ = true;
+  last_trade_price_ = price;
+}
+
+Quantity PooledOrderBook::auction_quantity(const Order& order) const {
+  return order.remaining + order.hidden;
+}
+
+void PooledOrderBook::collect_auction_slots(Side side, std::vector<std::uint32_t>& slots) const {
+  slots.clear();
+  std::optional<std::size_t> index = best_index(side);
+  while (index.has_value()) {
+    std::uint32_t slot = ladder_for(side)[*index].head;
+    while (slot != kEmptyLink) {
+      slots.push_back(slot);
+      slot = resting_slots_[slot].next;
+    }
+    index = next_worse_index(side, *index);
+  }
+}
+
+void PooledOrderBook::apply_auction_leftover(std::uint32_t slot, Quantity leftover) {
+  if (!resting_slots_[slot].occupied) {
+    return;
+  }
+  Order& order = resting_slots_[slot].order;
+  const Quantity before = auction_quantity(order);
+  if (leftover >= before) {
+    return;
+  }
+  order.filled += before - leftover;
+  if (leftover == 0) {
+    unlink(slot);
+    order.remaining = 0;
+    order.hidden = 0;
+    free_resting_slot(slot);
+    return;
+  }
+
+  const Quantity old_display = order.remaining;
+  Quantity new_display = leftover;
+  Quantity new_hidden = 0;
+  if (order.iceberg) {
+    new_display = std::min(order.peak_display, leftover);
+    new_hidden = leftover - new_display;
+  }
+  if (price_in_window(order.price)) {
+    Level& level = ladder_for(order.side)[price_index(order.price)];
+    level.total -= old_display;
+    level.total += new_display;
+  }
+  order.remaining = new_display;
+  order.hidden = new_hidden;
 }
 
 std::uint64_t PooledOrderBook::total_resting_orders() const {
