@@ -101,6 +101,6 @@
 - **Parent Story:** S5
 - **Grouped Requirements:** R58, R59, R60, R61, R62, R63
 - **Linked Acceptance Criteria:** AC62, AC63, AC64, AC65, AC66, AC67
-- **Deliverable Summary:** Debug and sanitizer builds both run the S5 suite and the earlier Epic 3 tests. No benchmark is added. AC7 is not weakened. `OrderBook` is not modified.
+- **Deliverable Summary:** Debug and sanitizer builds both run the S5 suite and the earlier Epic 3 tests. No benchmark is added. The truncated failure in AC7 is not weakened. The discarded later-message sentence is not required. `OrderBook` is not modified.
 - **Dependencies:** ST13
 

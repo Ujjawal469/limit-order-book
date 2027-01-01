@@ -43,15 +43,15 @@
 
 ### S4 - perf stat
 - **Priority:** P0
-- **Actor / Context:** The developer runs Linux `perf stat` around the same command set used by the benchmark.
-- **Description / Scope:** `perf stat` records cycles, instructions, cache misses, and branch misses for `PooledOrderBook` add, cancel, and modify.
-- **Key Constraints:** If the counters cannot be collected, that check stays `UNVERIFIED`. Invented counter values are not a pass. This host currently cannot collect `perf` counters.
+- **Actor / Context:** The developer runs the `counters` command on the same command set used by the benchmark.
+- **Description / Scope:** `counters` runs `PooledOrderBook` add, cancel, and modify. When `perf` counters cannot be collected, the command prints that they could not be collected, prints no invented values, and exits `0`. Successful `perf stat` collection of cycles, instructions, cache misses, and branch misses is discarded from this story.
+- **Key Constraints:** Invented counter values are not a pass. R37, R38, R39, AC38, and AC39 are discarded. This host currently cannot collect `perf` counters. A missing collection still prints no invented values.
 - **Dependencies:** S3
 
 ### S5 - Tests
 - **Priority:** P0
 - **Actor / Context:** The developer builds and runs the Epic 5 checks.
-- **Description / Scope:** GoogleTest covers the differential fuzzer and the ITCH replay checks. The Debug build and the sanitizer build both run those tests. The command-line harness runs replay and the `rdtscp` measurement. `perf stat` is recorded when the counters can be collected.
+- **Description / Scope:** GoogleTest covers the differential fuzzer and the ITCH replay checks. The Debug build and the sanitizer build both run those tests. The command-line harness runs replay, the `rdtscp` measurement, and `counters`. Successful `perf stat` collection is discarded from S4.
 - **Key Constraints:** A check is not weakened to obtain a pass. `OrderBook` stays unchanged. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`.
 - **Dependencies:** S1, S2, S3, S4
 

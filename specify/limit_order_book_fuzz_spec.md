@@ -3,7 +3,7 @@
 ## Status
 APPROVED
 
-S1, S2, S3, and S4 stay the previously approved text. R1–R45 and AC1–AC45 are unchanged. S5 adds R46–R56 and AC46–AC56. On 1 Jan 2027 the user approved the S5 text with the message "ok approve continue". R1–R56 and AC1–AC56 are the approved text.
+On 1 Jan 2027 the user asked to discard the unimportant leftover checks and edit their stories. Successful `perf stat` collection is discarded. R37, R38, R39, AC38, and AC39 stay in place and are discarded. They are not renumbered and they are not marked `PASS`. The other requirement text stays. On 1 Jan 2027 the user approved this edited specification with the message "ok approve that". The previously approved text was R1–R56 and AC1–AC56.
 
 ## Intent
 S1 compares `PooledOrderBook` with the Epic 1 `OrderBook` oracle on add, cancel, and modify. A seeded generator produces 32 sequences of 64 commands. After each command, the sequence number, the events, and the chosen query results must match. A disagreement prints the seed and the full command sequence, then fails. `OrderBook` stays unchanged.
@@ -18,11 +18,11 @@ S3 intent: measure `PooledOrderBook` add, cancel, and modify with `rdtscp` and r
 
 Accepted S3 design: `prototype/limit_order_book_fuzz_prototype_v3.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/37 at `c7dbb01`.
 
-S4 intent: record Linux `perf stat` cycles, instructions, cache misses, and branch misses for `PooledOrderBook` add, cancel, and modify. If those counters cannot be collected, that check stays `UNVERIFIED`. Invented counter values are not a pass.
+S4 intent: run `counters` on `PooledOrderBook` add, cancel, and modify. If `perf` counters cannot be collected, the command prints that they could not be collected, prints no invented values, and exits `0`. Successful `perf stat` collection is discarded.
 
 Accepted S4 design: `prototype/limit_order_book_fuzz_prototype_v4.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/39 at `a5e2fba`.
 
-S5 intent: GoogleTest covers the differential fuzzer and the ITCH replay checks. The Debug build and the sanitizer build both run those tests. The command-line harness runs replay and the `rdtscp` measurement. `perf stat` is recorded when the counters can be collected. A check is not weakened to obtain a pass.
+S5 intent: GoogleTest covers the differential fuzzer and the ITCH replay checks. The Debug build and the sanitizer build both run those tests. The command-line harness runs replay, the `rdtscp` measurement, and `counters`. Successful `perf stat` collection is discarded. A check is not weakened to obtain a pass.
 
 Accepted S5 design: `prototype/limit_order_book_fuzz_prototype_v5.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/40 at `393208f`.
 
@@ -145,13 +145,13 @@ The S3 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`.
 `[Domain Best-Practice Default]` The counter run creates `PooledOrderBook::create(64, 128, 90, 110, Direct)` and uses the S3 add, cancel, and modify shapes, including book recreation before a 129th accepted id. `OrderBook` is not constructed.
 
 ### R37 - perf events
-`[Domain Best-Practice Default]` `perf stat` records `cycles`, `instructions`, `cache-misses`, and `branch-misses`.
+Discarded. Successful `perf stat` recording of `cycles`, `instructions`, `cache-misses`, and `branch-misses` is no longer a required check. This id is not renumbered and is not marked `PASS`.
 
 ### R38 - Warmup and measured collection
-`[Domain Best-Practice Default]` Each operation runs 1,000 warmup commands. `perf stat` then covers 10,000 measured commands of that operation. Add, cancel, and modify are collected separately.
+Discarded. Observing `perf stat` across the 1,000 warmup commands and the 10,000 measured commands is no longer a required check. This id is not renumbered and is not marked `PASS`.
 
 ### R39 - counters command
-`[Domain Best-Practice Default]` The harness command is `counters`. When collection succeeds, it prints add, cancel, and modify, each with cycles, instructions, cache misses, and branch misses, and exits `0`.
+Discarded. The successful-collection report of cycles, instructions, cache misses, and branch misses is no longer a required check. The command name `counters` stays. This id is not renumbered and is not marked `PASS`.
 
 ### R40 - Missing collection
 `[Domain Best-Practice Default]` If the counters cannot be collected, `counters` prints that the counters could not be collected, prints no invented values, and exits `0`. That check stays `UNVERIFIED`.
@@ -357,11 +357,11 @@ The collection requests `cycles`, `instructions`, `cache-misses`, and `branch-mi
 
 ### AC38 - Warmup then 10000 measured commands
 Requirements: R38
-Each of add, cancel, and modify runs 1,000 warmup commands. `perf stat` covers the following 10,000 measured commands of that operation.
+Discarded. This acceptance criterion is no longer required. It is not renumbered and is not marked `PASS`.
 
 ### AC39 - Successful collection prints four values
 Requirements: R39
-When collection succeeds, `counters` prints add, cancel, and modify separately. Each line contains cycles, instructions, cache misses, and branch misses. The process exits `0`.
+Discarded. This acceptance criterion is no longer required. It is not renumbered and is not marked `PASS`.
 
 ### AC40 - Missing collection invents nothing
 Requirements: R40
@@ -441,6 +441,7 @@ The S5 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`. If S4
 
 ## Out of Scope
 - Invented `perf` counter values.
+- Successful `perf stat` collection. R37, R38, R39, AC38, and AC39 are discarded.
 - `Ring`.
 - Epic 4 commands.
 - Changing matching rules.

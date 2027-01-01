@@ -16,7 +16,7 @@ Epic 1 is the correctness oracle for price-time matching of `GTC`, `IOC`, `FOK`,
 - A disagreement fails the run and keeps the seed and the command sequence.
 - Synthetic ITCH streams, and a caller-supplied ITCH file, replay through the existing decoder onto `PooledOrderBook`.
 - The benchmark measures `PooledOrderBook` add, cancel, and modify with `rdtscp` and reports p50, p99, and p99.9. This epic sets no pass or fail latency bound.
-- Linux `perf stat` records cycles, instructions, cache misses, and branch misses for that same command set. If the counters cannot be collected, that check stays `UNVERIFIED`.
+- The `counters` command runs that same command set. When `perf` counters cannot be collected, it prints that they could not be collected, prints no invented values, and exits `0`. Successful `perf stat` collection is discarded.
 
 ## Scope
 ### In Scope
@@ -25,7 +25,7 @@ Epic 1 is the correctness oracle for price-time matching of `GTC`, `IOC`, `FOK`,
 - A failed run that keeps the seed and the command sequence when the two books disagree.
 - Synthetic ITCH replay, and replay of a caller-supplied ITCH file, through the existing decoder onto `PooledOrderBook`.
 - `rdtscp` measurement of `PooledOrderBook` add, cancel, and modify, reporting p50, p99, and p99.9.
-- Linux `perf stat` of cycles, instructions, cache misses, and branch misses.
+- The `counters` command, including the missing-collection result. Successful `perf stat` collection is discarded.
 - GoogleTest for the correctness checks, and a small command-line harness for replay and for the measurements.
 - The existing Debug build and the existing sanitizer build for the GoogleTest checks.
 

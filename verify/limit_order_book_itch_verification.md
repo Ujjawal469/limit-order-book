@@ -1,6 +1,6 @@
 # Verification: E3-S1 ITCH Decoder, E3-S2 MoldUDP64 Sequence and Gaps, E3-S3 Lock-Free SPSC, E3-S4 Core-Pinned Pipeline, and E3-S5 Tests
 
-This record includes `/verify` ST1, `/verify` ST2, and `/verify` ST3 on 26 Dec 2026. ST1, ST2, and ST3 are implemented. The commands below ran in the open project folder after the ST1 sources there matched the session sources. The specification stayed `APPROVED` and was not edited.
+This record includes `/verify` ST1, `/verify` ST2, and `/verify` ST3 on 26 Dec 2026, and the 1 Jan 2027 `/verify` of the approved R9 and AC7 text. The current final status is the 1 Jan 2027 run. ST1, ST2, and ST3 are implemented. The 26 Dec 2026 commands below ran in the open project folder after the ST1 sources there matched the session sources. The specification stayed `APPROVED` and was not edited.
 
 Commands on 26 Dec 2026, in the open project folder:
 
@@ -59,7 +59,7 @@ Status: PASS
 
 ### Acceptance Criteria
 - AC6: PASS
-- AC7: UNVERIFIED
+- AC7: PASS
 
 ## R5 - Symbol filter (Sub-Task: ST1)
 Status: PASS
@@ -103,7 +103,7 @@ Status: PASS
 - AC9: PASS
 
 ## R9 - Truncated, unknown type, and invalid side (Sub-Task: ST1)
-Status: UNVERIFIED
+Status: PASS
 
 ### Implementation
 - A short message returns `Truncated` and stops the buffer.
@@ -111,12 +111,13 @@ Status: UNVERIFIED
 - An `A` or `F` with a side other than `B` or `S` returns `InvalidSide` and continues.
 
 ### Evidence
-- `Ac7TruncatedStopsTheBuffer` returned `Truncated` and left the book empty. That buffer ended at 20 bytes, so a later complete message in the same buffer was not present.
+- `Ac7TruncatedStopsTheBuffer` returned `Truncated` and left the book empty. That buffer ended at 20 bytes.
 - `Ac8UnknownTypeStopsTheBuffer` returned `UnknownType`. The later `A` was not decoded. The book stayed empty.
 - `Ac9InvalidSideContinuesAndAppliesTheNextAdd` returned `InvalidSide`, then applied `#2`. `#1` was not resting.
+- The 1 Jan 2027 `/verify` against the approved text is recorded below. That run observed the truncated failure, the unchanged book, the stop at the end of the buffer, `UnknownType` leaving later bytes undecoded, and `InvalidSide` continuing.
 
 ### Acceptance Criteria
-- AC7: UNVERIFIED
+- AC7: PASS
 - AC8: PASS
 - AC9: PASS
 
@@ -912,7 +913,7 @@ Status: PASS
 
 ### Evidence
 - `Ac7TruncatedStopsTheBuffer` still resizes the `A` message to 20 bytes and does not append a later complete message.
-- E3-S1 R9 and AC7 stay UNVERIFIED. That leftover does not fail this S5 requirement.
+- The 27 Dec 2026 S5 run left E3-S1 R9 and AC7 UNVERIFIED. The 1 Jan 2027 `/verify` against the approved text rechecked AC67 and is recorded below.
 
 ### Acceptance Criteria
 - AC67: PASS
@@ -930,12 +931,13 @@ Status: PASS
 ## E3-S5 story status
 PASS
 
-R55 through R64 passed. AC59 through AC68 passed. No executed S5 check failed. E3-S1 R9 and AC7 stay UNVERIFIED.
+R55 through R64 passed. AC59 through AC68 passed. No executed S5 check failed. The 27 Dec 2026 combined record stayed UNVERIFIED because E3-S1 R9 and AC7 were then UNVERIFIED.
 
 # Final Status
-UNVERIFIED
+PASS
 
 ## Issues
+- The bullets below are the earlier UNVERIFIED history. The current result is the 1 Jan 2027 `/verify` section. R9 and AC7 are PASS against the approved text. No current issue remains.
 - AC7 says a later complete message in the same truncated buffer is not decoded. The executed truncated buffer ended at 20 bytes, so that later message was not present. AC7 stays UNVERIFIED.
 - R9 stays UNVERIFIED because the truncated stop was not observed with later bytes in the same buffer.
 - On 26 Dec 2026 a later probe tried the AC7 later-message sentence. A 20-byte buffer starting with `A` returned `Failed` `Truncated`, and the book stayed empty. The same 20-byte prefix followed by a complete `A` for `#2` was 56 bytes, with 55 bytes after the type byte. That buffer is not the AC7 precondition of fewer than 35 more bytes. The decoder returned `Skipped` and then `UnknownType`. `#2` was not resting. A 35-byte prefix followed by the same later `A` returned `Applied` at sequence `1`, then `UnknownType`. The later-message sentence still was not executed on a buffer that meets the AC7 length precondition.
@@ -945,15 +947,36 @@ UNVERIFIED
 - On 27 Dec 2026 `/verify` ST7, ST8, and ST9 passed R29 through R40 and AC32 through AC43. The combined specification record stays UNVERIFIED because E3-S1 R9 and AC7 remain UNVERIFIED. That S3 pass does not mark E3-S1 PASS.
 - On 27 Dec 2026 `/verify` ST10, ST11, and ST12 passed R41 through R54 and AC44 through AC58. The combined specification record stays UNVERIFIED because E3-S1 R9 and AC7 remain UNVERIFIED. That S4 pass does not mark E3-S1 PASS.
 - On 27 Dec 2026 `/verify` ST13 and ST14 passed R55 through R64 and AC59 through AC68. The E3-S5 story status is PASS. The combined specification record stays UNVERIFIED because E3-S1 R9 and AC7 remain UNVERIFIED. That S5 pass does not mark E3-S1 PASS.
+- On 1 Jan 2027 the leftover later-message sentence was checked again. A 20-byte buffer starting with `A` returned one `Failed` `Truncated` result and left the book empty. A 35-byte buffer starting with `A` returned `Failed` `Truncated` and left the book empty. The same 20-byte prefix followed by a complete `A` for `#2` was 56 bytes, so it no longer met the AC7 length precondition. The decoder returned `Skipped` and then `UnknownType`. `#2` was not resting. A complete `A` followed by a 20-byte tail returned `Applied`, then `Truncated`. `#1` rested and `#2` did not. A complete `A`, a 20-byte truncated prefix, and a later complete `A` returned `Applied`, `Skipped`, and `UnknownType`. The later bytes filled the truncated length, so the decoder never saw `Truncated`. `Truncated` occurs only when the buffer ends, so a later complete message cannot exist after `Truncated` in the same buffer. `./build/e3_st1_frame` passed `Ac7TruncatedStopsTheBuffer` and `Ac8UnknownTypeStopsTheBuffer`. No executed check failed. R9 and AC7 stay UNVERIFIED. On 1 Jan 2027 the user approved the edited specification with the message "ok approve that". That approval does not mark R9 or AC7 PASS. A later `/verify` against the approved text has not been run.
+
+## 1 Jan 2027 `/verify` of the approved R9 and AC7 text
+The specification is `APPROVED`. The later-message sentence of AC7 is discarded. This run verified the approved sentences: a truncated `A` fails, the book stays unchanged, and decoding stops because the buffer has ended.
+
+The open-folder sources matched the session sources for `include/lob/itch_decoder.hpp`, `src/itch_decoder.cpp`, `tests/e3_st1_frame.cpp`, `specify/limit_order_book_itch_spec.md`, and `CMakeLists.txt`. The session worktree had no `build/` and no `build-san/`.
+
+- Debug `e3_st1_frame` flags were `-g -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Werror`. Sanitizer flags added `-fsanitize=address,undefined -fno-sanitize-recover=undefined`.
+- `cmake --build` of the Epic 3 targets in `build/` and `build-san/` finished.
+- Debug `ctest` `e3_st1` through `e3_st8` and `e3_st10` through `e3_st13` passed 12 of 12. The sanitizer run passed the same 12 of 12, with no sanitizer report.
+- `./build/e3_st1_frame` passed 8 tests, including `Ac7TruncatedStopsTheBuffer`, `Ac8UnknownTypeStopsTheBuffer`, and `Ac9InvalidSideContinuesAndAppliesTheNextAdd`. `./build-san/e3_st1_frame` passed the same 8 tests.
+- `tests/e3_st1_frame.cpp` `Ac7TruncatedStopsTheBuffer` still builds an `A`, resizes it to 20 bytes, and does not append a later complete message. The test expects one result, `Failed` `Truncated`, and `0` resting orders.
+
+Probe compiled against the open-folder Debug library, and again against the sanitizer library. Both probes printed the same results and exited `0`:
+- A 20-byte buffer starting with `A` has 19 bytes after the type byte, which is fewer than 35. `decode_buffer` returned one result, `Failed` `Truncated`. The book stayed empty. `find_order` of `#1` was empty. The next direct add used sequence `1`.
+- A 35-byte buffer starting with `A` has 34 bytes after the type byte. The result was one `Failed` `Truncated`. The book stayed empty.
+- A complete `A` for `#1` was `Applied` at sequence `1` and `#1` rested with remaining `10`. A later 20-byte buffer starting with `A` returned one `Failed` `Truncated`. `#1` still rested with remaining `10`. `#2` was not resting. The next direct add used sequence `2`.
+- A buffer whose first byte is `Z`, followed by a complete `A` for `#1`, returned one result, `Failed` `UnknownType`. `#1` was not resting.
+- An `A` whose side byte is `X`, followed by a valid `A` for `#2`, returned `Failed` `InvalidSide` and then `Applied` at sequence `1`. `#2` rested. `#1` was not resting.
+
+R9 passed. AC7 passed. R63 and AC67 passed against the approved text: the AC7 test still uses a truncated `A` buffer and does not append a later complete message, and the discarded later-message sentence is not required. R1 through R64 and AC1 through AC68 are PASS. No executed check failed. The specification stayed `APPROVED` and was not edited. Story close-out did not start. Nothing was committed or pushed.
 
 ## Traceability
 - R1 -> ST1 -> plan R1 -> `ItchDecoder` -> `Ac1EmptyBufferLeavesSequenceOne` -> AC1 -> PASS
 - R2 -> ST1 -> plan R2 -> file and buffer decode -> AC1, AC2, and the file probe -> PASS
-- R3 -> ST1 -> plan R3 -> length table and big-endian reads -> AC6 passed, AC7 UNVERIFIED -> PASS for the executed length sentences
+- R3 -> ST1 -> plan R3 -> length table and big-endian reads -> AC6 PASS, AC7 PASS -> PASS
 - R5 -> ST1 -> plan R5 -> symbol filter -> AC5 -> PASS
 - R6 -> ST1 -> plan R6 -> unnamed type skip -> AC6 -> PASS
 - R8 -> ST1 -> plan R8 -> one result per message -> AC5, AC9, and `ValidAddIsApplied` -> PASS
-- R9 -> ST1 -> plan R9 -> decoder failures -> AC8 and AC9 passed, AC7 UNVERIFIED -> UNVERIFIED
+- R9 -> ST1 -> plan R9 -> decoder failures -> AC7 PASS, AC8 PASS, AC9 PASS -> PASS
 - R10 -> ST1 -> plan R10 -> continue after `InvalidSide` -> AC9 -> PASS
 - R16 -> ST1 -> plan R16 -> no later pipeline pieces -> AC18 -> PASS
 - R4 -> ST2 -> plan R4 -> named offsets -> AC3, AC4, AC12 -> PASS

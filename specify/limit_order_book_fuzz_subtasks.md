@@ -52,7 +52,7 @@
 - **Parent Story:** S4
 - **Grouped Requirements:** R36, R37, R38, R39
 - **Linked Acceptance Criteria:** AC36, AC37, AC38, AC39
-- **Deliverable Summary:** `counters` runs the S3 command shapes and records `perf stat` cycles, instructions, cache-misses, and branch-misses for 10,000 measured commands of add, cancel, and modify.
+- **Deliverable Summary:** `counters` runs the S3 command shapes. R37, R38, R39, AC38, and AC39 are discarded. Successful `perf stat` collection is no longer a required deliverable. AC37 stays the request check.
 - **Dependencies:** ST6
 
 ### ST8 - Missing collection and the S4 boundary

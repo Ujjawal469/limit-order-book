@@ -775,6 +775,7 @@ UNVERIFIED
 - `/verify` E5-S5 on 1 Jan 2027 is `UNVERIFIED`. R46–R56 and AC46–AC56 passed. No executed S5 check failed. R37, R38, R39, AC38, and AC39 stay `UNVERIFIED` because this host cannot collect `perf` counters. The S5 record does not mark S4 `PASS`. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`.
 - A later `/verify` E5-S4 on 31 Dec 2026 stays `UNVERIFIED`.
 - On 1 Jan 2027 the user asked to deliver the unimplemented Epic 5 S4 and S5 work and said "approve from my side we will think of left on things". That delivery publishes the implemented code. It does not change this record from `UNVERIFIED`, and it does not mark R37, R38, R39, AC38, or AC39 `PASS`.
+- On 1 Jan 2027 the user asked to discard the unimportant leftover checks and edit their stories. R37, R38, R39, AC38, and AC39 are discarded from the S4 story. Those ids stay in place. They are not marked `PASS`. On 1 Jan 2027 the user approved the edited specification with the message "ok approve that". This approval does not mark the discarded ids `PASS`. This record stays `UNVERIFIED` until a later `/verify`. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`.
 
 ## Traceability
 - R1–R12 -> ST1–ST2 -> S1 plan -> S1 suite -> AC1–AC12 -> PASS
