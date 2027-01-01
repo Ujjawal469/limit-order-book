@@ -1,9 +1,9 @@
-# Specification: E5-S1 Differential Fuzzer, E5-S2 ITCH Replay, and E5-S3 rdtscp Benchmarks
+# Specification: E5-S1 Differential Fuzzer, E5-S2 ITCH Replay, E5-S3 rdtscp Benchmarks, E5-S4 perf stat, and E5-S5 Tests
 
 ## Status
 APPROVED
 
-S1 and S2 stay the previously approved text. R1–R24 and AC1–AC24 are unchanged. S3 adds R25–R35 and AC25–AC35. On 31 Dec 2026 the user approved the S3 text with the message "ok approve continue". R1–R35 and AC1–AC35 are the approved text.
+S1, S2, S3, and S4 stay the previously approved text. R1–R45 and AC1–AC45 are unchanged. S5 adds R46–R56 and AC46–AC56. On 1 Jan 2027 the user approved the S5 text with the message "ok approve continue". R1–R56 and AC1–AC56 are the approved text.
 
 ## Intent
 S1 compares `PooledOrderBook` with the Epic 1 `OrderBook` oracle on add, cancel, and modify. A seeded generator produces 32 sequences of 64 commands. After each command, the sequence number, the events, and the chosen query results must match. A disagreement prints the seed and the full command sequence, then fails. `OrderBook` stays unchanged.
@@ -18,10 +18,20 @@ S3 intent: measure `PooledOrderBook` add, cancel, and modify with `rdtscp` and r
 
 Accepted S3 design: `prototype/limit_order_book_fuzz_prototype_v3.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/37 at `c7dbb01`.
 
+S4 intent: record Linux `perf stat` cycles, instructions, cache misses, and branch misses for `PooledOrderBook` add, cancel, and modify. If those counters cannot be collected, that check stays `UNVERIFIED`. Invented counter values are not a pass.
+
+Accepted S4 design: `prototype/limit_order_book_fuzz_prototype_v4.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/39 at `a5e2fba`.
+
+S5 intent: GoogleTest covers the differential fuzzer and the ITCH replay checks. The Debug build and the sanitizer build both run those tests. The command-line harness runs replay and the `rdtscp` measurement. `perf stat` is recorded when the counters can be collected. A check is not weakened to obtain a pass.
+
+Accepted S5 design: `prototype/limit_order_book_fuzz_prototype_v5.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/40 at `393208f`.
+
 ## Story Coverage
 - **S1 (Differential fuzzer):** R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12
 - **S2 (ITCH replay):** R13, R14, R15, R16, R17, R18, R19, R20, R21, R22, R23, R24
 - **S3 (rdtscp benchmarks):** R25, R26, R27, R28, R29, R30, R31, R32, R33, R34, R35
+- **S4 (perf stat):** R36, R37, R38, R39, R40, R41, R42, R43, R44, R45
+- **S5 (Tests):** R46, R47, R48, R49, R50, R51, R52, R53, R54, R55, R56
 
 ## Requirements
 
@@ -130,6 +140,69 @@ After S3, the S1 suite and the S2 suite still pass. S3 adds no `perf stat` step.
 
 ### R35 - Earlier unverified records stay unverified
 The S3 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`.
+
+### R36 - Counter book and command shapes
+`[Domain Best-Practice Default]` The counter run creates `PooledOrderBook::create(64, 128, 90, 110, Direct)` and uses the S3 add, cancel, and modify shapes, including book recreation before a 129th accepted id. `OrderBook` is not constructed.
+
+### R37 - perf events
+`[Domain Best-Practice Default]` `perf stat` records `cycles`, `instructions`, `cache-misses`, and `branch-misses`.
+
+### R38 - Warmup and measured collection
+`[Domain Best-Practice Default]` Each operation runs 1,000 warmup commands. `perf stat` then covers 10,000 measured commands of that operation. Add, cancel, and modify are collected separately.
+
+### R39 - counters command
+`[Domain Best-Practice Default]` The harness command is `counters`. When collection succeeds, it prints add, cancel, and modify, each with cycles, instructions, cache misses, and branch misses, and exits `0`.
+
+### R40 - Missing collection
+`[Domain Best-Practice Default]` If the counters cannot be collected, `counters` prints that the counters could not be collected, prints no invented values, and exits `0`. That check stays `UNVERIFIED`.
+
+### R41 - Unknown argument
+`[Domain Best-Practice Default]` `counters` with an unknown argument exits `1` and prints no counter values.
+
+### R42 - Debug collection
+The recorded collection runs on the Debug build and on one caller thread. The sanitizer build is not the collection run.
+
+### R43 - OrderBook stays unchanged
+S4 does not change `include/lob/order_book.hpp` or `src/order_book.cpp`.
+
+### R44 - Earlier checks stay
+After S4, the S1 suite, the S2 suite, and `bench` still run. S4 does not change the S3 percentile report.
+
+### R45 - Earlier unverified records stay unverified
+The S4 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`. A missing `perf` collection is not recorded as `PASS`.
+
+### R46 - Existing suites stay
+S5 keeps `e5_st1_fuzz` and `e5_st2_replay`. ctest names `e5_st1` and `e5_st2` stay.
+
+### R47 - Combined suite
+S5 adds one combined suite that re-runs the S1 fuzzer checks and the S2 replay checks. `[Domain Best-Practice Default]` The suite is `tests/e5_st5_suite.cpp`, executable `e5_st5_suite`, and ctest `e5_st5`.
+
+### R48 - Suite launches the harness
+The combined suite launches `replay`, `bench`, and `counters`. `[Domain Best-Practice Default]` The replay launch is `replay --synthetic 1`.
+
+### R49 - Direct harness runs
+`replay`, `bench`, and `counters` are also run directly. S5 adds no new command.
+
+### R50 - GoogleTest builds
+The Debug build and the existing sanitizer build both run the S5 GoogleTest checks. A sanitizer report fails the sanitizer run.
+
+### R51 - Measurement stays on Debug
+The recorded `bench` run and the recorded `counters` run stay on the Debug build. The sanitizer build is not the measurement run and is not the collection run.
+
+### R52 - Checks are not weakened
+S5 does not weaken a fuzzer, replay, benchmark, or counter check to obtain a pass. If `perf` counters cannot be collected, `counters` prints that the counters could not be collected, prints no invented values, and that check stays `UNVERIFIED`.
+
+### R53 - OrderBook stays unchanged
+S5 does not change `include/lob/order_book.hpp` or `src/order_book.cpp`.
+
+### R54 - Earlier checks stay
+After S5, the S1 suite and the S2 suite still run. S5 does not change the S3 percentile report or the S4 missing-collection result.
+
+### R55 - Earlier unverified records stay unverified
+The S5 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`. If S4 verification is not `PASS`, the S5 record does not mark S4 `PASS`.
+
+### R56 - S5 adds tests only
+S5 adds no product command, no reject reason, and no matching rule.
 
 ## Acceptance Criteria
 
@@ -274,20 +347,107 @@ Requirements: R34
 Requirements: R35
 The S3 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`.
 
+### AC36 - Counter book is the S3 shape
+Requirements: R36
+`counters` creates `PooledOrderBook::create(64, 128, 90, 110, Direct)` and uses the S3 add, cancel, and modify shapes. The S4 run does not construct `OrderBook`.
+
+### AC37 - Four perf events
+Requirements: R37
+The collection requests `cycles`, `instructions`, `cache-misses`, and `branch-misses`.
+
+### AC38 - Warmup then 10000 measured commands
+Requirements: R38
+Each of add, cancel, and modify runs 1,000 warmup commands. `perf stat` covers the following 10,000 measured commands of that operation.
+
+### AC39 - Successful collection prints four values
+Requirements: R39
+When collection succeeds, `counters` prints add, cancel, and modify separately. Each line contains cycles, instructions, cache misses, and branch misses. The process exits `0`.
+
+### AC40 - Missing collection invents nothing
+Requirements: R40
+When collection fails, `counters` prints that the counters could not be collected, prints no invented counter values, and exits `0`. The verification record leaves that check `UNVERIFIED`.
+
+### AC41 - Unknown argument prints no counters
+Requirements: R41
+`counters` with an unknown argument exits `1` and prints no counter values.
+
+### AC42 - Collection is the Debug build
+Requirements: R42
+The recorded `counters` run uses the Debug build. That build has no `-fsanitize` flag. The sanitizer build is not used as the collection run.
+
+### AC43 - OrderBook sources stay unchanged
+Requirements: R43
+`include/lob/order_book.hpp` and `src/order_book.cpp` are unchanged by S4.
+
+### AC44 - S1, S2, and bench still run
+Requirements: R44
+`./build/e5_st1_fuzz` and `./build/e5_st2_replay` still pass after S4. `./build/bench` still prints the S3 percentile lines and exits `0`.
+
+### AC45 - Earlier unverified records stay unverified
+Requirements: R45
+The S4 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`. If `perf` counters cannot be collected, the S4 record does not mark that check `PASS`.
+
+### AC46 - Existing suites still run
+Requirements: R46
+`./build/e5_st1_fuzz` and `./build/e5_st2_replay` still pass. ctest `e5_st1` and `e5_st2` still pass.
+
+### AC47 - Combined suite re-runs the fuzzer checks
+Requirements: R47
+`./build/e5_st5_suite` runs seeds `1` through `32`. Each seed applies 64 commands. After each command, the sequence number, the events, and the named S1 queries match between `PooledOrderBook` and `OrderBook`. A disagreement prints the seed and the full command sequence, then fails.
+
+### AC48 - Combined suite re-runs the replay checks
+Requirements: R47
+`./build/e5_st5_suite` replays a synthetic stream and a caller-supplied file through the existing decoder onto `PooledOrderBook::create(64, 128, 90, 110, Direct)`. A missing file reports `IoError`, applies nothing, and leaves the book unchanged.
+
+### AC49 - Suite launches replay, bench, and counters
+Requirements: R48
+`./build/e5_st5_suite` launches `replay --synthetic 1`, `bench`, and `counters`. `replay --synthetic 1` exits `0`. `bench` prints add, cancel, and modify p50, p99, and p99.9 and exits `0`. `counters` either prints the four counter values for each operation and exits `0`, or prints that the counters could not be collected, prints no invented values, and exits `0`.
+
+### AC50 - Direct harness runs and no new command
+Requirements: R49
+`replay`, `bench`, and `counters` are run directly. S5 adds no new command-line program.
+
+### AC51 - Debug and sanitizer GoogleTest runs
+Requirements: R50
+The Debug build runs `e5_st1_fuzz`, `e5_st2_replay`, and `e5_st5_suite`. The sanitizer build runs the same three programs. A sanitizer report fails the sanitizer run.
+
+### AC52 - Measurement and collection stay on Debug
+Requirements: R51
+The recorded `bench` run and the recorded `counters` run use the Debug build. That build has no `-fsanitize` flag. The sanitizer build is not used as the measurement run or the collection run.
+
+### AC53 - Missing collection is not a pass
+Requirements: R52
+If `perf` counters cannot be collected, the S5 run shows `counters` printing that the counters could not be collected, printing no invented counter values, and exiting `0`. The S5 record leaves that check `UNVERIFIED`.
+
+### AC54 - OrderBook sources stay unchanged
+Requirements: R53
+`include/lob/order_book.hpp` and `src/order_book.cpp` are unchanged by S5.
+
+### AC55 - Earlier checks stay
+Requirements: R54
+After S5, `./build/e5_st1_fuzz` and `./build/e5_st2_replay` still pass. `./build/bench` still prints the S3 percentile lines and exits `0`. A missing `counters` collection still prints no invented values and exits `0`.
+
+### AC56 - Earlier unverified records stay unverified
+Requirements: R55, R56
+The S5 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`. If S4 verification is not `PASS`, the S5 record does not mark S4 `PASS`. S5 adds no product command, no reject reason, and no matching rule.
+
 ## Constraints
 - ISO C++20, the existing CMake layout, and the existing warning flags.
 - `Price` stays `int64_t`. `Quantity` stays `uint64_t`. `OrderId` stays `uint64_t`. The seed stays `uint64_t`.
 - The comparison runs on one caller thread.
 - The `rdtscp` measurement runs on one caller thread.
+- The `perf stat` collection runs on one caller thread.
 - `OrderBook` stays the unchanged oracle.
 
 ## Out of Scope
-- `perf stat`.
+- Invented `perf` counter values.
 - `Ring`.
 - Epic 4 commands.
 - Changing matching rules.
 - A latency bound.
-- GoogleTest coverage of the combined Epic 5 checks, which stays in S5.
+- A new command-line program for S5.
+- Weakening a check to obtain a pass.
+- Marking S4 `PASS` while its verification is not `PASS`.
 
 ## Unresolved Ambiguities (if any)
-- None for S1 or S2. S2 `--symbol` default `S`, seed type `uint64_t`, and 32 synthetic messages are `[Domain Best-Practice Default]` from the accepted prototype. S3 timed command shapes, book recreation before a 129th accepted id, nearest-rank percentiles in cycles, the closing fence, and the missing-timer exit are `[Domain Best-Practice Default]` from the accepted prototype.
+- None for S1 or S2. S2 `--symbol` default `S`, seed type `uint64_t`, and 32 synthetic messages are `[Domain Best-Practice Default]` from the accepted prototype. S3 timed command shapes, book recreation before a 129th accepted id, nearest-rank percentiles in cycles, the closing fence, and the missing-timer exit are `[Domain Best-Practice Default]` from the accepted prototype. S4 event names, the `counters` command, the S3 command shapes, and the missing-collection result are `[Domain Best-Practice Default]` from the accepted prototype. S5 suite names and the suite launch `replay --synthetic 1` are `[Domain Best-Practice Default]` from the accepted prototype.

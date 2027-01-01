@@ -1,4 +1,4 @@
-# Sub-Tasks: E5-S1 Differential Fuzzer, E5-S2 ITCH Replay, and E5-S3 rdtscp Benchmarks
+# Sub-Tasks: E5-S1 Differential Fuzzer, E5-S2 ITCH Replay, E5-S3 rdtscp Benchmarks, E5-S4 perf stat, and E5-S5 Tests
 
 ## Epic & Spec Reference
 - Epic: `pre-prototype/limit_order_book_fuzz_epic.md`
@@ -47,3 +47,31 @@
 - **Linked Acceptance Criteria:** AC30, AC31, AC32, AC33, AC34, AC35
 - **Deliverable Summary:** `bench` exits `0` after the report. A missing timer or an unknown argument exits `1`. The recorded measurement is the Debug build. `OrderBook` stays unchanged. S1 and S2 still pass. `perf stat` stays later.
 - **Dependencies:** ST5
+
+### ST7 - perf stat collection and report
+- **Parent Story:** S4
+- **Grouped Requirements:** R36, R37, R38, R39
+- **Linked Acceptance Criteria:** AC36, AC37, AC38, AC39
+- **Deliverable Summary:** `counters` runs the S3 command shapes and records `perf stat` cycles, instructions, cache-misses, and branch-misses for 10,000 measured commands of add, cancel, and modify.
+- **Dependencies:** ST6
+
+### ST8 - Missing collection and the S4 boundary
+- **Parent Story:** S4
+- **Grouped Requirements:** R40, R41, R42, R43, R44, R45
+- **Linked Acceptance Criteria:** AC40, AC41, AC42, AC43, AC44, AC45
+- **Deliverable Summary:** A missing collection prints no invented values and stays `UNVERIFIED`. An unknown argument exits `1`. The recorded collection is the Debug build. `OrderBook` stays unchanged. Earlier checks still run.
+- **Dependencies:** ST7
+
+### ST9 - Combined suite and harness launches
+- **Parent Story:** S5
+- **Grouped Requirements:** R46, R47, R48, R49
+- **Linked Acceptance Criteria:** AC46, AC47, AC48, AC49, AC50
+- **Deliverable Summary:** The existing S1 and S2 suites stay. `e5_st5_suite` re-runs the fuzzer checks and the replay checks, then launches `replay`, `bench`, and `counters`. The same programs are also run directly. S5 adds no new command.
+- **Dependencies:** ST8
+
+### ST10 - Builds, unweakened checks, and the S5 boundary
+- **Parent Story:** S5
+- **Grouped Requirements:** R50, R51, R52, R53, R54, R55, R56
+- **Linked Acceptance Criteria:** AC51, AC52, AC53, AC54, AC55, AC56
+- **Deliverable Summary:** Debug and sanitizer builds run the GoogleTest checks. `bench` and `counters` stay Debug runs. A missing collection stays `UNVERIFIED`. `OrderBook` stays unchanged. Earlier unverified records stay unverified.
+- **Dependencies:** ST9

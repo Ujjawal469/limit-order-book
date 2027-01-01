@@ -1,10 +1,10 @@
-# Implementation Plan: E5-S1 Differential Fuzzer, E5-S2 ITCH Replay, and E5-S3 rdtscp Benchmarks
+# Implementation Plan: E5-S1 Differential Fuzzer, E5-S2 ITCH Replay, E5-S3 rdtscp Benchmarks, E5-S4 perf stat, and E5-S5 Tests
 
 ## Scope
 - Specification: `specify/limit_order_book_fuzz_spec.md`
 - Sub-Tasks: `specify/limit_order_book_fuzz_subtasks.md`
-- Approved text: R1–R35 and AC1–AC35
-- S1 plan stays. S2 covers R13–R24 and ST3–ST4. S3 covers R25–R35 and ST5–ST6.
+- Approved text: R1–R56 and AC1–AC56
+- S1 plan stays. S2 covers R13–R24 and ST3–ST4. S3 covers R25–R35 and ST5–ST6. S4 covers R36–R45 and ST7–ST8. S5 covers R46–R56 and ST9–ST10.
 
 ## R1 - Books under comparison (Sub-Task: ST1)
 
@@ -591,4 +591,375 @@
 - `./build/e5_st2_replay`
 - `ctest --test-dir build -R 'e5_st1|e5_st2'`
 - Debug compile flags for `bench`, with no `-fsanitize`.
+- `git diff` for `OrderBook` sources.
+
+## R36 - Counter book and command shapes (Sub-Task: ST7)
+
+### Files
+- `include/lob/perf_counters.hpp`
+- `src/perf_counters.cpp`
+
+### Changes
+- Create `PooledOrderBook::create(64, 128, 90, 110, Direct)`.
+- Use the S3 add, cancel, and modify shapes, including recreation before a 129th accepted id.
+- Do not construct `OrderBook`.
+
+### Tests
+- AC36.
+
+### Verification
+- Read `src/perf_counters.cpp` and run `./build/counters`.
+
+## R37 - perf events (Sub-Task: ST7)
+
+### Files
+- `src/perf_counters.cpp`
+
+### Changes
+- Request `perf stat` events `cycles`, `instructions`, `cache-misses`, and `branch-misses`.
+
+### Tests
+- AC37.
+
+### Verification
+- Read the event list in `src/perf_counters.cpp`.
+- Run `perf stat` with those events and record whether counters are collected.
+
+## R38 - Warmup and measured collection (Sub-Task: ST7)
+
+### Files
+- `src/perf_counters.cpp`
+
+### Changes
+- Each operation runs 1,000 warmup commands.
+- The measured portion is 10,000 commands.
+- Add, cancel, and modify run separately.
+
+### Tests
+- AC38.
+
+### Verification
+- Read the warmup and measured counts.
+- Run `./build/counters`.
+
+## R39 - counters command (Sub-Task: ST7)
+
+### Files
+- `src/counters_main.cpp`
+- `CMakeLists.txt`
+
+### Changes
+- Add executable `counters`.
+- When collection succeeds, print add, cancel, and modify with the four counter values and exit `0`.
+
+### Tests
+- AC39.
+
+### Verification
+- Run `./build/counters`.
+- If collection does not succeed on this host, AC39 stays `UNVERIFIED`.
+
+## R40 - Missing collection (Sub-Task: ST8)
+
+### Files
+- `src/counters_main.cpp`
+- `src/perf_counters.cpp`
+
+### Changes
+- If counters cannot be collected, print that the counters could not be collected, print no invented values, and exit `0`.
+
+### Tests
+- AC40.
+
+### Verification
+- Run `./build/counters` on this host and record the output and exit code.
+- Leave the perf collection check `UNVERIFIED` if counters are not collected.
+
+## R41 - Unknown argument (Sub-Task: ST8)
+
+### Files
+- `src/counters_main.cpp`
+
+### Changes
+- An unknown argument exits `1` and prints no counter values.
+
+### Tests
+- AC41.
+
+### Verification
+- `./build/counters unexpected`.
+
+## R42 - Debug collection (Sub-Task: ST8)
+
+### Files
+- `CMakeLists.txt`
+
+### Changes
+- The recorded `counters` run uses the Debug build with no `-fsanitize`.
+
+### Tests
+- AC42.
+
+### Verification
+- Read Debug flags for `counters` and run `./build/counters`.
+
+## R43 - OrderBook stays unchanged (Sub-Task: ST8)
+
+### Files
+- `include/lob/order_book.hpp`
+- `src/order_book.cpp`
+
+### Changes
+- S4 does not edit those files.
+
+### Tests
+- AC43.
+
+### Verification
+- `git diff` for the `OrderBook` sources.
+
+## R44 - Earlier checks stay (Sub-Task: ST8)
+
+### Files
+- `tests/e5_st1_fuzz.cpp`
+- `tests/e5_st2_replay.cpp`
+- `src/bench_main.cpp`
+
+### Changes
+- S4 does not change the S1 suite, the S2 suite, or the S3 percentile report.
+
+### Tests
+- AC44.
+
+### Verification
+- `./build/e5_st1_fuzz`
+- `./build/e5_st2_replay`
+- `./build/bench`
+
+## R45 - Earlier unverified records (Sub-Task: ST8)
+
+### Files
+- `verify/limit_order_book_fuzz_verification.md`
+
+### Changes
+- Leave E3-S1 R9, E3-S1 AC7, and Epic 1 S5 `UNVERIFIED`.
+- Do not mark a missing perf collection `PASS`.
+
+### Tests
+- AC45.
+
+### Verification
+- Read the earlier verification files and the S4 record.
+
+## Final Verification
+- Open-folder Debug rebuild with `LOB_SANITIZE=OFF`.
+- `./build/counters`
+- `./build/counters unexpected`
+- `perf stat -e cycles,instructions,cache-misses,branch-misses -- true`
+- `./build/bench`
+- `./build/e5_st1_fuzz`
+- `./build/e5_st2_replay`
+- Debug compile flags for `counters`, with no `-fsanitize`.
+- `git diff` for `OrderBook` sources.
+
+## R46 - Existing suites stay (Sub-Task: ST9)
+
+### Files
+- `CMakeLists.txt`
+- `tests/e5_st1_fuzz.cpp`
+- `tests/e5_st2_replay.cpp`
+
+### Changes
+- Keep executables `e5_st1_fuzz` and `e5_st2_replay`.
+- Keep ctest names `e5_st1` and `e5_st2`.
+- Do not weaken the existing S1 or S2 assertions.
+
+### Tests
+- AC46.
+
+### Verification
+- `./build/e5_st1_fuzz`
+- `./build/e5_st2_replay`
+- `ctest --test-dir build -R 'e5_st1|e5_st2'`
+
+## R47 - Combined suite (Sub-Task: ST9)
+
+### Files
+- `tests/e5_st5_suite.cpp`
+- `CMakeLists.txt`
+
+### Changes
+- Add `tests/e5_st5_suite.cpp`, executable `e5_st5_suite`, and ctest `e5_st5`.
+- The suite re-runs the S1 fuzzer checks: seeds `1` through `32`, 64 commands, sequence, events, and the named S1 queries.
+- A forced disagreement prints the seed and the full command sequence, then fails that check.
+- The suite re-runs the S2 replay checks: synthetic stream, caller-supplied file, and missing file, on `PooledOrderBook::create(64, 128, 90, 110, Direct)`.
+- Do not change matching rules.
+
+### Tests
+- AC47 and AC48.
+
+### Verification
+- `./build/e5_st5_suite`
+
+## R48 - Suite launches the harness (Sub-Task: ST9)
+
+### Files
+- `tests/e5_st5_suite.cpp`
+- `CMakeLists.txt`
+
+### Changes
+- The suite launches `replay --synthetic 1`, `bench`, and `counters`.
+- Compile the suite with the three executable paths, and quote each path because the open-folder path contains spaces.
+- Accept `counters` exit `0` when it prints the four values, or when it prints that the counters could not be collected and prints no invented values.
+
+### Tests
+- AC49.
+
+### Verification
+- `./build/e5_st5_suite`
+
+## R49 - Direct harness runs (Sub-Task: ST9)
+
+### Files
+- No new command source.
+
+### Changes
+- Run `replay`, `bench`, and `counters` directly.
+- Add no new command-line program.
+
+### Tests
+- AC50.
+
+### Verification
+- `./build/replay --synthetic 1`
+- `./build/bench`
+- `./build/counters`
+
+## R50 - GoogleTest builds (Sub-Task: ST10)
+
+### Files
+- `CMakeLists.txt`
+- `tests/e5_st5_suite.cpp`
+
+### Changes
+- Apply the existing sanitizer flags to `e5_st5_suite`.
+- Run the three GoogleTest programs on the Debug build and on the sanitizer build.
+
+### Tests
+- AC51.
+
+### Verification
+- Debug `./build/e5_st1_fuzz`, `./build/e5_st2_replay`, and `./build/e5_st5_suite`
+- Sanitizer `./build-san/e5_st1_fuzz`, `./build-san/e5_st2_replay`, and `./build-san/e5_st5_suite`
+
+## R51 - Measurement stays on Debug (Sub-Task: ST10)
+
+### Files
+- `CMakeLists.txt`
+
+### Changes
+- Record `bench` and `counters` from the Debug build.
+- Do not use the sanitizer build as the measurement run or the collection run.
+
+### Tests
+- AC52.
+
+### Verification
+- Read Debug compile flags for `bench` and `counters`.
+- Run `./build/bench` and `./build/counters`.
+
+## R52 - Checks are not weakened (Sub-Task: ST10)
+
+### Files
+- `tests/e5_st5_suite.cpp`
+- `verify/limit_order_book_fuzz_verification.md`
+
+### Changes
+- Keep the S1, S2, S3, and S4 checks at their approved strength.
+- If counters cannot be collected, require the missing-collection print, no invented values, and exit `0`.
+- Leave that perf check `UNVERIFIED`.
+
+### Tests
+- AC53.
+
+### Verification
+- `./build/counters`
+- Read the S5 verification record.
+
+## R53 - OrderBook stays unchanged (Sub-Task: ST10)
+
+### Files
+- `include/lob/order_book.hpp`
+- `src/order_book.cpp`
+
+### Changes
+- Do not edit these files.
+
+### Tests
+- AC54.
+
+### Verification
+- `git diff` for the `OrderBook` sources.
+
+## R54 - Earlier checks stay (Sub-Task: ST10)
+
+### Files
+- Existing S1, S2, S3, and S4 programs.
+
+### Changes
+- Do not change the S3 percentile report or the S4 missing-collection result.
+
+### Tests
+- AC55.
+
+### Verification
+- `./build/e5_st1_fuzz`
+- `./build/e5_st2_replay`
+- `./build/bench`
+- `./build/counters`
+
+## R55 - Earlier unverified records stay unverified (Sub-Task: ST10)
+
+### Files
+- `verify/limit_order_book_fuzz_verification.md`
+
+### Changes
+- Leave E3-S1 R9, E3-S1 AC7, and Epic 1 S5 `UNVERIFIED`.
+- Do not mark S4 `PASS` while S4 verification is not `PASS`.
+
+### Tests
+- AC56.
+
+### Verification
+- Read the earlier verification files and the S5 record.
+
+## R56 - S5 adds tests only (Sub-Task: ST10)
+
+### Files
+- `tests/e5_st5_suite.cpp`
+- `CMakeLists.txt`
+
+### Changes
+- Add tests and the suite target only.
+- Add no product command, reject reason, or matching rule.
+
+### Tests
+- AC56.
+
+### Verification
+- `git diff` for product sources other than the suite and CMake.
+
+## Final Verification
+- Open-folder Debug rebuild with `LOB_SANITIZE=OFF`.
+- `./build/e5_st1_fuzz`
+- `./build/e5_st2_replay`
+- `./build/e5_st5_suite`
+- `./build/replay --synthetic 1`
+- `./build/bench`
+- `./build/counters`
+- Open-folder sanitizer rebuild with `LOB_SANITIZE=ON`.
+- `./build-san/e5_st1_fuzz`
+- `./build-san/e5_st2_replay`
+- `./build-san/e5_st5_suite`
+- Debug compile flags for `bench` and `counters`, with no `-fsanitize`.
 - `git diff` for `OrderBook` sources.

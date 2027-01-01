@@ -1,6 +1,6 @@
-# Verification: E5-S1 Differential Fuzzer, E5-S2 ITCH Replay, and E5-S3 rdtscp Benchmarks
+# Verification: E5-S1 Differential Fuzzer, E5-S2 ITCH Replay, E5-S3 rdtscp Benchmarks, E5-S4 perf stat, and E5-S5 Tests
 
-S1 `/verify` on 31 Dec 2026 stays `PASS`. S2 `/verify` on 31 Dec 2026 stays `PASS`. This file also records `/verify` E5-S3 on 31 Dec 2026. The specification stayed `APPROVED` and was not edited. Commands ran in the open project folder. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`.
+S1 `/verify` on 31 Dec 2026 stays `PASS`. S2 `/verify` on 31 Dec 2026 stays `PASS`. S3 `/verify` on 31 Dec 2026 stays `PASS`. A later `/verify` E5-S4 on 31 Dec 2026 stays `UNVERIFIED`. This file also records `/verify` E5-S5 on 1 Jan 2027. The specification stayed `APPROVED` and was not edited. Commands ran in the open project folder. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`. S4 stays `UNVERIFIED`.
 
 ## R1 - Books under comparison (Sub-Task: ST1)
 Status: PASS
@@ -470,11 +470,311 @@ Status: PASS
 ### Acceptance Criteria
 - AC35: PASS
 
+## R36 - Counter book and command shapes (Sub-Task: ST7)
+Status: PASS
+
+### Implementation
+- `src/perf_counters.cpp` creates `PooledOrderBook::create(64, 128, 90, 110, Direct)` and uses the S3 add, cancel, and modify shapes.
+
+### Evidence
+- A later `/verify` E5-S4 on 31 Dec 2026 rebuilt the open-folder Debug targets and re-ran the checks. Sources matched the session worktree before that run.
+- Source inspection shows `PooledOrderBook::create(64, 128, 90, 110, PooledOrderBook::LadderKind::Direct)` and the S3 add, cancel, and modify shapes.
+- `./build/counters --measure add`, `--measure cancel`, and `--measure modify` each printed no counter values and exited `0`.
+- The S4 sources do not construct `OrderBook`.
+
+### Acceptance Criteria
+- AC36: PASS
+
+## R37 - perf events (Sub-Task: ST7)
+Status: UNVERIFIED
+
+### Implementation
+- The harness requests `cycles`, `instructions`, `cache-misses`, and `branch-misses`.
+
+### Evidence
+- Source inspection shows `perf stat` is invoked with `cycles,instructions,cache-misses,branch-misses`.
+- `perf stat -e cycles,instructions,cache-misses,branch-misses -- true` printed that perf was not found for kernel `5.15.167.4-microsoft` and exited `2`.
+- No counter values were recorded.
+
+### Acceptance Criteria
+- AC37: PASS
+
+## R38 - Warmup and measured collection (Sub-Task: ST7)
+Status: UNVERIFIED
+
+### Implementation
+- `kWarmup` is `1000` and `kSamples` is `10000`.
+- Add, cancel, and modify run separately.
+- The collection path starts `perf stat` after warmup and before the measured loop.
+
+### Evidence
+- Source inspection shows those loops and that `perf stat` is started after the warmup loop.
+- `./build/counters --measure add`, `--measure cancel`, and `--measure modify` each exited `0`. Those runs do not start `perf stat`.
+- `./build/counters` printed `perf counters could not be collected` and exited `0`.
+- `perf stat` cannot collect counters on this host, so this run did not observe `perf stat` covering the 10,000 measured commands.
+
+### Acceptance Criteria
+- AC38: UNVERIFIED
+
+## R39 - counters command (Sub-Task: ST7)
+Status: UNVERIFIED
+
+### Implementation
+- Executable `counters` prints the four counter values only when collection succeeds.
+
+### Evidence
+- `./build/counters` did not print cycles, instructions, cache misses, or branch misses, because collection failed.
+- The successful-collection print path was not executed.
+
+### Acceptance Criteria
+- AC39: UNVERIFIED
+
+## R40 - Missing collection (Sub-Task: ST8)
+Status: PASS
+
+### Implementation
+- A failed collection prints that the counters could not be collected and exits `0`.
+
+### Evidence
+- Open-folder Debug rebuild used `LOB_SANITIZE=OFF`, `-g -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Werror`, and no `-fsanitize`.
+- `./build/counters` printed `perf counters could not be collected`, printed no counter values, and exited `0`.
+- Standard error warned that perf was not found for kernel `5.15.167.4-microsoft`.
+
+### Acceptance Criteria
+- AC40: PASS
+
+## R41 - Unknown argument (Sub-Task: ST8)
+Status: PASS
+
+### Implementation
+- An unknown argument exits `1`.
+
+### Evidence
+- `./build/counters unexpected` printed `usage: counters` on standard error, printed no counter values, and exited `1`.
+
+### Acceptance Criteria
+- AC41: PASS
+
+## R42 - Debug collection (Sub-Task: ST8)
+Status: PASS
+
+### Implementation
+- The recorded collection run is the Debug `counters` binary.
+
+### Evidence
+- Debug `counters` flags were `-g -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Werror`, with no `-fsanitize`.
+- `./build/counters` was the recorded run.
+- The sanitizer `counters` binary was not the collection run.
+
+### Acceptance Criteria
+- AC42: PASS
+
+## R43 - OrderBook stays unchanged (Sub-Task: ST8)
+Status: PASS
+
+### Implementation
+- S4 did not edit `OrderBook` sources.
+
+### Evidence
+- `git diff -- include/lob/order_book.hpp src/order_book.cpp` was empty.
+
+### Acceptance Criteria
+- AC43: PASS
+
+## R44 - Earlier checks stay (Sub-Task: ST8)
+Status: PASS
+
+### Implementation
+- S4 adds `counters` and does not change the S3 percentile report.
+
+### Evidence
+- `./build/e5_st1_fuzz` passed 2 tests.
+- `./build/e5_st2_replay` passed 5 tests.
+- Debug `ctest --test-dir build -R 'e5_st1|e5_st2'` passed 2 of 2.
+- `./build/bench` printed `add p50 1495 p99 2070 p99.9 2668`, `cancel p50 1058 p99 1403 p99.9 1771`, and `modify p50 736 p99 1035 p99.9 1357`, and exited `0`.
+
+### Acceptance Criteria
+- AC44: PASS
+
+## R45 - Earlier unverified records (Sub-Task: ST8)
+Status: PASS
+
+### Implementation
+- The S4 record does not mark the earlier unverified records `PASS`, and it does not mark the missing perf collection `PASS`.
+
+### Evidence
+- `verify/limit_order_book_itch_verification.md` final status stays `UNVERIFIED`.
+- `verify/limit_order_book_verification.md` final status stays `UNVERIFIED`.
+- R37, R38, R39, AC38, and AC39 stay `UNVERIFIED` because counters were not collected.
+
+### Acceptance Criteria
+- AC45: PASS
+
+## R46 - Existing suites stay (Sub-Task: ST9)
+Status: PASS
+
+### Implementation
+- `e5_st1_fuzz` and `e5_st2_replay` stay. ctest names `e5_st1` and `e5_st2` stay.
+
+### Evidence
+- Open-folder Debug rebuild used `LOB_SANITIZE=OFF`, `-g -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Werror`, and no `-fsanitize`.
+- `./build/e5_st1_fuzz` passed 2 tests.
+- `./build/e5_st2_replay` passed 5 tests.
+- Debug `ctest --test-dir build -R 'e5_st1|e5_st2|e5_st5'` passed 3 of 3, including `e5_st1` and `e5_st2`.
+
+### Acceptance Criteria
+- AC46: PASS
+
+## R47 - Combined suite (Sub-Task: ST9)
+Status: PASS
+
+### Implementation
+- `tests/e5_st5_suite.cpp` is executable `e5_st5_suite`, ctest `e5_st5`.
+- The suite re-runs seeds `1` through `32`, 64 commands, sequence, events, and the named S1 queries.
+- A forced disagreement prints the seed and the command sequence.
+- The suite replays a synthetic stream and a caller file, and a missing file reports `IoError` and leaves the book unchanged.
+
+### Evidence
+- `./build/e5_st5_suite` passed 4 tests: `FuzzerSeedsMatchOracleAndQueries`, `ForcedDisagreementPrintsSeedAndCommands`, `ReplaySyntheticFileAndMissingFile`, and `LaunchesReplayBenchAndCounters`.
+
+### Acceptance Criteria
+- AC47: PASS
+- AC48: PASS
+
+## R48 - Suite launches the harness (Sub-Task: ST9)
+Status: PASS
+
+### Implementation
+- The suite launches `replay --synthetic 1`, `bench`, and `counters`.
+
+### Evidence
+- `E5St5Suite.LaunchesReplayBenchAndCounters` passed.
+- That test requires `replay --synthetic 1` to exit `0`, `bench` to print add, cancel, and modify p50, p99, and p99.9, and `counters` to exit `0` with either the four counter values or the missing-collection print and no invented values.
+
+### Acceptance Criteria
+- AC49: PASS
+
+## R49 - Direct harness runs (Sub-Task: ST9)
+Status: PASS
+
+### Implementation
+- S5 adds the test executable `e5_st5_suite` and no new command-line program.
+
+### Evidence
+- `./build/replay --synthetic 1` exited `0` and printed `best_bid=96,1,1`.
+- `./build/bench` printed `add p50 1518 p99 2346 p99.9 2806`, `cancel p50 1081 p99 1472 p99.9 2070`, and `modify p50 736 p99 828 p99.9 1173`, and exited `0`.
+- `./build/counters` printed `perf counters could not be collected` and exited `0`.
+- `CMakeLists.txt` adds `e5_st5_suite` and does not add another command program.
+
+### Acceptance Criteria
+- AC50: PASS
+
+## R50 - GoogleTest builds (Sub-Task: ST10)
+Status: PASS
+
+### Implementation
+- Debug and sanitizer builds both compile the three GoogleTest programs.
+
+### Evidence
+- Debug `./build/e5_st1_fuzz` passed 2 tests, `./build/e5_st2_replay` passed 5 tests, and `./build/e5_st5_suite` passed 4 tests.
+- Sanitizer rebuild used `LOB_SANITIZE=ON` and `-fsanitize=address,undefined -fno-sanitize-recover=undefined`.
+- Sanitizer `./build-san/e5_st1_fuzz` passed 2 tests, `./build-san/e5_st2_replay` passed 5 tests, and `./build-san/e5_st5_suite` passed 4 tests.
+- Sanitizer ctest `e5_st1`, `e5_st2`, and `e5_st5` passed 3 of 3.
+- The sanitizer suite rerun printed no AddressSanitizer or UndefinedBehaviorSanitizer report.
+
+### Acceptance Criteria
+- AC51: PASS
+
+## R51 - Measurement stays on Debug (Sub-Task: ST10)
+Status: PASS
+
+### Implementation
+- The recorded `bench` and `counters` runs are the Debug binaries.
+
+### Evidence
+- Debug `bench` and `counters` flags were `-g -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Werror`, with no `-fsanitize`.
+- `./build/bench` and `./build/counters` were the recorded runs.
+- The sanitizer build was not used as the measurement run or the collection run.
+
+### Acceptance Criteria
+- AC52: PASS
+
+## R52 - Checks are not weakened (Sub-Task: ST10)
+Status: PASS
+
+### Implementation
+- The S1 and S2 assertions stay. A missing collection still prints no invented values.
+
+### Evidence
+- `./build/e5_st1_fuzz` and `./build/e5_st5_suite` still compare sequence, events, and the named queries, and the forced disagreement still prints the seed and the command sequence.
+- `./build/counters` printed `perf counters could not be collected`, printed no counter values, and exited `0`.
+- `perf stat -e cycles,instructions,cache-misses,branch-misses -- true` exited `2`.
+- This record leaves the perf collection check `UNVERIFIED`.
+
+### Acceptance Criteria
+- AC53: PASS
+
+## R53 - OrderBook stays unchanged (Sub-Task: ST10)
+Status: PASS
+
+### Implementation
+- S5 did not edit `OrderBook` sources.
+
+### Evidence
+- `git diff -- include/lob/order_book.hpp src/order_book.cpp` was empty.
+
+### Acceptance Criteria
+- AC54: PASS
+
+## R54 - Earlier checks stay (Sub-Task: ST10)
+Status: PASS
+
+### Implementation
+- S5 adds the combined suite and does not change the S3 percentile report or the S4 missing-collection result.
+
+### Evidence
+- `./build/e5_st1_fuzz` passed 2 tests.
+- `./build/e5_st2_replay` passed 5 tests.
+- `./build/bench` printed the S3 percentile lines and exited `0`.
+- `./build/counters` printed `perf counters could not be collected`, printed no invented values, and exited `0`.
+
+### Acceptance Criteria
+- AC55: PASS
+
+## R55 - Earlier unverified records stay unverified (Sub-Task: ST10)
+Status: PASS
+
+### Implementation
+- The S5 record does not mark the earlier unverified records `PASS`, and it does not mark S4 `PASS`.
+
+### Evidence
+- `verify/limit_order_book_itch_verification.md` final status stays `UNVERIFIED`.
+- `verify/limit_order_book_verification.md` final status stays `UNVERIFIED`.
+- R37, R38, R39, AC38, and AC39 stay `UNVERIFIED`.
+
+### Acceptance Criteria
+- AC56: PASS
+
+## R56 - S5 adds tests only (Sub-Task: ST10)
+Status: PASS
+
+### Implementation
+- S5 adds `tests/e5_st5_suite.cpp` and the CMake suite target.
+
+### Evidence
+- `git diff -- include/lob/order_book.hpp src/order_book.cpp` was empty.
+- No product command, reject reason, or matching rule was added.
+
+### Acceptance Criteria
+- AC56: PASS
+
 # Final Status
-PASS
+UNVERIFIED
 
 ## Issues
-- None for R1–R35 and AC1–AC35. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`.
+- `/verify` E5-S5 on 1 Jan 2027 is `UNVERIFIED`. R46–R56 and AC46–AC56 passed. No executed S5 check failed. R37, R38, R39, AC38, and AC39 stay `UNVERIFIED` because this host cannot collect `perf` counters. The S5 record does not mark S4 `PASS`. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`.
+- A later `/verify` E5-S4 on 31 Dec 2026 stays `UNVERIFIED`.
+- On 1 Jan 2027 the user asked to deliver the unimplemented Epic 5 S4 and S5 work and said "approve from my side we will think of left on things". That delivery publishes the implemented code. It does not change this record from `UNVERIFIED`, and it does not mark R37, R38, R39, AC38, or AC39 `PASS`.
 
 ## Traceability
 - R1–R12 -> ST1–ST2 -> S1 plan -> S1 suite -> AC1–AC12 -> PASS
@@ -482,3 +782,10 @@ PASS
 - R18–R24 -> ST4 -> S2 plan -> missing-file, decoder, and build checks -> AC18–AC24 -> PASS
 - R25–R29 -> ST5 -> S3 plan -> `bench` fence, samples, and percentiles -> AC25–AC29 -> PASS
 - R30–R35 -> ST6 -> S3 plan -> command line, Debug measurement, and S3 boundary -> AC30–AC35 -> PASS
+- R36 -> ST7 -> S4 plan -> counter book and shapes -> AC36 -> PASS
+- R37 -> ST7 -> S4 plan -> perf event request -> AC37 PASS, R37 UNVERIFIED
+- R38 -> ST7 -> S4 plan -> warmup and measured collection -> AC38 UNVERIFIED
+- R39 -> ST7 -> S4 plan -> successful counter report -> AC39 UNVERIFIED
+- R40–R45 -> ST8 -> S4 plan -> missing collection, Debug run, and S4 boundary -> AC40–AC45 -> PASS
+- R46–R49 -> ST9 -> S5 plan -> existing suites, combined suite, and harness runs -> AC46–AC50 -> PASS
+- R50–R56 -> ST10 -> S5 plan -> both builds, Debug measurement, and S5 boundary -> AC51–AC56 -> PASS
