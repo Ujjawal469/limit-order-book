@@ -3,7 +3,7 @@
 ## Status
 APPROVED
 
-The user approved this specification. The approval message was "consider it approve from my side everything". R1–R64 and AC1–AC68 are the approved text. R1–R40 and AC1–AC43 stay the previously approved text. Requirement text was not changed when the status moved from `DRAFT` to `APPROVED`.
+On 1 Jan 2027 the user asked to implement the leftover verification checks, and to remove a check only when it cannot be implemented and there is high confidence that nothing bad happens. The later-message sentence of AC7 cannot be executed: a buffer that starts with type `A` and then has fewer than 35 more bytes ends before a later complete message can be present. That sentence is discarded. R9, AC7, R63, AC67, and AC68 stay in place and are not renumbered. The truncated failure, the unchanged book, and the stop at the end of the buffer stay required. On 1 Jan 2027 the user approved this edited specification with the message "ok approve that". R1–R64 and AC1–AC68 are the approved text. Requirement text was not changed when the status moved from `DRAFT` to `APPROVED`. The previously approved text was R1–R64 and AC1–AC68. The earlier approval message was "consider it approve from my side everything".
 
 ## Intent
 Decode the ITCH messages named for Epic 3 S1 and apply each translated command to `PooledOrderBook`. The caller supplies a file path or a byte buffer and one symbol. A named message for that symbol becomes one existing add, cancel, or modify. The matcher runs under the existing book rules. A message for another symbol, or a standard ITCH type outside the named set, is skipped. A truncated message, an unknown type byte, or an invalid side is a decoder failure, is not applied, and leaves the book unchanged. Decoding then continues where the next boundary is known. `OrderBook` stays the unchanged oracle.
@@ -22,7 +22,7 @@ Accepted S4 design: `prototype/limit_order_book_itch_prototype_v4.md`, merged in
 
 Accepted S5 design: `prototype/limit_order_book_itch_prototype_v5.md`, merged in https://github.com/Ujjawal469/limit-order-book/pull/24 at `30742e9`.
 
-S5 intent: GoogleTest uses crafted binary messages, gap cases, and bad-message cases. A gap is recorded and later messages continue. A bad message is reported, is not applied, and leaves the book unchanged. The Debug build and the existing sanitizer builds both run these tests. No benchmark is added. Historical ITCH replay stays in Epic 5. E3-S1 R9 and AC7 stay `UNVERIFIED`.
+S5 intent: GoogleTest uses crafted binary messages, gap cases, and bad-message cases. A gap is recorded and later messages continue. A bad message is reported, is not applied, and leaves the book unchanged. The Debug build and the existing sanitizer builds both run these tests. No benchmark is added. Historical ITCH replay stays in Epic 5. The later-message sentence of AC7 is discarded, because a truncated buffer ends before a later complete message can be present.
 
 S4 intent: two threads run the pipeline. The ingress thread reads bytes, applies MoldUDP64 sequence and gap tracking, and translates ITCH. The matcher thread applies the translated commands on `PooledOrderBook`. One SPSC queue joins the threads. Each thread is pinned to a caller-chosen core. Exactly two threads run. `OrderBook` stays the unchanged oracle.
 
@@ -101,10 +101,10 @@ An add, or a crossing modify, then runs the matcher under the existing `PooledOr
 The decoder returns one result per message, in buffer order. A skipped message has status `Skipped`. A decoder failure has status `Failed` and one reason: `Truncated`, `UnknownType`, `InvalidSide`, or `IoError`. An applied message has status `Applied` and the book's `CommandResult`. A skip and a decoder failure consume no book sequence.
 
 ### R9 - Truncated, unknown type, and invalid side
-If the remaining bytes are fewer than the type length, the result is `Failed` with `Truncated`. The message is not applied, and the book is unchanged. Decoding then stops for that buffer, because the next message boundary is unknown.
+If the remaining bytes are fewer than the type length, the result is `Failed` with `Truncated`. The message is not applied, and the book is unchanged. Decoding then stops for that buffer, because the remaining bytes end before a complete message. A truncated buffer has no later bytes, so a later complete message is not present in that buffer.
 `[Domain Best-Practice Default]` A type byte that is not in the R3 table is `Failed` with `UnknownType`, because its length is unknown. The book is unchanged. Decoding then stops for that buffer.
 A named add whose side is not `B` or `S` is `Failed` with `InvalidSide`. The book is unchanged. Decoding continues with the next message.
-After `Truncated` or `UnknownType`, later bytes in the same buffer are not decoded. After any other decoder failure, decoding continues.
+After `UnknownType`, later bytes in the same buffer are not decoded. After `Truncated`, decoding stops because the buffer has ended. After any other decoder failure, decoding continues.
 
 ### R10 - Continue after a bad message
 After a decoder failure other than `Truncated` and `UnknownType`, decoding continues with later messages in the same buffer. A later valid message is still applied.
@@ -155,7 +155,7 @@ A complete `S` message of length 12 returns status `Skipped`. The book is unchan
 
 ### AC7 - Truncated message fails and stops
 Requirements: R9, R10
-A buffer that starts with type `A` and then has fewer than 35 more bytes returns status `Failed` and reason `Truncated`. The book is unchanged. A later complete message in that same buffer is not decoded.
+A buffer that starts with type `A` and then has fewer than 35 more bytes returns status `Failed` and reason `Truncated`. The book is unchanged. The discarded sentence that a later complete message in that same buffer is not decoded is no longer required, because that truncated buffer ends before a later complete message can be present. AC7 is not renumbered.
 
 ### AC8 - Unknown type fails and stops
 Requirements: R3, R9
@@ -524,7 +524,7 @@ S5 adds no benchmark. Historical ITCH replay stays in Epic 5.
 The S5 tests do not modify `OrderBook`. `include/lob/order_book.hpp` and `src/order_book.cpp` stay unchanged by S5.
 
 ### R63 - AC7 is not weakened
-S5 does not rewrite AC7. E3-S1 R9 and AC7 stay `UNVERIFIED` when the truncated buffer cannot also hold a later complete message.
+S5 does not weaken the truncated failure in AC7. The later-message sentence of AC7 is discarded, because a buffer that starts with type `A` and then has fewer than 35 more bytes ends before a later complete message can be present. R63 stays in place and is not renumbered.
 
 ### R64 - Worked trace
 The S5 trace uses `create(4, 5, 90, 110, Direct)`, symbol `S`, capacity `4`, ingress core `0`, and matcher core `1`. The observable steps are AC68.
@@ -563,7 +563,7 @@ The S5 test does not call `OrderBook`. `include/lob/order_book.hpp` and `src/ord
 
 ### AC67 - AC7 stays the approved text
 Requirements: R63
-The S1 AC7 test still uses a truncated `A` buffer and does not append a later complete message. E3-S1 R9 and AC7 stay `UNVERIFIED`.
+The S1 AC7 test still uses a truncated `A` buffer and does not append a later complete message. The discarded later-message sentence is not required. AC67 is not renumbered.
 
 ### AC68 - Worked trace
 Requirements: R64
@@ -572,7 +572,7 @@ On the R64 book, symbol, capacity, and cores:
 2. A later packet at sequence `3` records a gap and still rests `#2`.
 3. A short packet is reported and leaves that book unchanged.
 4. The sanitizer build runs the same three cases and prints no sanitizer report.
-5. The earlier Epic 3 tests still run. AC7 is not rewritten. E3-S1 stays `UNVERIFIED`.
+5. The earlier Epic 3 tests still run. The truncated failure in AC7 is not weakened. The discarded later-message sentence is not required.
 
 ## Constraints
 - ISO C++20, the existing CMake layout, and the existing warning flags.

@@ -67,11 +67,11 @@
 - **Priority:** P0
 - **Actor / Context:** The developer builds and runs the suite.
 - **Description / Scope:** GoogleTest uses crafted cases for iceberg replenishment, stop and stop-limit triggers, self-trade prevention, auction uncrossing, multi-instrument routing, and risk-limit rejects. The Debug build and the existing sanitizer builds both run these tests. No benchmark is added.
-- **Key Constraints:** Tests must not weaken a check to obtain a pass. `OrderBook` stays unchanged. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`.
+- **Key Constraints:** Tests must not weaken a check to obtain a pass. `OrderBook` stays unchanged. Epic 3 and Epic 1 were later verified separately and are now `PASS`.
 - **Dependencies:** S1, S2, S3, S4, S5, S6
 
 ## Story Close-Out
-When a story has finished every stage through `/verify` and the verification record is `PASS`, the completed story code must not stay only on the local machine. Commit that story's spec, plan, implementation, tests, and verification if they are still uncommitted, push the branch, and either merge the work to `main` or open a pull request of the code targeting `main`. This close-out happens after the story is done. It does not authorize a commit during `/plan`, `/implement`, or `/verify` before the story is finished. Epic 1 story S5 is still `UNVERIFIED`. E3-S1 R9 and AC7 are still `UNVERIFIED`. Starting Epic 4 does not mark those records `PASS`.
+When a story has finished every stage through `/verify` and the verification record is `PASS`, the completed story code must not stay only on the local machine. Commit that story's spec, plan, implementation, tests, and verification if they are still uncommitted, push the branch, and either merge the work to `main` or open a pull request of the code targeting `main`. This close-out happens after the story is done. It does not authorize a commit during `/plan`, `/implement`, or `/verify` before the story is finished. Epic 1 and Epic 3 were later verified separately and are now `PASS`. Starting Epic 4 did not itself mark those records `PASS`.
 
 ## Open Risks & Ambiguities (if any)
 - Exact public method names on `PooledOrderBook` are not chosen.
@@ -85,4 +85,4 @@ When a story has finished every stage through `/verify` and the verification rec
 - The reject name for an unknown instrument is not chosen.
 - Risk-limit reject names, and their order relative to the existing rejects, are not chosen.
 - Invalid display quantity, reserve quantity, stop price, or participant id behavior is not chosen.
-- E3-S1 R9 and AC7 remain `UNVERIFIED`. Epic 1 S5 remains `UNVERIFIED`.
+- Epic 3 and Epic 1 were later verified separately and are now `PASS`.

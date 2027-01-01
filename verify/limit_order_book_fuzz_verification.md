@@ -1,6 +1,6 @@
 # Verification: E5-S1 Differential Fuzzer, E5-S2 ITCH Replay, E5-S3 rdtscp Benchmarks, E5-S4 perf stat, and E5-S5 Tests
 
-S1 `/verify` on 31 Dec 2026 stays `PASS`. S2 `/verify` on 31 Dec 2026 stays `PASS`. S3 `/verify` on 31 Dec 2026 stays `PASS`. A later `/verify` E5-S4 on 31 Dec 2026 stays `UNVERIFIED`. This file also records `/verify` E5-S5 on 1 Jan 2027. The specification stayed `APPROVED` and was not edited. Commands ran in the open project folder. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`. S4 stays `UNVERIFIED`.
+S1 `/verify` on 31 Dec 2026 stays `PASS`. S2 `/verify` on 31 Dec 2026 stays `PASS`. S3 `/verify` on 31 Dec 2026 stays `PASS`. A later `/verify` E5-S4 on 31 Dec 2026 was `UNVERIFIED` because successful `perf stat` collection had not been observed. This file also records `/verify` E5-S5 on 1 Jan 2027. On 1 Jan 2027 the user discarded successful `perf stat` collection and later asked to update the stale records. The current status is below. Commands ran in the open project folder. Epic 1 and Epic 3 are now `PASS` in their own records. S4 and S5 stay. The discarded successful-collection ids are not marked `PASS`.
 
 ## R1 - Books under comparison (Sub-Task: ST1)
 Status: PASS
@@ -152,8 +152,8 @@ Status: PASS
 - This record does not change earlier verification files.
 
 ### Evidence
-- `verify/limit_order_book_itch_verification.md` still records E3-S1 R9 and AC7 as `UNVERIFIED`.
-- `verify/limit_order_book_verification.md` still records Epic 1 S5 as `UNVERIFIED`.
+- At that run, `verify/limit_order_book_itch_verification.md` still recorded E3-S1 R9 and AC7 as `UNVERIFIED`.
+- At that run, `verify/limit_order_book_verification.md` still recorded Epic 1 S5 as `UNVERIFIED`.
 
 ### Acceptance Criteria
 - AC12: PASS
@@ -308,8 +308,8 @@ Status: PASS
 - This record does not change earlier verification files.
 
 ### Evidence
-- E3-S1 R9 and AC7 remain `UNVERIFIED` in `verify/limit_order_book_itch_verification.md`.
-- Epic 1 S5 remains `UNVERIFIED` in `verify/limit_order_book_verification.md`.
+- At that run, E3-S1 R9 and AC7 remained `UNVERIFIED` in `verify/limit_order_book_itch_verification.md`.
+- At that run, Epic 1 S5 remained `UNVERIFIED` in `verify/limit_order_book_verification.md`.
 
 ### Acceptance Criteria
 - AC24: PASS
@@ -464,8 +464,8 @@ Status: PASS
 - The S3 record does not change the earlier unverified records.
 
 ### Evidence
-- `verify/limit_order_book_itch_verification.md` final status stays `UNVERIFIED`. R9 and AC7 stay `UNVERIFIED`.
-- `verify/limit_order_book_verification.md` final status stays `UNVERIFIED`.
+- At that run, `verify/limit_order_book_itch_verification.md` final status was `UNVERIFIED`. R9 and AC7 were `UNVERIFIED`.
+- At that run, `verify/limit_order_book_verification.md` final status was `UNVERIFIED`.
 
 ### Acceptance Criteria
 - AC35: PASS
@@ -486,7 +486,7 @@ Status: PASS
 - AC36: PASS
 
 ## R37 - perf events (Sub-Task: ST7)
-Status: UNVERIFIED
+Status: Discarded
 
 ### Implementation
 - The harness requests `cycles`, `instructions`, `cache-misses`, and `branch-misses`.
@@ -500,7 +500,7 @@ Status: UNVERIFIED
 - AC37: PASS
 
 ## R38 - Warmup and measured collection (Sub-Task: ST7)
-Status: UNVERIFIED
+Status: Discarded
 
 ### Implementation
 - `kWarmup` is `1000` and `kSamples` is `10000`.
@@ -514,10 +514,10 @@ Status: UNVERIFIED
 - `perf stat` cannot collect counters on this host, so this run did not observe `perf stat` covering the 10,000 measured commands.
 
 ### Acceptance Criteria
-- AC38: UNVERIFIED
+- AC38: Discarded
 
 ## R39 - counters command (Sub-Task: ST7)
-Status: UNVERIFIED
+Status: Discarded
 
 ### Implementation
 - Executable `counters` prints the four counter values only when collection succeeds.
@@ -527,7 +527,7 @@ Status: UNVERIFIED
 - The successful-collection print path was not executed.
 
 ### Acceptance Criteria
-- AC39: UNVERIFIED
+- AC39: Discarded
 
 ## R40 - Missing collection (Sub-Task: ST8)
 Status: PASS
@@ -600,12 +600,12 @@ Status: PASS
 Status: PASS
 
 ### Implementation
-- The S4 record does not mark the earlier unverified records `PASS`, and it does not mark the missing perf collection `PASS`.
+- The S4 record does not rewrite the earlier verification files. The missing-collection result was later recorded from the executed `counters` run.
 
 ### Evidence
-- `verify/limit_order_book_itch_verification.md` final status stays `UNVERIFIED`.
-- `verify/limit_order_book_verification.md` final status stays `UNVERIFIED`.
-- R37, R38, R39, AC38, and AC39 stay `UNVERIFIED` because counters were not collected.
+- At that run, `verify/limit_order_book_itch_verification.md` final status was `UNVERIFIED`.
+- At that run, `verify/limit_order_book_verification.md` final status was `UNVERIFIED`.
+- At that run, R37, R38, R39, AC38, and AC39 were `UNVERIFIED` because counters were not collected. Those ids were later discarded and are not marked `PASS`.
 
 ### Acceptance Criteria
 - AC45: PASS
@@ -709,7 +709,7 @@ Status: PASS
 - `./build/e5_st1_fuzz` and `./build/e5_st5_suite` still compare sequence, events, and the named queries, and the forced disagreement still prints the seed and the command sequence.
 - `./build/counters` printed `perf counters could not be collected`, printed no counter values, and exited `0`.
 - `perf stat -e cycles,instructions,cache-misses,branch-misses -- true` exited `2`.
-- This record leaves the perf collection check `UNVERIFIED`.
+- The missing-collection result was observed. Successful `perf stat` collection is discarded and is not a required check.
 
 ### Acceptance Criteria
 - AC53: PASS
@@ -745,12 +745,12 @@ Status: PASS
 Status: PASS
 
 ### Implementation
-- The S5 record does not mark the earlier unverified records `PASS`, and it does not mark S4 `PASS`.
+- The S5 record does not rewrite the earlier verification files. Discarded successful-collection ids are not marked `PASS`.
 
 ### Evidence
-- `verify/limit_order_book_itch_verification.md` final status stays `UNVERIFIED`.
-- `verify/limit_order_book_verification.md` final status stays `UNVERIFIED`.
-- R37, R38, R39, AC38, and AC39 stay `UNVERIFIED`.
+- At that run, `verify/limit_order_book_itch_verification.md` final status was `UNVERIFIED`.
+- At that run, `verify/limit_order_book_verification.md` final status was `UNVERIFIED`.
+- At that run, R37, R38, R39, AC38, and AC39 were `UNVERIFIED`. Those ids were later discarded and are not marked `PASS`.
 
 ### Acceptance Criteria
 - AC56: PASS
@@ -769,12 +769,15 @@ Status: PASS
 - AC56: PASS
 
 # Final Status
-UNVERIFIED
+PASS
 
 ## Issues
-- `/verify` E5-S5 on 1 Jan 2027 is `UNVERIFIED`. R46–R56 and AC46–AC56 passed. No executed S5 check failed. R37, R38, R39, AC38, and AC39 stay `UNVERIFIED` because this host cannot collect `perf` counters. The S5 record does not mark S4 `PASS`. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`.
-- A later `/verify` E5-S4 on 31 Dec 2026 stays `UNVERIFIED`.
-- On 1 Jan 2027 the user asked to deliver the unimplemented Epic 5 S4 and S5 work and said "approve from my side we will think of left on things". That delivery publishes the implemented code. It does not change this record from `UNVERIFIED`, and it does not mark R37, R38, R39, AC38, or AC39 `PASS`.
+- The earlier `/verify` E5-S4 and `/verify` E5-S5 runs were `UNVERIFIED` because successful `perf stat` collection was not observed. Those earlier notes stay as history.
+- On 1 Jan 2027 the user discarded successful `perf stat` collection. R37, R38, R39, AC38, and AC39 stay in place and are discarded. They are not marked `PASS`.
+- The remaining required Epic 5 checks passed. R40 and AC40 passed because `counters` printed that collection failed, printed no invented values, and exited `0`. R46–R56 and AC46–AC56 passed. No executed check failed.
+- On 1 Jan 2027 the user asked to update the stale records and said that if the discarded leftover does not matter, it should be dropped. Discarded successful-collection checks no longer hold this record `UNVERIFIED`.
+- Epic 1 verification is now `PASS`. Epic 3 verification is now `PASS`. This Epic 5 record does not rewrite those files.
+- S4 and S5 stay. S4 keeps `counters` and the missing-collection result. S5 keeps the combined suite.
 
 ## Traceability
 - R1–R12 -> ST1–ST2 -> S1 plan -> S1 suite -> AC1–AC12 -> PASS
@@ -783,9 +786,9 @@ UNVERIFIED
 - R25–R29 -> ST5 -> S3 plan -> `bench` fence, samples, and percentiles -> AC25–AC29 -> PASS
 - R30–R35 -> ST6 -> S3 plan -> command line, Debug measurement, and S3 boundary -> AC30–AC35 -> PASS
 - R36 -> ST7 -> S4 plan -> counter book and shapes -> AC36 -> PASS
-- R37 -> ST7 -> S4 plan -> perf event request -> AC37 PASS, R37 UNVERIFIED
-- R38 -> ST7 -> S4 plan -> warmup and measured collection -> AC38 UNVERIFIED
-- R39 -> ST7 -> S4 plan -> successful counter report -> AC39 UNVERIFIED
+- R37 -> ST7 -> S4 plan -> perf event request -> AC37 PASS, R37 Discarded
+- R38 -> ST7 -> S4 plan -> warmup and measured collection -> AC38 Discarded
+- R39 -> ST7 -> S4 plan -> successful counter report -> AC39 Discarded
 - R40–R45 -> ST8 -> S4 plan -> missing collection, Debug run, and S4 boundary -> AC40–AC45 -> PASS
 - R46–R49 -> ST9 -> S5 plan -> existing suites, combined suite, and harness runs -> AC46–AC50 -> PASS
 - R50–R56 -> ST10 -> S5 plan -> both builds, Debug measurement, and S5 boundary -> AC51–AC56 -> PASS

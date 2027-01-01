@@ -1238,7 +1238,7 @@ PASS
 
 ## Issues
 - None.
-- Epic 1 S5 stays UNVERIFIED. That record is separate from this pools verification.
+- Epic 1 verification is now `PASS`. That later result is recorded in `verify/limit_order_book_verification.md`.
 
 ## Traceability
 - R1 -> ST6 -> plan -> five-argument `create` -> `./build/e2_st1_create`, `./build/e2_st6_create`, `./build/e2_st9_table`, and `./build/e2_st12_oracle` -> AC1 PASS, AC2 PASS, AC26 PASS, AC35 PASS, AC36 PASS -> PASS
