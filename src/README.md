@@ -43,6 +43,8 @@ An optional `--symbol SYMBOL` selects the symbol. The default symbol is `S`. A m
 
 `counters_main.cpp` is the `counters` program. It takes no arguments. When collection succeeds it prints those four counts for add, cancel, and modify. When collection fails it prints `perf counters could not be collected`, prints no invented values, and exits `0`. Successful counter collection is not required on a host that cannot collect `perf` events.
 
+Google Benchmark results for `OrderBook` and `PooledOrderBook` are in [`../benchmark/README.md`](../benchmark/README.md). That page has the recorded tables, the comparison of the implemented books, and the commands to rebuild and rerun the benchmark. The harness is `benchmark/lob_benchmark.cpp`. It builds in `build-bench/` with Release `-O3` and Google Benchmark v1.9.1.
+
 ## Build and test
 
 From the repository root:
