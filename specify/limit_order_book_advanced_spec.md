@@ -342,7 +342,7 @@ S7 does not modify `OrderBook`. `include/lob/order_book.hpp` and `src/order_book
 S7 adds no benchmark.
 
 ### R98 - Earlier unverified records stay
-S7 does not mark E3-S1 R9 and AC7, or Epic 1 S5, as `PASS`. Those records stay `UNVERIFIED`.
+S7 does not rewrite the Epic 3 or Epic 1 verification records. Those records were later verified separately and are now `PASS`.
 
 ### R99 - S7 worked trace
 Build the Debug tree, run `e4_st1` through `e4_st7`, build the sanitizer tree, and run the same Epic 4 tests. `OrderBook` stays unchanged.
@@ -741,7 +741,7 @@ The Debug build runs the six combined-suite cases and the earlier Epic 4 suites.
 - Integer prices and quantities only.
 - `OrderBook` stays unchanged.
 - No benchmark.
-- E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`.
+- Epic 3 verification is now `PASS`. Epic 1 verification is now `PASS`.
 
 ## Out of Scope
 - Changing `OrderBook`.

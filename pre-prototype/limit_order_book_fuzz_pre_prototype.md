@@ -10,7 +10,7 @@
 - **D4 [G2] - Replay:** Generate synthetic ITCH streams, and also replay a caller-supplied ITCH file, through the existing decoder onto `PooledOrderBook`. — User choice.
 - **D5 [G5] - Disagreement:** If the two books disagree, fail the run and keep the seed and the command sequence. — User choice.
 - **D6 [G4] - Latency report:** Measure `PooledOrderBook` add, cancel, and modify with `rdtscp` and report p50, p99, and p99.9. This epic sets no pass or fail latency bound. — User choice.
-- **D7 [G8] - perf stat:** Require Linux `perf stat` of cycles, instructions, cache misses, and branch misses. If those counters cannot be collected, that check stays `UNVERIFIED`. — User choice.
+- **D7 [G8] - perf stat:** Successful `perf stat` collection is discarded. The `counters` command stays. When counters cannot be collected, `counters` prints that they could not be collected, prints no invented values, and exits `0`. — Later user discard of the successful-collection check.
 - **D8 [G6] - Interfaces:** GoogleTest covers the correctness checks. A small command-line harness runs replay and the measurements. Exact flag names wait for `/prototype`. — User choice.
 - **D9 [G9] - Story split:** Five stories, all required. S1 differential fuzzer. S2 ITCH replay. S3 `rdtscp` benchmarks. S4 `perf stat`. S5 tests. — User choice.
 - **D10 [G3] - Numeric types:** `Price` stays `int64_t` ticks. `Quantity` stays `uint64_t`. `OrderId` stays `uint64_t`. The fuzz seed is an integer. Its exact type waits for `/prototype`. — From `requirements.md` and the existing books.
@@ -52,11 +52,11 @@
 - **Priority:** P0
 - **Actor / Context:** The developer builds and runs the Epic 5 checks.
 - **Description / Scope:** GoogleTest covers the differential fuzzer and the ITCH replay checks. The Debug build and the sanitizer build both run those tests. The command-line harness runs replay, the `rdtscp` measurement, and `counters`. Successful `perf stat` collection is discarded from S4.
-- **Key Constraints:** A check is not weakened to obtain a pass. `OrderBook` stays unchanged. E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`.
+- **Key Constraints:** A check is not weakened to obtain a pass. `OrderBook` stays unchanged. Epic 1 and Epic 3 were later verified separately and are now `PASS`.
 - **Dependencies:** S1, S2, S3, S4
 
 ## Story Close-Out
-When a story has finished every stage through `/verify` and the verification record is `PASS`, the completed story code must not stay only on the local machine. Commit that story's spec, plan, implementation, tests, and verification if they are still uncommitted, push the branch, and either merge the work to `main` or open a pull request of the code targeting `main`. This close-out happens after the story is done. It does not authorize a commit during `/plan`, `/implement`, or `/verify` before the story is finished. Epic 1 story S5 is still `UNVERIFIED`. E3-S1 R9 and AC7 are still `UNVERIFIED`. Starting Epic 5 does not mark those records `PASS`.
+When a story has finished every stage through `/verify` and the verification record is `PASS`, the completed story code must not stay only on the local machine. Commit that story's spec, plan, implementation, tests, and verification if they are still uncommitted, push the branch, and either merge the work to `main` or open a pull request of the code targeting `main`. This close-out happens after the story is done. It does not authorize a commit during `/plan`, `/implement`, or `/verify` before the story is finished. Epic 1 and Epic 3 were later verified separately and are now `PASS`. Starting Epic 5 did not itself mark those records `PASS`.
 
 ## Open Risks & Ambiguities (if any)
 - The fuzz seed type, sequence length, generator bounds, capacity, and price window are not chosen.
@@ -67,4 +67,4 @@ When a story has finished every stage through `/verify` and the verification rec
 - Command-line flag names are not chosen.
 - `rdtscp` fencing, warmup, and sample count are not chosen.
 - The exact `perf` event names for cache misses and branch misses are not chosen.
-- E3-S1 R9 and AC7 remain `UNVERIFIED`. Epic 1 S5 remains `UNVERIFIED`.
+- Epic 1 and Epic 3 were later verified separately and are now `PASS`.

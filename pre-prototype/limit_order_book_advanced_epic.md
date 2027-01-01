@@ -43,7 +43,7 @@ Epic 1 is the correctness oracle for price-time matching of `GTC`, `IOC`, `FOK`,
 - The product text for this epic is the Epic 4 row in `requirements.md`, the Epic 1 exclusions that name iceberg, stop, self-trade prevention, auctions, multiple instruments, and risk checks as later work, and the decisions recorded in `pre-prototype/limit_order_book_advanced_pre_prototype.md`.
 - `Price` stays `int64_t` ticks. `Quantity` stays `uint64_t`. `OrderId` stays `uint64_t`.
 - `OrderBook` has no iceberg, stop, auction, routing, or risk commands, so Epic 4 tests check the new rules directly.
-- E3-S1 R9 and AC7 stay `UNVERIFIED`. Epic 1 S5 stays `UNVERIFIED`. Starting Epic 4 does not change those records.
+- Epic 3 and Epic 1 were later verified separately and are now `PASS`. Starting Epic 4 did not itself change those records.
 - The worktree `requirements.md` still holds the original 171-line contract. The Epic 4 row is in the open-folder `requirements.md` roadmap. This pre-prototype does not edit either copy.
 
 ## Story Index

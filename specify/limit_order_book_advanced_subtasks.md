@@ -108,6 +108,6 @@
 - **Parent Story:** S7
 - **Grouped Requirements:** R92, R93, R96, R97, R98, R99
 - **Linked Acceptance Criteria:** AC89, AC90, AC92, AC93, AC94, AC95
-- **Deliverable Summary:** The Debug build and the sanitizer build both run the Epic 4 tests. `OrderBook` stays unchanged. No benchmark is added. E3-S1 and Epic 1 S5 stay `UNVERIFIED`.
+- **Deliverable Summary:** The Debug build and the sanitizer build both run the Epic 4 tests. `OrderBook` stays unchanged. No benchmark is added. Epic 3 and Epic 1 were later verified separately and are now `PASS`.
 - **Dependencies:** ST14
 

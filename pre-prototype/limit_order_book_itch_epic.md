@@ -46,7 +46,7 @@ Epic 1 is the correctness oracle: a single-instrument C++20 limit order book who
 - Epic 1 forbade networking, threads, and OS-specific calls. This epic's UDP multicast, two threads, and core pinning require those calls. The exact APIs are not chosen yet.
 - The exact mapping from each ITCH message type onto add, cancel, or modify is not chosen yet. `/prototype` or `/specify` records it.
 - Pull request 16 for the Epic 2 pools code merged to `main` at `91692fc`. This pre-prototype does not change that merge.
-- Epic 1 S5 stays `UNVERIFIED`. Starting Epic 3 does not verify those leftover criteria.
+- Epic 1 verification is now `PASS`. Starting Epic 3 did not itself verify those leftover criteria.
 
 ## Story Index
 - **S1:** ITCH decoder

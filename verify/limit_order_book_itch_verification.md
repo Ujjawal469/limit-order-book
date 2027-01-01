@@ -245,7 +245,7 @@ Status: PASS
 
 ## E3-S2 verification on 27 Dec 2026
 
-This section records `/verify` ST4, `/verify` ST5, and `/verify` ST6. ST4, ST5, and ST6 are implemented. The commands below ran in the open project folder after the S2 sources there matched the session sources. The specification stayed `APPROVED` and was not edited. E3-S1 R9 and AC7 stay UNVERIFIED.
+This section records `/verify` ST4, `/verify` ST5, and `/verify` ST6. ST4, ST5, and ST6 are implemented. The commands below ran in the open project folder after the S2 sources there matched the session sources. The specification stayed `APPROVED` and was not edited. At that run, E3-S1 R9 and AC7 were UNVERIFIED.
 
 Commands on 27 Dec 2026, in the open project folder:
 
@@ -451,7 +451,7 @@ R17 through R28 passed. AC19 through AC31 passed. No executed S2 check failed.
 
 ## E3-S3 verification on 27 Dec 2026
 
-This section records `/verify` ST7, `/verify` ST8, and `/verify` ST9. ST7, ST8, and ST9 are implemented. The commands below ran in the open project folder after the S3 sources there matched the session sources. The specification stayed `APPROVED` and was not edited. E3-S1 R9 and AC7 stay UNVERIFIED.
+This section records `/verify` ST7, `/verify` ST8, and `/verify` ST9. ST7, ST8, and ST9 are implemented. The commands below ran in the open project folder after the S3 sources there matched the session sources. The specification stayed `APPROVED` and was not edited. At that run, E3-S1 R9 and AC7 were UNVERIFIED.
 
 Commands on 27 Dec 2026, in the open project folder:
 
@@ -610,7 +610,7 @@ R29 through R40 passed. AC32 through AC43 passed. No executed S3 check failed.
 
 ## E3-S4 verification on 27 Dec 2026
 
-This section records `/verify` ST10, `/verify` ST11, and `/verify` ST12. ST10, ST11, and ST12 are implemented. The commands below ran in the open project folder after the S4 sources there matched the session sources. The specification stayed `APPROVED` and was not edited. E3-S1 R9 and AC7 stay UNVERIFIED.
+This section records `/verify` ST10, `/verify` ST11, and `/verify` ST12. ST10, ST11, and ST12 are implemented. The commands below ran in the open project folder after the S4 sources there matched the session sources. The specification stayed `APPROVED` and was not edited. At that run, E3-S1 R9 and AC7 were UNVERIFIED.
 
 Commands on 27 Dec 2026, in the open project folder:
 
@@ -816,7 +816,7 @@ R41 through R54 passed. AC44 through AC58 passed. No executed S4 check failed.
 
 ## E3-S5 verification on 27 Dec 2026
 
-This section records `/verify` ST13 and `/verify` ST14. ST13 and ST14 are implemented. The commands below ran in the open project folder. The specification stayed `APPROVED` and was not edited. E3-S1 R9 and AC7 stay UNVERIFIED.
+This section records `/verify` ST13 and `/verify` ST14. ST13 and ST14 are implemented. The commands below ran in the open project folder. The specification stayed `APPROVED` and was not edited. At that run, E3-S1 R9 and AC7 were UNVERIFIED.
 
 Commands on 27 Dec 2026, in the open project folder:
 

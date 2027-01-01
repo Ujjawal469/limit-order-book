@@ -3,7 +3,7 @@
 ## Status
 APPROVED
 
-On 1 Jan 2027 the user asked to discard the unimportant leftover checks and edit their stories. Successful `perf stat` collection is discarded. R37, R38, R39, AC38, and AC39 stay in place and are discarded. They are not renumbered and they are not marked `PASS`. The other requirement text stays. On 1 Jan 2027 the user approved this edited specification with the message "ok approve that". The previously approved text was R1–R56 and AC1–AC56.
+On 1 Jan 2027 the user asked to discard the unimportant leftover checks and edit their stories. Successful `perf stat` collection is discarded. R37, R38, R39, AC38, and AC39 stay in place and are discarded. They are not renumbered and they are not marked `PASS`. The other requirement text stays. On 1 Jan 2027 the user approved this edited specification with the message "ok approve that". The previously approved text was R1–R56 and AC1–AC56. On 1 Jan 2027 the user asked to update the stale records. Missing collection is the required `counters` result on this host. Discarded successful-collection ids are not required and are not marked `PASS`.
 
 ## Intent
 S1 compares `PooledOrderBook` with the Epic 1 `OrderBook` oracle on add, cancel, and modify. A seeded generator produces 32 sequences of 64 commands. After each command, the sequence number, the events, and the chosen query results must match. A disagreement prints the seed and the full command sequence, then fails. `OrderBook` stays unchanged.
@@ -69,7 +69,7 @@ S1 is a GoogleTest suite. The Debug build and the existing sanitizer build both 
 S1 adds no command-line harness, no ITCH replay, no `rdtscp` measurement, and no `perf stat` collection.
 
 ### R12 - Earlier unverified records
-S1 does not mark E3-S1 R9, E3-S1 AC7, or Epic 1 S5 as `PASS`.
+S1 does not rewrite the Epic 3 or Epic 1 verification records. Those records were later verified separately and are now `PASS`.
 
 
 ### R13 - Replay book
@@ -139,7 +139,7 @@ S3 does not change `include/lob/order_book.hpp` or `src/order_book.cpp`.
 After S3, the S1 suite and the S2 suite still pass. S3 adds no `perf stat` step.
 
 ### R35 - Earlier unverified records stay unverified
-The S3 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`.
+The S3 record does not rewrite the Epic 3 or Epic 1 verification records. Those records were later verified separately and are now `PASS`.
 
 ### R36 - Counter book and command shapes
 `[Domain Best-Practice Default]` The counter run creates `PooledOrderBook::create(64, 128, 90, 110, Direct)` and uses the S3 add, cancel, and modify shapes, including book recreation before a 129th accepted id. `OrderBook` is not constructed.
@@ -154,7 +154,7 @@ Discarded. Observing `perf stat` across the 1,000 warmup commands and the 10,000
 Discarded. The successful-collection report of cycles, instructions, cache misses, and branch misses is no longer a required check. The command name `counters` stays. This id is not renumbered and is not marked `PASS`.
 
 ### R40 - Missing collection
-`[Domain Best-Practice Default]` If the counters cannot be collected, `counters` prints that the counters could not be collected, prints no invented values, and exits `0`. That check stays `UNVERIFIED`.
+`[Domain Best-Practice Default]` If the counters cannot be collected, `counters` prints that the counters could not be collected, prints no invented values, and exits `0`.
 
 ### R41 - Unknown argument
 `[Domain Best-Practice Default]` `counters` with an unknown argument exits `1` and prints no counter values.
@@ -169,7 +169,7 @@ S4 does not change `include/lob/order_book.hpp` or `src/order_book.cpp`.
 After S4, the S1 suite, the S2 suite, and `bench` still run. S4 does not change the S3 percentile report.
 
 ### R45 - Earlier unverified records stay unverified
-The S4 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`. A missing `perf` collection is not recorded as `PASS`.
+The S4 record does not rewrite the Epic 3 or Epic 1 verification records. Those records were later verified separately and are now `PASS`. A missing `perf` collection is recorded from the executed `counters` result.
 
 ### R46 - Existing suites stay
 S5 keeps `e5_st1_fuzz` and `e5_st2_replay`. ctest names `e5_st1` and `e5_st2` stay.
@@ -190,7 +190,7 @@ The Debug build and the existing sanitizer build both run the S5 GoogleTest chec
 The recorded `bench` run and the recorded `counters` run stay on the Debug build. The sanitizer build is not the measurement run and is not the collection run.
 
 ### R52 - Checks are not weakened
-S5 does not weaken a fuzzer, replay, benchmark, or counter check to obtain a pass. If `perf` counters cannot be collected, `counters` prints that the counters could not be collected, prints no invented values, and that check stays `UNVERIFIED`.
+S5 does not weaken a fuzzer, replay, benchmark, or counter check to obtain a pass. If `perf` counters cannot be collected, `counters` prints that the counters could not be collected, prints no invented values, and exits `0`.
 
 ### R53 - OrderBook stays unchanged
 S5 does not change `include/lob/order_book.hpp` or `src/order_book.cpp`.
@@ -199,7 +199,7 @@ S5 does not change `include/lob/order_book.hpp` or `src/order_book.cpp`.
 After S5, the S1 suite and the S2 suite still run. S5 does not change the S3 percentile report or the S4 missing-collection result.
 
 ### R55 - Earlier unverified records stay unverified
-The S5 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`. If S4 verification is not `PASS`, the S5 record does not mark S4 `PASS`.
+The S5 record does not rewrite the Epic 3 or Epic 1 verification records. Those records were later verified separately and are now `PASS`. Discarded successful-collection ids are not marked `PASS`.
 
 ### R56 - S5 adds tests only
 S5 adds no product command, no reject reason, and no matching rule.
@@ -252,7 +252,7 @@ S1 adds no replay command, no `rdtscp` benchmark target, and no `perf stat` step
 
 ### AC12 - Earlier unverified records stay unverified
 Requirements: R12
-The S1 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`.
+The S1 record does not rewrite the Epic 3 or Epic 1 verification records. Those records were later verified separately and are now `PASS`.
 
 
 ### AC13 - Replay book is the S1 shape
@@ -301,7 +301,7 @@ S2 adds no `rdtscp` target and no `perf stat` step. The replay does not start `I
 
 ### AC24 - Earlier unverified records stay unverified
 Requirements: R24
-The S2 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`.
+The S2 record does not rewrite the Epic 3 or Epic 1 verification records. Those records were later verified separately and are now `PASS`.
 
 ### AC25 - Benchmark book is the S1 shape
 Requirements: R25
@@ -345,7 +345,7 @@ Requirements: R34
 
 ### AC35 - Earlier unverified records stay unverified
 Requirements: R35
-The S3 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`.
+The S3 record does not rewrite the Epic 3 or Epic 1 verification records. Those records were later verified separately and are now `PASS`.
 
 ### AC36 - Counter book is the S3 shape
 Requirements: R36
@@ -365,7 +365,7 @@ Discarded. This acceptance criterion is no longer required. It is not renumbered
 
 ### AC40 - Missing collection invents nothing
 Requirements: R40
-When collection fails, `counters` prints that the counters could not be collected, prints no invented counter values, and exits `0`. The verification record leaves that check `UNVERIFIED`.
+When collection fails, `counters` prints that the counters could not be collected, prints no invented counter values, and exits `0`.
 
 ### AC41 - Unknown argument prints no counters
 Requirements: R41
@@ -385,7 +385,7 @@ Requirements: R44
 
 ### AC45 - Earlier unverified records stay unverified
 Requirements: R45
-The S4 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`. If `perf` counters cannot be collected, the S4 record does not mark that check `PASS`.
+The S4 record does not rewrite the Epic 3 or Epic 1 verification records. Those records were later verified separately and are now `PASS`. A missing collection is recorded from the executed `counters` result.
 
 ### AC46 - Existing suites still run
 Requirements: R46
@@ -417,7 +417,7 @@ The recorded `bench` run and the recorded `counters` run use the Debug build. Th
 
 ### AC53 - Missing collection is not a pass
 Requirements: R52
-If `perf` counters cannot be collected, the S5 run shows `counters` printing that the counters could not be collected, printing no invented counter values, and exiting `0`. The S5 record leaves that check `UNVERIFIED`.
+If `perf` counters cannot be collected, the S5 run shows `counters` printing that the counters could not be collected, printing no invented counter values, and exiting `0`.
 
 ### AC54 - OrderBook sources stay unchanged
 Requirements: R53
@@ -429,7 +429,7 @@ After S5, `./build/e5_st1_fuzz` and `./build/e5_st2_replay` still pass. `./build
 
 ### AC56 - Earlier unverified records stay unverified
 Requirements: R55, R56
-The S5 record does not change E3-S1 R9, E3-S1 AC7, or Epic 1 S5 to `PASS`. If S4 verification is not `PASS`, the S5 record does not mark S4 `PASS`. S5 adds no product command, no reject reason, and no matching rule.
+The S5 record does not rewrite the Epic 3 or Epic 1 verification records. Those records were later verified separately and are now `PASS`. Discarded successful-collection ids are not marked `PASS`. S5 adds no product command, no reject reason, and no matching rule.
 
 ## Constraints
 - ISO C++20, the existing CMake layout, and the existing warning flags.

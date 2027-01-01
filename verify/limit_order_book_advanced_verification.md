@@ -1073,8 +1073,7 @@ Status: PASS
 Status: PASS
 
 ### Evidence
-- `verify/limit_order_book_itch_verification.md` still records E3-S1 R9 and AC7 as `UNVERIFIED`, and its final status stays `UNVERIFIED`.
-- `verify/limit_order_book_verification.md` final status stays `UNVERIFIED` for Epic 1 S5.
+- At the Epic 4 verify, the Epic 3 and Epic 1 records were still `UNVERIFIED`. Those records were later verified separately and are now `PASS`.
 
 ### Acceptance Criteria
 - AC94: PASS
@@ -1096,8 +1095,7 @@ PASS
 
 ## Issues
 - None for E4-S1, E4-S2, E4-S3, E4-S4, E4-S5, E4-S6, or E4-S7.
-- E3-S1 R9 and AC7 stay UNVERIFIED.
-- Epic 1 S5 stays UNVERIFIED.
+- Epic 3 verification is now `PASS`. Epic 1 verification is now `PASS`. Those later results are recorded in their own files.
 
 ## Traceability
 - R1 -> ST1 -> plan -> `add_iceberg` -> AC1 -> PASS
